@@ -2,7 +2,7 @@ import { Router } from 'express';
 import multer from 'multer';
 import { authenticate, authenticateRole, requireWhatsAppAdmin, requireWhatsAppTemplateAccess } from '../middleware/authMiddleware.js';
 import {
-  list, getById, create, update, remove, createTemplate, listAccountTemplates, deleteAccountTemplate, uploadTemplateMedia,
+  list, getById, create, update, remove, createTemplate, updateTemplate, listAccountTemplates, deleteAccountTemplate, uploadTemplateMedia,
 } from '../controllers/whatsappAccountController.js';
 import {
   listAgents, assignAgent, removeAgent, searchAgents, listAssignableAgents,
@@ -46,6 +46,7 @@ router.get(
 // accounts they can access (restricted members: assigned accounts only).
 router.post('/:accountId/templates', requireWhatsAppTemplateAccess, createTemplate);
 router.post('/:accountId/templates/upload-media', requireWhatsAppTemplateAccess, upload.single('file'), uploadTemplateMedia);
+router.put('/:accountId/templates/:templateId', requireWhatsAppTemplateAccess, updateTemplate);
 router.get('/:accountId/templates', requireWhatsAppTemplateAccess, listAccountTemplates);
 router.delete('/:accountId/templates/:name', requireWhatsAppTemplateAccess, deleteAccountTemplate);
 

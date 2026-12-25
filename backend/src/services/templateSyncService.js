@@ -3,6 +3,76 @@ import config from '../config/whatsappConfig.js';
 import { getAccountByProject, getAccountById } from '../models/whatsappAccountModel.js';
 import { ngoIdFromProjectId } from '../models/bankAuditModel.js';
 
+function metaErrorMessage(result, fallback) {
+  const error = result?.error
+  if (!error) return fallback
+  const details = error.error_data?.details || error.error_user_msg || ''
+  const message = error.message || fallback
+  return details && details !== message ? `${message}: ${details}` : message
+}
+
+function otpButtonFromCurrent(current) {
+  const buttonsComponent = (Array.isArray(current?.components) ? current.components : [])
+    .find((component) => String(component?.type || '').toUpperCase() === 'BUTTONS')
+  const original = Array.isArray(buttonsComponent?.buttons) ? buttonsComponent.buttons[0] : null
+  if (!original) return null
+  const type = String(original.type || '').toUpperCase()
+  if (type === 'OTP') {
+    return { ...original, type: 'OTP', otp_type: String(original.otp_type || 'COPY_CODE').toUpperCase() }
+  }
+  if (type === 'URL' && /whatsapp\.com\/otp\/code/i.test(String(original.url || ''))) {
+    let otpType = 'COPY_CODE'
+    try {
+      const parsed = new URL(original.url)
+      otpType = String(parsed.searchParams.get('otp_type') || 'COPY_CODE').toUpperCase()
+    } catch { /* default copy-code */ }
+    return { type: 'OTP', otp_type: otpType, text: String(original.text || '').trim() }
+  }
+  if (type === 'COPY_CODE') {
+    return { type: 'OTP', otp_type: 'COPY_CODE', text: String(original.text || '').trim() }
+  }
+  return null
+}
+
+/**
+ * Authentication templates have a fixed body and a special OTP button shape on
+ * Meta. The standard template form cannot send raw body/footer text for them:
+ * Meta expects `add_security_recommendation` on BODY, `code_expiration_minutes`
+ * on FOOTER, and an OTP button (`otp_type: COPY_CODE` / ONE_TAP / ZERO_TAP)
+ * instead of the copy-code URL returned by list/get.
+ */
+export function buildAuthenticationComponents(input = {}, current = null) {
+  const components = [{
+    type: 'BODY',
+    add_security_recommendation: input?.addSecurityRecommendation !== false,
+  }];
+
+  const rawMinutes = input?.codeExpirationMinutes;
+  if (rawMinutes !== null && rawMinutes !== undefined && String(rawMinutes).trim() !== '') {
+    const minutes = Number(rawMinutes);
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > 90) {
+      throw new Error('Code expiry must be a whole number between 1 and 90 minutes.');
+    }
+    components.push({ type: 'FOOTER', code_expiration_minutes: minutes });
+  }
+
+  const originalOtp = otpButtonFromCurrent(current);
+  if (originalOtp) {
+    const inputButton = Array.isArray(input?.buttons) ? input.buttons[0] : null;
+    const text = String(inputButton?.text ?? originalOtp.text ?? '').trim().slice(0, 25);
+    const button = { type: 'OTP', otp_type: originalOtp.otp_type || 'COPY_CODE' };
+    if (text) button.text = text;
+    if (originalOtp.type === 'OTP') {
+      for (const [key, value] of Object.entries(originalOtp)) {
+        if (['type', 'otp_type', 'text'].includes(key)) continue;
+        if (value !== undefined && value !== null) button[key] = value;
+      }
+    }
+    components.push({ type: 'BUTTONS', buttons: [button] });
+  }
+  return components;
+}
+
 export async function syncTemplatesForProject(accountProject) {
   const account = await getAccountByProject(accountProject);
   if (!account?.waba_id || !account?.access_token) {
@@ -170,29 +240,16 @@ export async function uploadTemplateHeaderMedia(accountId, { buffer, mimeType })
   return uploadJson.h;
 }
 
-export async function createTemplateForAccount(accountId, input) {
-  const account = await getAccountById(accountId);
-  if (!account) throw new Error('WhatsApp account not found');
-  if (!account.waba_id || !account.access_token) {
-    throw new Error('WhatsApp account needs waba_id and access_token');
-  }
-
-  const name = String(input?.name || '').trim().toLowerCase().replace(/\s+/g, '_');
-  const language = String(input?.language || 'en').trim() || 'en';
-  const category = String(input?.category || 'UTILITY').trim().toUpperCase();
-  const body = String(input?.body || '').trim();
+// Shared by create and edit so an edit never silently drops a component type
+// the form already supports (header, body, footer, buttons).
+export function buildTemplateComponents(input = {}) {
+  const components = [];
   const headerType = String(input?.headerType || 'NONE').toUpperCase();
   const headerText = String(input?.headerText || input?.header || '').trim();
   const headerHandle = String(input?.headerHandle || input?.header_handle || '').trim();
+  const body = String(input?.body || '').trim();
   const footer = String(input?.footer || '').trim();
-  if (!name) throw new Error('Template name is required');
-  if (!/^[a-z0-9_]+$/.test(name)) {
-    throw new Error('Template name can only contain lowercase letters, numbers and underscores');
-  }
-  if (name.length > 80) throw new Error('Template name must be 80 characters or fewer');
-  if (!body) throw new Error('Template body is required');
 
-  const components = [];
   if (headerType === 'TEXT' && headerText) {
     components.push({ type: 'HEADER', format: 'TEXT', text: headerText });
   } else if (['IMAGE', 'VIDEO', 'DOCUMENT'].includes(headerType)) {
@@ -200,6 +257,7 @@ export async function createTemplateForAccount(accountId, input) {
     if (headerHandle) comp.example = { header_handle: [headerHandle] };
     components.push(comp);
   }
+
   // Meta requires an example for any body text containing {{n}} variables.
   const bodyComponent = { type: 'BODY', text: body };
   const varMatches = [...body.matchAll(/\{\{(\d+)\}\}/g)];
@@ -281,6 +339,28 @@ export async function createTemplateForAccount(accountId, input) {
   }).filter(Boolean);
   if (btnComponents.length) components.push({ type: 'BUTTONS', buttons: btnComponents });
 
+  return components;
+}
+
+export async function createTemplateForAccount(accountId, input) {
+  const account = await getAccountById(accountId);
+  if (!account) throw new Error('WhatsApp account not found');
+  if (!account.waba_id || !account.access_token) {
+    throw new Error('WhatsApp account needs waba_id and access_token');
+  }
+
+  const name = String(input?.name || '').trim().toLowerCase().replace(/\s+/g, '_');
+  const language = String(input?.language || 'en').trim() || 'en';
+  const category = String(input?.category || 'UTILITY').trim().toUpperCase();
+  const body = String(input?.body || '').trim();
+  if (!name) throw new Error('Template name is required');
+  if (!/^[a-z0-9_]+$/.test(name)) {
+    throw new Error('Template name can only contain lowercase letters, numbers and underscores');
+  }
+  if (name.length > 80) throw new Error('Template name must be 80 characters or fewer');
+  if (!body) throw new Error('Template body is required');
+
+  const components = buildTemplateComponents(input);
   const payload = { name, language, category, components };
 
   const res = await fetch(
@@ -333,6 +413,143 @@ export async function createTemplateForAccount(accountId, input) {
   }
 
   return { ...result, name, language, category, status: row.status, components };
+}
+
+/**
+ * Edit an existing Meta template. Meta replaces the entire components array,
+ * so the complete set (header, body, footer, buttons) is rebuilt on every save.
+ * Only approved, rejected and paused templates can be edited; an approved
+ * template's category cannot change. Name and language are immutable on Meta.
+ */
+export async function updateTemplateForAccount(accountId, templateId, input = {}) {
+  const account = await getAccountById(accountId);
+  if (!account) throw new Error('WhatsApp account not found');
+  if (!account.waba_id || !account.access_token) {
+    throw new Error('WhatsApp account needs waba_id and access_token');
+  }
+  const id = String(templateId || '').trim();
+  if (!id) throw new Error('Template ID is required');
+  const body = String(input?.body || '').trim();
+
+  const authHeaders = { Authorization: `Bearer ${account.access_token}` };
+  const templateUrl = `https://graph.facebook.com/${config.apiVersion}/${id}`;
+
+  const currentRes = await fetch(`${templateUrl}?fields=id,name,language,status,category,components`, { headers: authHeaders });
+  const current = await currentRes.json().catch(() => ({}));
+  if (!currentRes.ok) {
+    throw new Error(current?.error?.message || 'Meta API error while loading template');
+  }
+
+  const status = String(current?.status || '').toUpperCase();
+  if (!['APPROVED', 'REJECTED', 'PAUSED'].includes(status)) {
+    throw new Error(`Templates with status ${status || 'UNKNOWN'} cannot be edited. Only approved, rejected or paused templates can be edited.`);
+  }
+
+  const currentCategory = String(current?.category || 'UTILITY').toUpperCase();
+  const requestedCategory = String(input?.category || currentCategory).trim().toUpperCase();
+  const isAuthTemplate = currentCategory === 'AUTHENTICATION';
+  if (isAuthTemplate && requestedCategory !== 'AUTHENTICATION') {
+    throw new Error("Category of an authentication template can't be changed.");
+  }
+  if (status === 'APPROVED' && requestedCategory !== currentCategory) {
+    throw new Error("Category of an approved template can't be changed.");
+  }
+  if (!isAuthTemplate && !body) {
+    throw new Error('Template body is required');
+  }
+
+  const components = isAuthTemplate
+    ? buildAuthenticationComponents(input, current)
+    : buildTemplateComponents(input);
+  if (!components.some((component) => component.type === 'BODY')) {
+    throw new Error('Template body is required');
+  }
+
+  if (!isAuthTemplate) {
+    // An unchanged header must keep Meta's original HEADER component verbatim.
+    // Reconstructing a media header from the sample URL returned by list/get can
+    // invalidate it even when the operator only edited the body text.
+    const originalHeader = (Array.isArray(current?.components) ? current.components : [])
+      .find((component) => String(component?.type || '').toUpperCase() === 'HEADER')
+    const headerIndex = components.findIndex((component) => component.type === 'HEADER')
+    if (originalHeader && input?.keepHeader === true && headerIndex >= 0) {
+      components[headerIndex] = originalHeader
+    }
+  }
+
+  const payload = { components };
+  if (status !== 'APPROVED' && !isAuthTemplate) payload.category = requestedCategory;
+
+  const res = await fetch(templateUrl, {
+    method: 'POST',
+    headers: { ...authHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const result = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(metaErrorMessage(result, 'Meta API error while editing template'));
+  }
+
+  // Fetch Meta's post-edit view so the local mirror immediately reflects any
+  // status/category/review changes instead of serving the stale pre-edit copy.
+  let latest = null;
+  try {
+    const latestRes = await fetch(`${templateUrl}?fields=id,name,language,status,category,components`, { headers: authHeaders });
+    const latestJson = await latestRes.json();
+    if (latestRes.ok && latestJson?.id) latest = latestJson;
+  } catch { /* best effort; local row still gets the submitted components */ }
+
+  const name = String(latest?.name || current?.name || '').trim();
+  const language = String(latest?.language || current?.language || 'en').trim() || 'en';
+  const resolvedCategory = String(latest?.category || requestedCategory).toUpperCase();
+  const resolvedStatus = String(latest?.status || status).toUpperCase();
+  const resolvedComponents = Array.isArray(latest?.components) && latest.components.length
+    ? latest.components
+    : components;
+
+  if (name) {
+    let ngoId = null;
+    try { ngoId = await ngoIdFromProjectId(account.project); } catch { ngoId = null; }
+    if (!ngoId) {
+      const { data: ngos } = await db.from('ngos').select('id').limit(1);
+      ngoId = ngos?.[0]?.id || null;
+    }
+    const row = {
+      name,
+      language,
+      category: resolvedCategory,
+      status: resolvedStatus,
+      meta_template_id: String(latest?.id || id),
+      components: resolvedComponents,
+      project: account.project,
+      updated_at: new Date().toISOString(),
+    };
+    const { data: existing } = await db
+      .from('whatsapp_templates')
+      .select('id')
+      .eq('project', account.project)
+      .eq('name', name)
+      .eq('language', language)
+      .maybeSingle();
+    if (existing) {
+      await db.from('whatsapp_templates').update(row).eq('id', existing.id);
+    } else {
+      await db.from('whatsapp_templates').insert({ ...row, ngo_id: ngoId });
+    }
+  }
+
+  return {
+    ...result,
+    success: true,
+    template: {
+      id: String(latest?.id || id),
+      name: name || current?.name || null,
+      language,
+      status: resolvedStatus,
+      category: resolvedCategory,
+      components: resolvedComponents,
+    },
+  };
 }
 
 export async function listTemplatesForAccountAll(accountId) {

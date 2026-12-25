@@ -1,5 +1,5 @@
 import { listAccounts, getAccountById, createAccount, updateAccount, deleteAccount } from '../models/whatsappAccountModel.js';
-import { createTemplateForAccount, listTemplatesForAccountAll, deleteTemplateForAccount, uploadTemplateHeaderMedia } from '../services/templateSyncService.js';
+import { createTemplateForAccount, updateTemplateForAccount, listTemplatesForAccountAll, deleteTemplateForAccount, uploadTemplateHeaderMedia } from '../services/templateSyncService.js';
 import { testConnection } from '../services/whatsappService.js';
 import { assignedWhatsAppIdsFor, resolveSocialAccess } from '../utils/socialAccess.js';
 
@@ -104,6 +104,15 @@ export async function createTemplate(req, res) {
   try {
     const result = await createTemplateForAccount(req.params.accountId, req.body || {});
     return res.status(201).json(result);
+  } catch (error) {
+    return res.status(400).json({ message: error.message });
+  }
+}
+
+export async function updateTemplate(req, res) {
+  try {
+    const result = await updateTemplateForAccount(req.params.accountId, req.params.templateId, req.body || {});
+    return res.json(result);
   } catch (error) {
     return res.status(400).json({ message: error.message });
   }

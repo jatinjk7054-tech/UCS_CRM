@@ -4,6 +4,7 @@ import './socialWhatsAppBulk.css'
 
 const apiGet = (p) => api(p, { _prefix: 'ucs' })
 const apiPost = (p, b) => api(p, { method: 'POST', body: JSON.stringify(b), _prefix: 'ucs' })
+const apiPut = (p, b) => api(p, { method: 'PUT', body: JSON.stringify(b), _prefix: 'ucs' })
 const apiUpload = (p, fd) => api(p, { method: 'POST', body: fd, _prefix: 'ucs' })
 const apiDelete = (p) => api(p, { method: 'DELETE', _prefix: 'ucs' })
 
@@ -39,6 +40,7 @@ function Icon({ name, size = 18 }) {
     case 'done_all': return <svg {...common} width="14" height="14"><polyline points="2 12 6 16 14 7"/><polyline points="9 13 11 16 20 5"/></svg>
     case 'tick': return <svg {...common} width="13" height="13"><polyline points="5 13 9.5 17.5 19 7"/></svg>
     case 'clock': return <svg {...common} width="13" height="13"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+    case 'edit': return <svg {...common} width="13" height="13"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
     default: return null
   }
 }
@@ -356,11 +358,84 @@ const defaultTemplateForm = (accountId = '') => ({
   headerHandle: '',
   headerFileName: '',
   headerPreview: '',
+  headerChanged: false,
+  addSecurityRecommendation: true,
+  codeExpirationMinutes: '',
   body: '',
   bodyExamples: [],
   footer: '',
   buttons: [],
 })
+
+const EDITABLE_TEMPLATE_STATUSES = new Set(['APPROVED', 'REJECTED', 'PAUSED'])
+const TEMPLATE_FORM_COMPONENT_TYPES = new Set(['HEADER', 'BODY', 'FOOTER', 'BUTTONS'])
+
+const isTemplateEditableInForm = (template) => {
+  const components = Array.isArray(template?.components) ? template.components : []
+  if (!components.length) return false
+  return components.every((component) => TEMPLATE_FORM_COMPONENT_TYPES.has(String(component?.type || '').toUpperCase()))
+}
+
+const templateButtonToForm = (button) => {
+  const type = String(button?.type || 'QUICK_REPLY').toUpperCase()
+  const setting = button?.payment_setting || null
+  const paymentType = String(setting?.type || 'payment_link')
+  let paymentValue = ''
+  if (paymentType === 'payment_link') paymentValue = String(setting?.payment_link?.uri || '')
+  else if (paymentType === 'pix_dynamic_code') paymentValue = String(setting?.pix_dynamic_code?.code || '')
+  else if (paymentType === 'boleto') paymentValue = String(setting?.boleto?.digitable_line || '')
+  return {
+    ...defaultButton(type),
+    type,
+    text: String(button?.text || '').trim(),
+    url: String(button?.url || '').trim(),
+    phone: String(button?.phone_number || button?.phone || '').trim(),
+    example: Array.isArray(button?.example) ? String(button.example[0] || '').trim() : String(button?.example || '').trim(),
+    flowId: String(button?.flow_id || button?.flowId || '').trim(),
+    flowName: String(button?.flow_name || button?.flowName || '').trim(),
+    paymentType,
+    paymentValue,
+  }
+}
+
+const templateToForm = (template, accountId = '') => {
+  const header = templateHeaderOf(template)
+  const headerFormat = String(header?.format || '').toUpperCase()
+  const headerType = ['TEXT', 'IMAGE', 'VIDEO', 'DOCUMENT'].includes(headerFormat) ? headerFormat : 'NONE'
+  const headerUrl = handleUrl(header)
+  const category = TEMPLATE_CATEGORIES.includes(String(template?.category || '').toUpperCase())
+    ? String(template.category).toUpperCase()
+    : 'UTILITY'
+  const bodyComponent = templatePartOf(template, 'BODY')
+  const footerComponent = templatePartOf(template, 'FOOTER')
+  const rawExamples = bodyComponent?.example?.body_text
+  const bodyExamples = Array.isArray(rawExamples)
+    ? (Array.isArray(rawExamples[0]) ? rawExamples[0] : rawExamples).map((value) => String(value ?? ''))
+    : []
+  let expiry = footerComponent?.code_expiration_minutes
+  if (expiry === null || expiry === undefined) {
+    const urlMatch = templateButtonsOf(template).map((button) => String(button?.url || '')).find((url) => /whatsapp\.com\/otp\/code/i.test(url))
+    const match = String(urlMatch || '').match(/code_expiration_minutes=(\d+)/i) || String(footerComponent?.text || '').match(/(\d+)\s*minutes?/i)
+    if (match) expiry = Number(match[1])
+  }
+  return {
+    ...defaultTemplateForm(accountId),
+    name: String(template?.name || ''),
+    language: String(template?.language || 'en'),
+    category,
+    headerType,
+    headerText: String(header?.text || ''),
+    headerHandle: ['IMAGE', 'VIDEO', 'DOCUMENT'].includes(headerType) ? headerUrl : '',
+    headerFileName: ['IMAGE', 'VIDEO', 'DOCUMENT'].includes(headerType) && headerUrl ? 'Current header (keep or replace)' : '',
+    headerPreview: headerType === 'IMAGE' && /^https?:\/\//i.test(headerUrl) ? headerUrl : '',
+    addSecurityRecommendation: bodyComponent?.add_security_recommendation !== false,
+    codeExpirationMinutes: expiry === null || expiry === undefined ? '' : String(expiry),
+    body: templateBodyOf(template),
+    bodyExamples,
+    footer: templateFooterOf(template),
+    buttons: templateButtonsOf(template).map(templateButtonToForm),
+  }
+}
 
 const bodyVariableCount = (body) => {
   const numbers = [...String(body || '').matchAll(/\{\{\s*(\d+)\s*\}\}/g)].map((m) => Number(m[1]))
@@ -390,8 +465,14 @@ const statusClassOf = (status) => {
   return 'is-paused'
 }
 
-function CreateTemplateModal({ accounts, defaultAccountId, onClose, onSubmitted }) {
-  const [form, setForm] = useState(() => defaultTemplateForm(defaultAccountId))
+function CreateTemplateModal({ accounts, defaultAccountId, onClose, onSubmitted, mode = 'create', template = null, onUpdated }) {
+  const isEdit = mode === 'edit'
+  const originalStatus = String(template?.status || '').toUpperCase()
+  const originalCategory = String(template?.category || '').toUpperCase()
+  const isAuthTemplate = isEdit && originalCategory === 'AUTHENTICATION'
+  const categoryLocked = isEdit && (originalStatus === 'APPROVED' || isAuthTemplate)
+  const authHasButton = isAuthTemplate && templateButtonsOf(template).length > 0
+  const [form, setForm] = useState(() => (isEdit && template ? templateToForm(template, defaultAccountId) : defaultTemplateForm(defaultAccountId)))
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -474,6 +555,7 @@ function CreateTemplateModal({ accounts, defaultAccountId, onClose, onSubmitted 
         headerHandle: res.handle,
         headerFileName: file.name,
         headerPreview: preview,
+        headerChanged: true,
       }))
     } catch (e) {
       setError(e?.message || 'Could not upload header media to Meta.')
@@ -482,7 +564,13 @@ function CreateTemplateModal({ accounts, defaultAccountId, onClose, onSubmitted 
     }
   }
 
-  const clearHeaderMedia = () => setForm((prev) => ({ ...prev, headerHandle: '', headerFileName: '', headerPreview: '' }))
+  const clearHeaderMedia = () => setForm((prev) => ({
+    ...prev,
+    headerHandle: '',
+    headerFileName: '',
+    headerPreview: '',
+    headerChanged: true,
+  }))
 
   const addButton = () => {
     if (form.buttons.length >= 3) return
@@ -504,61 +592,88 @@ function CreateTemplateModal({ accounts, defaultAccountId, onClose, onSubmitted 
   const previewTemplate = useMemo(() => {
     const components = []
     const headerType = String(form.headerType || 'NONE').toUpperCase()
-    if (headerType === 'TEXT' && form.headerText.trim()) {
-      components.push({ type: 'HEADER', format: 'TEXT', text: form.headerText.trim() })
-    } else if (['IMAGE', 'VIDEO', 'DOCUMENT'].includes(headerType)) {
-      components.push({ type: 'HEADER', format: headerType })
+    if (!isAuthTemplate) {
+      if (headerType === 'TEXT' && form.headerText.trim()) {
+        components.push({ type: 'HEADER', format: 'TEXT', text: form.headerText.trim() })
+      } else if (['IMAGE', 'VIDEO', 'DOCUMENT'].includes(headerType)) {
+        components.push({ type: 'HEADER', format: headerType })
+      }
     }
-    components.push({ type: 'BODY', text: form.body })
-    if (form.footer.trim()) components.push({ type: 'FOOTER', text: form.footer.trim() })
+    let bodyText = form.body
+    if (isAuthTemplate && !form.addSecurityRecommendation) {
+      bodyText = bodyText.replace(/\s*For your security, do not share this code\.?/i, '').trim()
+    }
+    components.push({ type: 'BODY', text: bodyText })
+    let footerText = form.footer.trim()
+    if (isAuthTemplate) {
+      const minutes = Number(form.codeExpirationMinutes)
+      footerText = String(form.codeExpirationMinutes ?? '').trim() !== '' && Number.isFinite(minutes) && minutes > 0
+        ? `Expires in ${minutes} minutes.`
+        : ''
+    }
+    if (footerText) components.push({ type: 'FOOTER', text: footerText })
     const buttons = form.buttons
       .map((b) => ({ type: b.type, text: buttonLabelOf(b) }))
       .filter((b) => b.text)
     if (buttons.length) components.push({ type: 'BUTTONS', buttons })
     return { components }
-  }, [form.headerType, form.headerText, form.body, form.footer, form.buttons])
+  }, [
+    isAuthTemplate, form.headerType, form.headerText, form.body, form.footer, form.buttons,
+    form.addSecurityRecommendation, form.codeExpirationMinutes,
+  ])
 
   const previewParams = examples.map((value, i) => value.trim() || `sample${i + 1}`)
 
   const submit = async () => {
     const name = form.name.trim().toLowerCase().replace(/\s+/g, '_')
     const body = form.body.trim()
+    if (isEdit && !template?.id) { setError('Template ID is missing. Refresh and try again.'); return }
     if (!form.accountId) { setError('Select a WhatsApp account first.'); return }
     if (!name) { setError('Template name is required.'); return }
     if (!/^[a-z0-9_]+$/.test(name)) { setError('Name must use lowercase letters, numbers and underscores only.'); return }
-    if (!body) { setError('Template body is required.'); return }
-    if (bodyValidation) { setError(bodyValidation); return }
     const headerType = String(form.headerType || 'NONE').toUpperCase()
-    if (['IMAGE', 'VIDEO', 'DOCUMENT'].includes(headerType) && !form.headerHandle) {
-      setError('Upload the header image/video/document to Meta first.'); return
-    }
-    if (varCount && examples.some((v) => !v.trim())) {
-      setError('Fill every sample value so Meta can approve the template.'); return
-    }
-    for (const button of form.buttons) {
-      const type = String(button.type || 'QUICK_REPLY').toUpperCase()
-      if (buttonNeedsText(type) && !String(button.text || '').trim()) {
-        setError(`Enter button text for the ${buttonTypeLabel(type)} button.`); return
+    if (!isAuthTemplate) {
+      if (!body) { setError('Template body is required.'); return }
+      if (bodyValidation) { setError(bodyValidation); return }
+      if (['IMAGE', 'VIDEO', 'DOCUMENT'].includes(headerType) && !form.headerHandle) {
+        setError('Upload the header image/video/document to Meta first.'); return
       }
-      if (type === 'URL') {
-        if (!/^https:\/\//i.test(String(button.url || '').trim())) {
-          setError('URL button links must start with https://'); return
+      if (varCount && examples.some((v) => !v.trim())) {
+        setError('Fill every sample value so Meta can approve the template.'); return
+      }
+      for (const button of form.buttons) {
+        const type = String(button.type || 'QUICK_REPLY').toUpperCase()
+        if (buttonNeedsText(type) && !String(button.text || '').trim()) {
+          setError(`Enter button text for the ${buttonTypeLabel(type)} button.`); return
         }
-        if (/\{\{\d+\}\}/.test(String(button.url || '')) && !String(button.example || '').trim()) {
-          setError('Enter a sample URL for each dynamic URL button.'); return
+        if (type === 'URL') {
+          if (!/^https:\/\//i.test(String(button.url || '').trim())) {
+            setError('URL button links must start with https://'); return
+          }
+          if (/\{\{\d+\}\}/.test(String(button.url || '')) && !String(button.example || '').trim()) {
+            setError('Enter a sample URL for each dynamic URL button.'); return
+          }
+        }
+        if (type === 'PHONE_NUMBER' && !String(button.phone || '').trim()) {
+          setError('Enter a phone number for the Call phone number button.'); return
+        }
+        if (type === 'FLOW' && !String(button.flowId || '').trim() && !String(button.flowName || '').trim()) {
+          setError('Enter a Flow ID or Flow name for the Complete Flow button.'); return
+        }
+        if (type === 'COPY_CODE' && !String(button.example || '').trim()) {
+          setError('Enter an example offer code for the Copy offer code button.'); return
+        }
+        if (type === 'PAYMENT_REQUEST' && button.paymentType !== 'offsite_card_pay' && !String(button.paymentValue || '').trim()) {
+          setError('Enter payment details for the Request payment button.'); return
         }
       }
-      if (type === 'PHONE_NUMBER' && !String(button.phone || '').trim()) {
-        setError('Enter a phone number for the Call phone number button.'); return
-      }
-      if (type === 'FLOW' && !String(button.flowId || '').trim() && !String(button.flowName || '').trim()) {
-        setError('Enter a Flow ID or Flow name for the Complete Flow button.'); return
-      }
-      if (type === 'COPY_CODE' && !String(button.example || '').trim()) {
-        setError('Enter an example offer code for the Copy offer code button.'); return
-      }
-      if (type === 'PAYMENT_REQUEST' && button.paymentType !== 'offsite_card_pay' && !String(button.paymentValue || '').trim()) {
-        setError('Enter payment details for the Request payment button.'); return
+    } else {
+      const rawMinutes = String(form.codeExpirationMinutes ?? '').trim()
+      if (rawMinutes !== '') {
+        const minutes = Number(rawMinutes)
+        if (!Number.isInteger(minutes) || minutes < 1 || minutes > 90) {
+          setError('Code expiry must be a whole number between 1 and 90 minutes.'); return
+        }
       }
     }
     setError('')
@@ -572,15 +687,28 @@ function CreateTemplateModal({ accounts, defaultAccountId, onClose, onSubmitted 
         headerType,
         headerText: headerType === 'TEXT' ? form.headerText.trim() : undefined,
         headerHandle: ['IMAGE', 'VIDEO', 'DOCUMENT'].includes(headerType) ? form.headerHandle : undefined,
+        keepHeader: isEdit && !form.headerChanged,
+        addSecurityRecommendation: isAuthTemplate ? Boolean(form.addSecurityRecommendation) : undefined,
+        codeExpirationMinutes: isAuthTemplate
+          ? (String(form.codeExpirationMinutes ?? '').trim() === '' ? null : Number(form.codeExpirationMinutes))
+          : undefined,
         body,
         bodyExamples: examples.map((v) => v.trim()),
         footer: form.footer.trim() || undefined,
         buttons: form.buttons.map(buildButtonPayload),
       }
-      const result = await apiPost(`/whatsapp/accounts/${encodeURIComponent(form.accountId)}/templates`, payload)
-      onSubmitted({ accountId: form.accountId, result })
+      if (isEdit) {
+        const result = await apiPut(
+          `/whatsapp/accounts/${encodeURIComponent(form.accountId)}/templates/${encodeURIComponent(template.id)}`,
+          payload,
+        )
+        onUpdated?.({ accountId: form.accountId, template: result?.template, result })
+      } else {
+        const result = await apiPost(`/whatsapp/accounts/${encodeURIComponent(form.accountId)}/templates`, payload)
+        onSubmitted({ accountId: form.accountId, result })
+      }
     } catch (e) {
-      setError(e?.message || 'Could not submit the template to Meta.')
+      setError(e?.message || (isEdit ? 'Could not update the template on Meta.' : 'Could not submit the template to Meta.'))
     } finally {
       setSaving(false)
     }
@@ -590,29 +718,33 @@ function CreateTemplateModal({ accounts, defaultAccountId, onClose, onSubmitted 
 
   return (
     <div className="wa-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget && !saving) onClose() }}>
-      <div className="wa-modal wa-tpl-create-modal" role="dialog" aria-label="Create Meta template">
+      <div className="wa-modal wa-tpl-create-modal" role="dialog" aria-label={isEdit ? 'Edit Meta template' : 'Create Meta template'}>
         <div className="wa-modal-head">
           <div>
-            <h3>Create Meta template</h3>
-            <p className="wa-tpl-create-sub">Submit to Meta for approval. Approved templates appear in the library automatically.</p>
+            <h3>{isEdit ? 'Edit Meta template' : 'Create Meta template'}</h3>
+            <p className="wa-tpl-create-sub">
+              {isEdit
+                ? 'Saving replaces the template components on Meta. Name and language stay unchanged.'
+                : 'Submit to Meta for approval. Approved templates appear in the library automatically.'}
+            </p>
           </div>
           <button type="button" className="wa-icon-btn" onClick={onClose} disabled={saving} aria-label="Close"><Icon name="close" size={16} /></button>
         </div>
         <div className="wa-modal-body">
           <label className="wa-field">
             <span className="wa-label">WhatsApp account *</span>
-            <select className="wa-input wa-select-input" value={form.accountId} onChange={(e) => { setField('accountId', e.target.value); clearHeaderMedia() }}>
+            <select className="wa-input wa-select-input" value={form.accountId} disabled={isEdit} onChange={(e) => { setField('accountId', e.target.value); clearHeaderMedia() }}>
               {accounts.map((a) => <option key={a.id} value={String(a.id)}>{a.name}</option>)}
             </select>
           </label>
           <div className="wa-tpl-form-grid">
             <label className="wa-field">
               <span className="wa-label">Template name *</span>
-              <input className="wa-input" value={form.name} onChange={(e) => setField('name', e.target.value)} placeholder="donor_threshold_alert" />
+              <input className="wa-input" value={form.name} readOnly={isEdit} onChange={(e) => setField('name', e.target.value)} placeholder="donor_threshold_alert" />
             </label>
             <label className="wa-field">
               <span className="wa-label">Language</span>
-              <input className="wa-input" value={form.language} onChange={(e) => setField('language', e.target.value)} placeholder="en" />
+              <input className="wa-input" value={form.language} readOnly={isEdit} onChange={(e) => setField('language', e.target.value)} placeholder="en" />
             </label>
           </div>
           <label className="wa-field">
@@ -620,6 +752,8 @@ function CreateTemplateModal({ accounts, defaultAccountId, onClose, onSubmitted 
             <select
               className="wa-input wa-select-input"
               value={form.category}
+              disabled={categoryLocked}
+              title={categoryLocked ? (isAuthTemplate ? "Category of an authentication template can't be changed" : "Category of an approved template can't be changed") : undefined}
               onChange={(e) => {
                 const next = e.target.value
                 setForm((prev) => ({
@@ -640,6 +774,7 @@ function CreateTemplateModal({ accounts, defaultAccountId, onClose, onSubmitted 
                   id="wa-tpl-utility-subcategory"
                   className="wa-input wa-select-input"
                   value={form.subCategory}
+                  disabled={categoryLocked}
                   onChange={(e) => setField('subCategory', e.target.value)}
                 >
                   {UTILITY_SUBCATEGORIES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
@@ -650,12 +785,67 @@ function CreateTemplateModal({ accounts, defaultAccountId, onClose, onSubmitted 
               </p>
             </div>
           ) : null}
+          {isAuthTemplate ? (
+            <div className="wa-tpl-auth-panel">
+              <p className="wa-tpl-auth-note">
+                Authentication template text is fixed by Meta. You can change the security recommendation, code expiry and copy code button label.
+              </p>
+              <label className="wa-tpl-auth-check">
+                <input
+                  type="checkbox"
+                  checked={Boolean(form.addSecurityRecommendation)}
+                  onChange={(e) => setField('addSecurityRecommendation', e.target.checked)}
+                />
+                <span>
+                  <strong>Add security recommendation</strong>
+                  <small>Includes “For your security, do not share this code.”</small>
+                </span>
+              </label>
+              <label className="wa-field">
+                <span className="wa-label">Code expiry (minutes, 1–90)</span>
+                <input
+                  className="wa-input"
+                  type="number"
+                  min="1"
+                  max="90"
+                  step="1"
+                  value={form.codeExpirationMinutes}
+                  onChange={(e) => setField('codeExpirationMinutes', e.target.value)}
+                  placeholder="Blank = no expiry footer"
+                />
+              </label>
+              {authHasButton ? (
+                <label className="wa-field">
+                  <span className="wa-label">Copy code button text</span>
+                  <input
+                    className="wa-input"
+                    maxLength={25}
+                    value={form.buttons[0]?.text || ''}
+                    onChange={(e) => updateButton(0, { text: e.target.value })}
+                    placeholder="Copy code"
+                  />
+                </label>
+              ) : null}
+            </div>
+          ) : (
+            <>
           <label className="wa-field">
             <span className="wa-label">Header</span>
             <select
               className="wa-input wa-select-input"
               value={form.headerType}
-              onChange={(e) => { setField('headerType', e.target.value); clearHeaderMedia(); setField('headerText', '') }}
+              onChange={(e) => {
+                const next = e.target.value
+                setForm((prev) => ({
+                  ...prev,
+                  headerType: next,
+                  headerText: '',
+                  headerHandle: '',
+                  headerFileName: '',
+                  headerPreview: '',
+                  headerChanged: true,
+                }))
+              }}
             >
               {HEADER_TYPES.map((h) => <option key={h} value={h}>{h === 'NONE' ? 'No header' : h.charAt(0) + h.slice(1).toLowerCase()}</option>)}
             </select>
@@ -663,7 +853,13 @@ function CreateTemplateModal({ accounts, defaultAccountId, onClose, onSubmitted 
           {form.headerType === 'TEXT' ? (
             <label className="wa-field">
               <span className="wa-label">Header text (max 60 chars)</span>
-              <input className="wa-input" value={form.headerText} maxLength={60} onChange={(e) => setField('headerText', e.target.value)} placeholder="Donation update" />
+              <input
+                className="wa-input"
+                value={form.headerText}
+                maxLength={60}
+                onChange={(e) => setForm((prev) => ({ ...prev, headerText: e.target.value, headerChanged: true }))}
+                placeholder="Donation update"
+              />
             </label>
           ) : null}
           {['IMAGE', 'VIDEO', 'DOCUMENT'].includes(form.headerType) ? (
@@ -881,6 +1077,8 @@ function CreateTemplateModal({ accounts, defaultAccountId, onClose, onSubmitted 
               ) : null}
             </div>
           ))}
+            </>
+          )}
           <div className="wa-tpl-create-preview">
             <span className="wa-label">Preview</span>
             <div className="wa-template-preview">
@@ -905,7 +1103,9 @@ function CreateTemplateModal({ accounts, defaultAccountId, onClose, onSubmitted 
         <div className="wa-modal-foot">
           <button type="button" className="wa-btn wa-btn-ghost" onClick={onClose} disabled={saving}>Cancel</button>
           <button type="button" className="wa-btn wa-btn-primary" onClick={submit} disabled={saving || uploading}>
-            {saving ? 'Submitting to Meta…' : 'Submit to Meta'}
+            {saving
+              ? (isEdit ? 'Saving to Meta…' : 'Submitting to Meta…')
+              : (isEdit ? 'Save changes' : 'Submit to Meta')}
           </button>
         </div>
       </div>
@@ -931,6 +1131,7 @@ export default function SocialWhatsAppBulk({ view = 'chat', onViewChange } = {})
   const [quickOpen, setQuickOpen] = useState(false)
   const [templateView, setTemplateView] = useState('list')
   const [createOpen, setCreateOpen] = useState(false)
+  const [editTemplate, setEditTemplate] = useState(null)
   const [templates, setTemplates] = useState([])
   const [templatesLoading, setTemplatesLoading] = useState(false)
   const [templatesError, setTemplatesError] = useState('')
@@ -1281,6 +1482,62 @@ export default function SocialWhatsAppBulk({ view = 'chat', onViewChange } = {})
     }
   }
 
+  const openEditTemplate = async (tpl) => {
+    if (!templateAccountId) { notify('Select a WhatsApp account first.'); return }
+    if (!tpl?.name) return
+    let full = accountTemplates.find((row) => (
+      row.name === tpl.name && String(row.language || 'en') === String(tpl.language || 'en')
+    ))
+    if (!full?.id) {
+      try {
+        const list = await apiGet(`/whatsapp/accounts/${encodeURIComponent(templateAccountId)}/templates`)
+        const rows = Array.isArray(list) ? list : []
+        setAccountTemplates(rows)
+        full = rows.find((row) => row.name === tpl.name && String(row.language || 'en') === String(tpl.language || 'en'))
+      } catch (e) {
+        notify(e?.message || 'Could not load template details from Meta.')
+        return
+      }
+    }
+    if (!full?.id) {
+      notify('Could not find this template on Meta. Refresh and try again.')
+      return
+    }
+    const status = String(full.status || tpl.status || '').toUpperCase()
+    if (!EDITABLE_TEMPLATE_STATUSES.has(status)) {
+      notify(`Templates with status ${status.toLowerCase() || 'unknown'} can't be edited.`)
+      return
+    }
+    const editable = { ...tpl, ...full, id: full.id, status }
+    if (!isTemplateEditableInForm(editable)) {
+      notify('This template uses components that cannot be edited from this screen.')
+      return
+    }
+    setCreateOpen(false)
+    setEditTemplate(editable)
+  }
+
+  const handleTemplateUpdated = async ({ accountId, template: updated }) => {
+    setEditTemplate(null)
+    const updatedStatus = String(updated?.status || 'APPROVED').toUpperCase()
+    const updatedName = updated?.name || 'Template'
+    notify(updatedStatus === 'APPROVED'
+      ? `"${updatedName}" updated on Meta`
+      : `"${updatedName}" updated — Meta status: ${statusLabelOf(updatedStatus)}`)
+    if (updatedStatus !== 'APPROVED') {
+      setSelectedTemplate(null)
+    } else if (updated?.name) {
+      setSelectedTemplate((prev) => {
+        if (!prev) return prev
+        if (prev.name !== updated.name || String(prev.language || 'en') !== String(updated.language || 'en')) return prev
+        return { ...prev, ...updated }
+      })
+    }
+    if (String(accountId) === templateAccountId) {
+      await Promise.all([loadAccountTemplates({ silent: true }), loadApprovedTemplates({ silent: true })])
+    }
+  }
+
   const deleteAccountTemplate = async (name) => {
     if (!templateAccountId || !window.confirm(`Delete template "${name}" from Meta?`)) return
     try {
@@ -1473,7 +1730,13 @@ export default function SocialWhatsAppBulk({ view = 'chat', onViewChange } = {})
                   </div>
                 </div>
                 <div className="wa-tpl-detail-form">
-                  <button type="button" className="wa-tpl-link-btn" onClick={backToTemplateList}>← Back to approved library</button>
+                  <div className="wa-tpl-detail-top">
+                    <button type="button" className="wa-tpl-link-btn" onClick={backToTemplateList}>← Back to approved library</button>
+                    <button type="button" className="wa-tpl-link-btn" onClick={() => openEditTemplate(selectedTemplate)}>
+                      <Icon name="edit" size={12} />
+                      Edit template
+                    </button>
+                  </div>
                   <div className="wa-tpl-detail-title">
                     <h3>{selectedTemplate.name}</h3>
                     <span className="wa-template-item-meta">{selectedTemplate.language || 'en'} · approved</span>
@@ -1574,13 +1837,22 @@ export default function SocialWhatsAppBulk({ view = 'chat', onViewChange } = {})
                           </div>
                         ) : null}
                         <div className="wa-tpl-status-actions">
-                          {isApproved ? (
-                            <button type="button" className="wa-tpl-link-btn" onClick={() => pickApprovedTemplate(tpl)}>
-                              Use template
-                            </button>
-                          ) : status === 'PENDING' ? (
-                            <span className="wa-tpl-status-hint">Meta review in progress · auto-checking</span>
-                          ) : null}
+                          <div className="wa-tpl-status-action-group">
+                            {isApproved ? (
+                              <button type="button" className="wa-tpl-link-btn" onClick={() => pickApprovedTemplate(tpl)}>
+                                Use template
+                              </button>
+                            ) : null}
+                            {EDITABLE_TEMPLATE_STATUSES.has(status) ? (
+                              <button type="button" className="wa-tpl-link-btn" onClick={() => openEditTemplate(tpl)}>
+                                <Icon name="edit" size={12} />
+                                Edit
+                              </button>
+                            ) : null}
+                            {status === 'PENDING' ? (
+                              <span className="wa-tpl-status-hint">Meta review in progress · auto-checking</span>
+                            ) : null}
+                          </div>
                           <button type="button" className="wa-tpl-link-btn is-danger" onClick={() => deleteAccountTemplate(tpl.name)}>
                             Delete
                           </button>
@@ -1622,28 +1894,39 @@ export default function SocialWhatsAppBulk({ view = 'chat', onViewChange } = {})
                     const format = String(templateHeaderOf(tpl)?.format || '').toUpperCase()
                     const body = templateBodyOf(tpl)
                     return (
-                      <button
-                        key={`${tpl.name}-${tpl.language || 'en'}`}
-                        type="button"
-                        className="wa-template-item"
-                        onClick={() => pickTemplate(tpl)}
-                      >
-                        {format === 'IMAGE' && thumb ? (
-                          <span className="wa-template-thumb">
-                            <img
-                              src={thumb}
-                              alt=""
-                              loading="lazy"
-                              onError={(e) => { const box = e.currentTarget.parentElement; if (box) box.style.display = 'none' }}
-                            />
+                      <div className="wa-template-card" key={`${tpl.name}-${tpl.language || 'en'}`}>
+                        <button
+                          type="button"
+                          className="wa-template-item"
+                          onClick={() => pickTemplate(tpl)}
+                        >
+                          {format === 'IMAGE' && thumb ? (
+                            <span className="wa-template-thumb">
+                              <img
+                                src={thumb}
+                                alt=""
+                                loading="lazy"
+                                onError={(e) => { const box = e.currentTarget.parentElement; if (box) box.style.display = 'none' }}
+                              />
+                            </span>
+                          ) : null}
+                          <span className="wa-template-item-body">
+                            <span className="wa-template-item-name">{tpl.name}</span>
+                            <span className="wa-template-item-meta">{tpl.language || 'en'} · approved</span>
+                            {body ? <span className="wa-template-item-snippet">{body}</span> : null}
                           </span>
-                        ) : null}
-                        <span className="wa-template-item-body">
-                          <span className="wa-template-item-name">{tpl.name}</span>
-                          <span className="wa-template-item-meta">{tpl.language || 'en'} · approved</span>
-                          {body ? <span className="wa-template-item-snippet">{body}</span> : null}
-                        </span>
-                      </button>
+                        </button>
+                        <button
+                          type="button"
+                          className="wa-tpl-edit-btn"
+                          onClick={() => openEditTemplate(tpl)}
+                          aria-label={`Edit template ${tpl.name}`}
+                          title={`Edit ${tpl.name}`}
+                        >
+                          <Icon name="edit" size={12} />
+                          Edit
+                        </button>
+                      </div>
                     )
                   })}
                 </div>
@@ -1962,6 +2245,17 @@ export default function SocialWhatsAppBulk({ view = 'chat', onViewChange } = {})
           defaultAccountId={templateAccountId}
           onClose={() => setCreateOpen(false)}
           onSubmitted={handleTemplateSubmitted}
+        />
+      )}
+
+      {editTemplate && (
+        <CreateTemplateModal
+          mode="edit"
+          template={editTemplate}
+          accounts={accounts}
+          defaultAccountId={templateAccountId}
+          onClose={() => setEditTemplate(null)}
+          onUpdated={handleTemplateUpdated}
         />
       )}
     </div>
