@@ -37,6 +37,7 @@ export async function logOutboundMessage({
   mediaMimeType = null,
   status = 'sent',
   failureReason = null,
+  userId = null,
 }) {
   try {
     const phoneNormalized = normalizePhone(phone);
@@ -131,6 +132,7 @@ export async function logOutboundMessage({
       .insert({
         conversation_id: conversation.id,
         contact_id: contact.id,
+        user_id: userId != null ? String(userId) : null,
         direction: 'outbound',
         message_type: messageType,
         body_text: bodyText || null,

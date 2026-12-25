@@ -158,6 +158,8 @@ export async function sendBulkTemplateToRecipient({
   extractorLeadId,
   ngoId,
   campaignId,
+  sentByUserId = null,
+  sentByName = null,
 } = {}) {
   const phone = normalizePhone(to || '');
   if (!phone) throw badRequest('Phone number is required');
@@ -254,6 +256,8 @@ export async function sendBulkTemplateToRecipient({
     template_buttons: templateButtons,
     extractor_lead_id: extractorLeadId || null,
     ngo_id: ngoId || null,
+    sent_by_user_id: sentByUserId || null,
+    sent_by_name: sentByName || null,
   });
 
   if (insertErr) {
@@ -287,6 +291,7 @@ export async function createWhatsAppCampaign({
   allowResend = false,
   recipients,
   createdBy,
+  createdByUserId,
 } = {}) {
   const queue = normalizeQueue(recipients);
   if (!queue.length) throw badRequest('No valid recipients selected');
@@ -310,9 +315,9 @@ export async function createWhatsAppCampaign({
        (name, channel, status, account_id, template_name, template_lang,
         header_image_url, header_format, parameter_names, recipients,
         total_count, sent_count, failed_count, unknown_count, processed_count,
-        batch_size, created_by)
+        batch_size, created_by, created_by_user_id)
      VALUES ($1, 'whatsapp', 'queued', $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb,
-             $9, 0, 0, 0, 0, $10, $11)
+             $9, 0, 0, 0, 0, $10, $11, $12)
      RETURNING id, status, total_count, batch_size, created_at`,
     [
       name || `Bulk WhatsApp ${new Date().toISOString().slice(0, 10)}`,
@@ -326,6 +331,7 @@ export async function createWhatsAppCampaign({
       fresh.length,
       batchSize,
       createdBy || null,
+      createdByUserId || null,
     ],
   );
 
@@ -424,6 +430,8 @@ export async function runWhatsAppCampaign(id) {
         extractorLeadId: queue[index].extractorLeadId,
         ngoId: queue[index].ngoId,
         campaignId: campaign.id,
+        sentByUserId: campaign.created_by_user_id || null,
+        sentByName: campaign.created_by || null,
       })));
 
       settled.forEach((item, offset) => {

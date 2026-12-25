@@ -1223,6 +1223,7 @@ export async function createCampaign(req, res) {
         allowResend: body.allowResend === true || body.allowResend === 'true',
         recipients: body.recipients,
         createdBy: req.user?.name || req.user?.email || req.user?.login_id || null,
+        createdByUserId: req.user?.id != null ? String(req.user.id) : null,
       });
       runWhatsAppCampaign(campaign.id).catch((error) => {
         console.error(`WhatsApp campaign ${campaign.id} failed:`, error?.message || error);
@@ -1367,6 +1368,8 @@ export async function sendBulkTemplate(req, res) {
       headerFormat,
       recipientName,
       campaignId,
+      sentByUserId: req.user?.id != null ? String(req.user.id) : null,
+      sentByName: req.user?.name || req.user?.email || req.user?.login_id || null,
     });
     return res.json({
       success: true,
@@ -1681,6 +1684,7 @@ export async function sendText(req, res) {
       bodyText: trimmed,
       waMessageId: whatsappMessageId(result),
       status: 'sent',
+      userId: req.user?.id != null ? String(req.user.id) : null,
     });
     return res.json({ success: true, result });
   } catch (error) {
@@ -1714,6 +1718,7 @@ export async function sendMedia(req, res) {
       mediaUrl,
       mediaMimeType: mediaMimeType || null,
       status: 'sent',
+      userId: req.user?.id != null ? String(req.user.id) : null,
     });
     return res.json({ success: true, result });
   } catch (error) {

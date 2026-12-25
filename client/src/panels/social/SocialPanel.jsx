@@ -34,6 +34,7 @@ const SocialMapsScraper = lazy(() => import('./pages/SocialMapsScraper'))
 const SocialAiScrapper = lazy(() => import('./pages/SocialAiScrapper'))
 const SocialSettings = lazy(() => import('./pages/SocialSettings'))
 const SocialAccess = lazy(() => import('./pages/SocialAccess'))
+const SocialEmployeeReport = lazy(() => import('./pages/SocialEmployeeReport'))
 
 // Social Media Manager workspace. Mirrors the Developer panel's self-contained
 // shell (inline styles, own toast host) and hosts the report, the shared monthly
@@ -47,6 +48,7 @@ const NAV = [
   { id: 'suggest-programmes', path: '/social/suggest-programmes', label: 'Suggest Programmes', icon: 'sparkle' },
   { id: 'monthly-report', path: '/social/monthly-report', label: 'Report Card', icon: 'reportcard' },
   { id: 'leads', path: '/social/leads', label: 'Dashboard', icon: 'dashboard' },
+  { id: 'employee-report', path: '/social/employee-report', label: 'Employee Report', icon: 'employees', headOnly: true },
   { id: 'bulk', path: '/social/bulk/email', label: 'Bulk', icon: 'mail', children: [
     { id: 'bulk-email', path: '/social/bulk/email', label: 'Email', icon: 'mail' },
     { id: 'bulk-whatsapp', path: '/social/bulk/whatsapp', label: 'WhatsApp', icon: 'chat' },
@@ -80,6 +82,7 @@ const ICONS = {
   scrapper: <svg className="ss-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><line x1="12" y1="2" x2="12" y2="5.5"/><line x1="12" y1="18.5" x2="12" y2="22"/><line x1="2" y1="12" x2="5.5" y2="12"/><line x1="18.5" y1="12" x2="22" y2="12"/></svg>,
   help: <svg className="ss-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
   access: <svg className="ss-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>,
+  employees: <svg className="ss-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
   logout: <svg className="ss-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>,
 }
 
@@ -134,12 +137,22 @@ export default function SocialPanel() {
 
   // Digital/Social head (or super_admin) manages WhatsApp + email account
   // assignments. Members never see the Access screen or account Settings.
+  // The Employee Report is stricter: only the worker flagged as Digital Head.
   const [canManageAccess, setCanManageAccess] = useState(null)
+  const [canViewEmployeeReport, setCanViewEmployeeReport] = useState(null)
   useEffect(() => {
     let alive = true
     fetchSocialAccess()
-      .then((res) => { if (alive) setCanManageAccess(Boolean(res?.can_manage)) })
-      .catch(() => { if (alive) setCanManageAccess(false) })
+      .then((res) => {
+        if (!alive) return
+        setCanManageAccess(Boolean(res?.can_manage))
+        setCanViewEmployeeReport(res?.can_view_employee_report === true)
+      })
+      .catch(() => {
+        if (!alive) return
+        setCanManageAccess(false)
+        setCanViewEmployeeReport(false)
+      })
     return () => { alive = false }
   }, [])
 
@@ -164,10 +177,17 @@ export default function SocialPanel() {
   const q = query.trim().toLowerCase()
   const [bulkOpen, setBulkOpen] = useState(bulkActive)
   useEffect(() => { if (bulkActive) setBulkOpen(true) }, [bulkActive])
-  const visibleItems = NAV.filter((item) => (
-    (!item.headOnly || (item.id === 'access' ? canManageAccess : canAssign))
-    && (!q || item.label.toLowerCase().includes(q) || (item.children || []).some((c) => c.label.toLowerCase().includes(q)))
-  ))
+  const visibleItems = NAV.filter((item) => {
+    const allowedHeadOnly = item.id === 'access'
+      ? canManageAccess === true
+      : item.id === 'employee-report'
+        ? canViewEmployeeReport === true
+        : canAssign
+    return (
+      (!item.headOnly || allowedHeadOnly)
+      && (!q || item.label.toLowerCase().includes(q) || (item.children || []).some((c) => c.label.toLowerCase().includes(q)))
+    )
+  })
   const dashboardItems = visibleItems.filter((item) => item.id === 'leads')
   const planningItems = visibleItems.filter((item) => PLANNING_IDS.has(item.id))
   const reachItems = visibleItems.filter((item) => item.id !== 'leads' && !PLANNING_IDS.has(item.id))
@@ -382,6 +402,13 @@ export default function SocialPanel() {
               </div>
             } />
             <Route path="leads" element={<SocialLeadsReport />} />
+            <Route path="employee-report" element={canViewEmployeeReport === null ? (
+              <div style={{ padding: 8, color: 'var(--ink-soft)', fontSize: 13 }}>Checking access…</div>
+            ) : canViewEmployeeReport ? (
+              <Suspense fallback={<div style={{ padding: 8, color: 'var(--ink-soft)', fontSize: 13 }}>Loading employee report…</div>}>
+                <SocialEmployeeReport />
+              </Suspense>
+            ) : <Navigate to="/social/calendar" replace />} />
             <Route path="bulk" element={<Navigate to="/social/bulk/email" replace />} />
             <Route path="bulk/email" element={
               <Suspense fallback={<div style={{ padding: 8, color: 'var(--ink-soft)', fontSize: 13 }}>Loading bulk email…</div>}>

@@ -169,6 +169,28 @@ export async function requireSocialManager(req, res, next) {
 }
 
 /**
+ * True only for the worker explicitly flagged as the Digital Head. Unlike
+ * requireSocialManager, this does not grant report access to super_admin or
+ * any other staff role: the employee performance report is head-only.
+ */
+export async function canViewWhatsAppEmployeeReport(user) {
+  return isDigitalHeadFlag(userIdOf(user));
+}
+
+/** Strict Digital Head guard for the employee report page and its API. */
+export async function requireDigitalHeadOnly(req, res, next) {
+  try {
+    if (!(await canViewWhatsAppEmployeeReport(req.user))) {
+      return res.status(403).json({ message: 'Only the Digital Head can view the employee report.' });
+    }
+    req.isDigitalHead = true;
+    return next();
+  } catch (error) {
+    return res.status(503).json({ message: error?.message || 'Could not verify Digital Head access.' });
+  }
+}
+
+/**
  * For account/email management endpoints that staff roles already used before
  * this feature: accounts/master/admin/super_admin keep their existing rights;
  * social/digital only get through with the Digital Head flag.
