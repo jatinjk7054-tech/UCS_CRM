@@ -79,7 +79,7 @@ async function validateCampaignRecipient(email) {
  * How many emails each sender has sent (plus pending reservations from
  * queued/processing campaigns) today. Returns Map<lowercase email, usage>.
  */
-export async function getBulkEmailSenderUsage(emails = null) {
+export async function getBulkEmailSenderUsage(emails = null, { excludeCampaignId = null } = {}) {
   const todaySql = "(date_trunc('day', now() AT TIME ZONE 'Asia/Kolkata') AT TIME ZONE 'Asia/Kolkata')";
   const senderExpr = "lower(COALESCE(CASE WHEN r ? 'sender_email' THEN r->>'sender_email' ELSE c.sender_email END, ''))";
   const params = [];
@@ -88,6 +88,12 @@ export async function getBulkEmailSenderUsage(emails = null) {
     params.push(emails.map((value) => String(value || '').toLowerCase().trim()).filter(Boolean));
     emailClause = ` AND ${senderExpr} = ANY($1::text[])`;
   }
+  let excludeClause = '';
+  const excludedId = Number(excludeCampaignId);
+  if (Number.isInteger(excludedId) && excludedId > 0) {
+    params.push(excludedId);
+    excludeClause = ` AND c.id <> $${params.length}::bigint`;
+  }
   const { rows } = await db._pool.query(
     `SELECT ${senderExpr} AS email,
             COUNT(*) FILTER (WHERE r->>'ok' = 'true')::int AS sent,
@@ -95,6 +101,7 @@ export async function getBulkEmailSenderUsage(emails = null) {
               WHERE r->>'ok' IS NULL
                 AND c.status IN ('queued', 'processing')
                 AND ${senderExpr} <> ''
+                ${excludeClause}
             )::int AS reserved
        FROM bulk_email_logs c
        CROSS JOIN LATERAL jsonb_array_elements(
@@ -872,35 +879,86 @@ export async function runBulkEmailCampaign(id, { unsubscribeBaseUrl } = {}) {
     const publicBase = normalizePublicBaseUrl(unsubscribeBaseUrl);
     const plainBody = plainTextOnly ? stripLeadingDesignPlaceholders(campaign.body) : campaign.body;
 
-    // Assign pending recipients to their sender slot. Recipients beyond the
-    // selected senders' total 180-per-sender capacity stay unsent (no sender).
+    // Assign pending recipients to a sender with current-day capacity. This is
+    // also what makes Resume/Retry work for older campaigns whose sender plan
+    // left recipients unassigned after hitting an earlier daily limit, or whose
+    // daily limit has since been increased. Failed recipients are retried first
+    // (original order), then unassigned pending recipients fill any remaining
+    // slot. Recipients beyond capacity get an explicit pending reason instead of
+    // silently sitting with no sender forever.
     const senderById = new Map(senders.map((item) => [String(item.id), item]));
     const senderByEmail = new Map(senders.map((item) => [String(item.email || '').toLowerCase(), item]));
+    const senderUsage = await getBulkEmailSenderUsage(
+      senders.map((item) => item.email),
+      { excludeCampaignId: id },
+    );
+    const senderRemaining = new Map(senders.map((sender) => {
+      const usage = senderUsage.get(String(sender.email || '').toLowerCase());
+      return [String(sender.id), usage?.remaining ?? PER_SENDER_LIMIT];
+    }));
     const pendingBySender = new Map();
+    let deferredByLimit = 0;
     for (const recipientIndex of pendingIndexes) {
       const recipient = recipients[recipientIndex];
-      let sender = null;
+      let preferred = null;
       if (hasSenderPlan) {
-        if (recipient.sender_email) sender = senderByEmail.get(String(recipient.sender_email).toLowerCase()) || null;
-        if (!sender && recipient.sender_id) sender = senderById.get(String(recipient.sender_id)) || null;
-        if (!sender) continue; // beyond capacity — remains unsent
+        if (recipient.sender_email) preferred = senderByEmail.get(String(recipient.sender_email).toLowerCase()) || null;
+        if (!preferred && recipient.sender_id) preferred = senderById.get(String(recipient.sender_id)) || null;
       } else {
-        sender = primarySender;
-        if (!recipient.sender_id && !recipient.sender_email) {
-          recipient.sender_id = String(sender.id);
-          recipient.sender_email = sender.email;
-        }
+        preferred = primarySender;
       }
+      let sender = preferred && (senderRemaining.get(String(preferred.id)) || 0) > 0 ? preferred : null;
+      if (!sender) {
+        sender = senders.find((item) => (senderRemaining.get(String(item.id)) || 0) > 0) || null;
+      }
+      if (!sender) {
+        deferredByLimit += 1;
+        if (recipient.ok == null) {
+          recipient.error = `Daily sending limit reached (${PER_SENDER_LIMIT} per sender). This recipient will stay pending until sender capacity is available.`;
+        }
+        continue;
+      }
+      recipient.sender_id = String(sender.id);
+      recipient.sender_email = sender.email;
+      if (recipient.ok == null) recipient.error = null;
+      senderRemaining.set(String(sender.id), (senderRemaining.get(String(sender.id)) || 0) - 1);
       const senderKey = String(sender.id);
       if (!pendingBySender.has(senderKey)) pendingBySender.set(senderKey, []);
       pendingBySender.get(senderKey).push(recipientIndex);
     }
     const totalAssignedPending = [...pendingBySender.values()].reduce((sum, list) => sum + list.length, 0);
+
+    const assignedBySender = new Map();
+    for (const recipient of recipients) {
+      if (!recipient.sender_email) continue;
+      const key = String(recipient.sender_email).toLowerCase();
+      assignedBySender.set(key, (assignedBySender.get(key) || 0) + 1);
+    }
+    const updatedSenderPlan = senders.map((sender) => ({
+      id: String(sender.id),
+      email: sender.email,
+      display_name: sender.display_name || null,
+      limit: PER_SENDER_LIMIT,
+      remaining_at_queue: senderUsage.get(String(sender.email || '').toLowerCase())?.remaining ?? PER_SENDER_LIMIT,
+      assigned: assignedBySender.get(String(sender.email || '').toLowerCase()) || 0,
+    }));
+    await db._pool.query(
+      `UPDATE bulk_email_logs
+          SET recipients = $2::jsonb,
+              sender_plan = $3::jsonb
+        WHERE id = $1::bigint`,
+      [id, JSON.stringify(recipients), JSON.stringify(updatedSenderPlan)],
+    );
+
     if (!totalAssignedPending) {
       const { failed } = countResults(recipients);
       const finalStatus = failed > 0 ? (failed < recipients.length ? 'partial' : 'failed') : 'partial';
       await finishCampaign(id, recipients, finalStatus);
-      return { status: finalStatus, unsent: recipients.length - countResults(recipients).processed };
+      return {
+        status: finalStatus,
+        unsent: recipients.length - countResults(recipients).processed,
+        deferredByLimit,
+      };
     }
 
     let doneCount = 0;

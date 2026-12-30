@@ -1445,7 +1445,7 @@ function EmailHistoryPanel() {
     setRetrying(true)
     try {
       await apiPost(`/accounts/bulk-email/logs/${id}/resume`, {})
-      toast('success', 'Retry started — failed recipients are being sent again.')
+      toast('success', 'Retry started — failed and pending recipients are being processed.')
       setSelectedLog((prev) => (prev?.id === id ? { ...prev, status: 'processing' } : prev))
       if (retryTimerRef.current) window.clearInterval(retryTimerRef.current)
       retryTimerRef.current = window.setInterval(async () => {
@@ -1639,9 +1639,9 @@ function EmailHistoryPanel() {
                   {(statFailed > 0 || statPending > 0 || listFailed > 0) && selectedLog?.status !== 'processing' && selectedLog?.status !== 'queued' && (
                     <button type="button" className="bulk-log-export" onClick={retryFailed}
                       disabled={retrying || selectedLog?.loading}
-                      title="Send again to recipients that failed or were not processed">
+                      title="Send again to failed recipients and assign/process pending recipients">
                       <Icon name="refresh" size={14} />
-                      <span>{retrying ? 'Retrying...' : `Retry failed (${Math.max(statFailed, listFailed) + statPending})`}</span>
+                      <span>{retrying ? 'Retrying...' : `Retry failed / pending (${Math.max(statFailed, listFailed) + statPending})`}</span>
                     </button>
                   )}
                   <label className="bulk-log-search">
@@ -1684,9 +1684,9 @@ function EmailHistoryPanel() {
                             <strong>Reason:</strong> {reason}
                           </div>
                         )}
-                        {status === 'pending' && selectedLog.last_error && (
+                        {status === 'pending' && (r?.error || selectedLog.last_error) && (
                           <div className="bulk-log-reason is-muted">
-                            <strong>Not processed:</strong> {selectedLog.last_error}
+                            <strong>Not sent:</strong> {r?.error || selectedLog.last_error}
                           </div>
                         )}
                       </div>
