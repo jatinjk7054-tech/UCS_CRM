@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   fetchCalendarEvents, fetchImportantDays, fetchWorkspaceNgos,
   fetchSectors, fetchActivities, createEvent, deleteEvent,
-  getFestivalSuggestions,
+  getFestivalSuggestions, getPlannerManualRows,
 } from '../../event-head/store'
 // NGO filter lives in the top controls row in place of the month dropdown.
 // Sectors/activities are still loaded for the Create Event form.
@@ -30,13 +30,13 @@ const ymdToLabel = (s, short = false) => {
 }
 
 const CATEGORY_META = {
-  'international-day': { label: 'International Day', dot: '#0369A1', bg: '#E0F2FE', color: '#0C4A6E' },
-  'national-holiday': { label: 'National / Civic', dot: '#904D00', bg: '#FEF3C7', color: '#663500' },
-  'ngo-campaign': { label: 'NGO Campaign', dot: '#3E4F32', bg: '#E9EFE4', color: '#3E4F32' },
+  'international-day': { label: 'International Day', dot: '#0284c7', bg: '#E0F2FE', color: '#075985' },
+  'national-holiday': { label: 'National / Civic', dot: '#b45309', bg: '#FEF3C7', color: '#78350f' },
+  'ngo-campaign': { label: 'NGO Campaign', dot: '#1d4ed8', bg: '#eff6ff', color: '#1d4ed8' },
   'religious-observance': { label: 'Religious', dot: '#6D28D9', bg: '#EDE9FE', color: '#4C1D95' },
-  'awareness-day': { label: 'Awareness Day', dot: '#BA1A1A', bg: '#FFDAD6', color: '#93000A' },
-  'festival': { label: 'Festival', dot: '#526644', bg: '#E9EFE4', color: '#3E4F32' },
-  'other': { label: 'Observance', dot: '#485244', bg: '#F1F4EE', color: '#485244' },
+  'awareness-day': { label: 'Awareness Day', dot: '#dc2626', bg: '#fee2e2', color: '#991b1b' },
+  'festival': { label: 'Festival', dot: '#2563eb', bg: '#eff6ff', color: '#1d4ed8' },
+  'other': { label: 'Observance', dot: '#475569', bg: '#f1f5f9', color: '#475569' },
 }
 
 const deriveCategory = (name = '') => {
@@ -57,6 +57,13 @@ const obsMeta = (o) => {
   return CATEGORY_META['international-day']
 }
 const obsScopeLabel = (o) => (o?.scope === 'india' || o?.type === 'india' ? 'India' : 'Worldwide')
+const programTitle = (s) => {
+  const title = String(s?.title || '').trim()
+  if (title) return title
+  const festival = String(s?.festival || '').trim()
+  if (festival && !festival.startsWith('+')) return festival
+  return 'Programme'
+}
 
 const inputCls = 'sc-input'
 const selectCls = 'sc-select'
@@ -96,6 +103,7 @@ export default function SocialCalendar() {
   const [ngos, setNgos] = useState([])
   const [events, setEvents] = useState([])
   const [festivalSel, setFestivalSel] = useState([])
+  const [manualRows, setManualRows] = useState([])
   const [obs, setObs] = useState({ byDate: {}, list: [], available_years: [], lunar_years: [], source: 'server' })
   const [obsLoading, setObsLoading] = useState(false)
   const [obsError, setObsError] = useState('')
@@ -179,16 +187,58 @@ export default function SocialCalendar() {
     return () => { alive = false }
   }, [cursor.y, cursor.m, rangeStart, rangeEnd, scope])
 
-  /* ── Selected Monthly Planner programmes for this month ── */
+  /* ── Selected Monthly Planner programmes for this month ──
+     Both selected AI suggestions AND the planner's typed/manual rows (including
+     "+ Add another programme" rows and programmes added from Suggest Programmes)
+     are loaded for the visible month, so navigating to next month shows its
+     programmes automatically. */
   useEffect(() => {
     let alive = true
-    getFestivalSuggestions({ month: cursor.m + 1, year: cursor.y, ngo_id: filterNgo || undefined })
-      .then((l) => { if (alive) setFestivalSel(Array.isArray(l) ? l : []) })
-      .catch(() => { if (alive) setFestivalSel([]) })
+    Promise.all([
+      getFestivalSuggestions({ month: cursor.m + 1, year: cursor.y, ngo_id: filterNgo || undefined }).catch(() => []),
+      getPlannerManualRows({ month: cursor.m + 1, year: cursor.y, ngo_id: filterNgo || undefined }).catch(() => []),
+    ]).then(([l, rows]) => {
+      if (!alive) return
+      setFestivalSel(Array.isArray(l) ? l : [])
+      setManualRows(Array.isArray(rows) ? rows : [])
+    })
     return () => { alive = false }
-  }, [cursor.y, cursor.m, filterNgo])
+  }, [cursor.y, cursor.m, filterNgo, loadKey])
 
-  const selectedPrograms = useMemo(() => festivalSel.filter((s) => Boolean(s?.is_selected)), [festivalSel])
+  const selectedPrograms = useMemo(() => {
+    const fromSug = festivalSel.filter((s) => Boolean(s?.is_selected))
+    const out = fromSug.map((s) => ({ ...s, observance_date: String(s.observance_date || '').slice(0, 10) }))
+    const sugKey = (day, festival) => `${String(day || '').slice(0, 10)}::${String(festival || '').trim()}`
+    const seenSug = new Set(out.map((s) => sugKey(s.observance_date, s.festival)))
+    const seenTitle = new Set(out.map((s) => `${sugKey(s.observance_date, s.festival)}::${programTitle(s).toLowerCase()}`))
+    for (const m of manualRows) {
+      if (!m) continue
+      const day = String(m.observance_date || '').slice(0, 10)
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) continue
+      const festival = String(m.festival || '').trim()
+      const typed = String(m.name || m.body_text || '').trim()
+      const isCustom = festival.startsWith('+')
+      const selected = Boolean(m.is_selected) || Boolean(typed)
+      if (!selected) continue
+      // The planner shows the selected AI suggestion instead of the row's
+      // manual text for observances that already have a selected suggestion.
+      if (!isCustom && seenSug.has(sugKey(day, festival))) continue
+      const title = typed || (isCustom ? 'Programme' : festival) || 'Programme'
+      const key = `${sugKey(day, festival)}::${title.toLowerCase()}`
+      if (seenTitle.has(key)) continue
+      seenTitle.add(key)
+      out.push({
+        id: `manual-${m.id || key}`,
+        observance_date: day,
+        festival,
+        title,
+        beneficiary: m.beneficiary || null,
+        location: m.location || null,
+        isManual: true,
+      })
+    }
+    return out
+  }, [festivalSel, manualRows])
 
   /* ── Normalise events to day objects ── */
   const dayEvents = useMemo(() => {
@@ -264,6 +314,27 @@ export default function SocialCalendar() {
   }, [dayEvents, grid.firstYmd, grid.lastYmd])
 
   const monthEventCount = useMemo(() => monthPrograms.reduce((n, [, items]) => n + items.length, 0), [monthPrograms])
+
+  const monthPlannerPrograms = useMemo(() => {
+    const map = new Map()
+    for (const [day, items] of dayPrograms.entries()) {
+      if (day < grid.firstYmd || day > grid.lastYmd) continue
+      map.set(day, items)
+    }
+    return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]))
+  }, [dayPrograms, grid.firstYmd, grid.lastYmd])
+
+  const monthPlannerCount = useMemo(() => monthPlannerPrograms.reduce((n, [, items]) => n + items.length, 0), [monthPlannerPrograms])
+
+  const railDays = useMemo(() => {
+    const map = new Map()
+    for (const [day, items] of monthPrograms) map.set(day, { day, events: items, programs: [] })
+    for (const [day, items] of monthPlannerPrograms) {
+      if (!map.has(day)) map.set(day, { day, events: [], programs: [] })
+      map.get(day).programs = items
+    }
+    return [...map.values()].sort((a, b) => a.day.localeCompare(b.day))
+  }, [monthPrograms, monthPlannerPrograms])
 
   /* ── Navigation ── */
   const gotoMonth = (y, m) => {
@@ -447,8 +518,8 @@ export default function SocialCalendar() {
     }
     for (const s of progs.slice(0, compact ? 1 : 2)) {
       pills.push(
-        <span key={`fp-${s.id}`} className="sc-chip sc-chip-program" title={`${s.festival || ''} · ${s.title || 'Programme'}`}>
-          {s.title || 'Programme'}
+        <span key={`fp-${s.id}`} className="sc-chip sc-chip-program" title={`${s.festival || ''} · ${programTitle(s)}`}>
+          {programTitle(s)}
         </span>,
       )
     }
@@ -631,10 +702,10 @@ export default function SocialCalendar() {
                     {progs.map((s) => (
                       <div key={`lp-${s.id}`} className="sc-list-row sc-list-row-static">
                         <span className="sc-list-time">all-day</span>
-                        <span className="sc-list-dot" style={{ background: '#526644' }} />
+                        <span className="sc-list-dot" style={{ background: '#2563eb' }} />
                         <span className="sc-list-main">
-                          <span className="sc-list-title">{s.title || 'Programme'}</span>
-                          <span className="sc-list-sub">{[s.festival, s.beneficiary, s.activity_name].filter(Boolean).join(' · ')}</span>
+                          <span className="sc-list-title">{programTitle(s)}</span>
+                          <span className="sc-list-sub">{[s.festival && !String(s.festival).startsWith('+') ? s.festival : null, s.beneficiary, s.activity_name].filter(Boolean).join(' · ')}</span>
                         </span>
                         <span className="sc-list-tag sc-list-tag-program">Planner Programme</span>
                       </div>
@@ -673,22 +744,28 @@ export default function SocialCalendar() {
                 Add
               </button>
             </header>
-            {monthPrograms.length === 0 ? (
+            {railDays.length === 0 ? (
               <div className="sc-rail-empty">
                 <div className="sc-rail-empty-title">Nothing planned in {MONTHS[cursor.m]} yet</div>
                 <p>No programmes scheduled this month. Click a day on the grid, or use + Add to create one.</p>
               </div>
             ) : (
               <div className="sc-rail-list sc-no-scrollbar">
-                <div className="sc-rail-count">{monthEventCount} programme{monthEventCount === 1 ? '' : 's'} across {monthPrograms.length} day{monthPrograms.length === 1 ? '' : 's'}</div>
-                {monthPrograms.map(([day, items]) => (
+                <div className="sc-rail-count">{(monthEventCount + monthPlannerCount)} programme{(monthEventCount + monthPlannerCount) === 1 ? '' : 's'} across {railDays.length} day{railDays.length === 1 ? '' : 's'}</div>
+                {railDays.map(({ day, events: dayEvs, programs: dayProgs }) => (
                   <div key={day} className="sc-rail-day">
                     <div className="sc-rail-date">{ymdToLabel(day, true)}</div>
-                    {items.map((ev) => (
+                    {dayEvs.map((ev) => (
                       <button key={ev.id} type="button" className="sc-programme-row" onClick={() => setDetail(ev)}>
                         <span className="sc-programme-title">{ev.title}</span>
                         <span className="sc-programme-sub">{[ev.ngoName, ev.startTime ? String(ev.startTime).slice(0, 5) : null].filter(Boolean).join(' · ')}</span>
                       </button>
+                    ))}
+                    {dayProgs.map((s) => (
+                      <div key={`rp-${s.id}`} className="sc-programme-row sc-programme-row-static">
+                        <span className="sc-programme-title">{programTitle(s)}</span>
+                        <span className="sc-programme-sub">{[s.festival && !String(s.festival).startsWith('+') ? s.festival : null, s.beneficiary, s.location].filter(Boolean).join(' · ') || 'Planner Programme'}</span>
+                      </div>
                     ))}
                   </div>
                 ))}

@@ -3,9 +3,9 @@ import {
   ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid,
 } from 'recharts'
 import {
-  AlertTriangle, CheckCheck, Clock, Download, Eye, RefreshCw, Send, ShieldAlert, Users,
+  AlertTriangle, CheckCheck, Clock, Download, Eye, Mail, MessageCircle, RefreshCw, Send, ShieldAlert, Users,
 } from 'lucide-react'
-import { fetchSocialWhatsAppEmployeeReport } from '../../../api/socialEmployeeReport'
+import { fetchSocialWhatsAppEmployeeReport, fetchSocialEmailEmployeeReport } from '../../../api/socialEmployeeReport'
 import './socialLeads.css'
 import './socialEmployeeReport.css'
 
@@ -156,6 +156,7 @@ function KpiCard({ label, value, icon, tone, foot, alert = false }) {
 export default function SocialEmployeeReport() {
   const [today] = useState(() => todayIst())
   const [initialRange] = useState(() => presetRange('7d', today))
+  const [channel, setChannel] = useState('whatsapp')
   const [preset, setPreset] = useState('7d')
   const [from, setFrom] = useState(initialRange.from)
   const [to, setTo] = useState(initialRange.to)
@@ -163,11 +164,17 @@ export default function SocialEmployeeReport() {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [emailData, setEmailData] = useState(null)
+  const [emailLoading, setEmailLoading] = useState(false)
+  const [emailError, setEmailError] = useState('')
   const [rangeError, setRangeError] = useState('')
   const [employeeFilter, setEmployeeFilter] = useState('all')
   const [sourceFilter, setSourceFilter] = useState('all')
+  const [emailEmployeeFilter, setEmailEmployeeFilter] = useState('all')
+  const [emailSubjectFilter, setEmailSubjectFilter] = useState('all')
   const [page, setPage] = useState(1)
   const requestRef = useRef(0)
+  const emailRequestRef = useRef(0)
 
   const loadReport = useCallback((range) => {
     const requestId = requestRef.current + 1
@@ -197,6 +204,48 @@ export default function SocialEmployeeReport() {
     return () => { requestRef.current += 1 }
   }, [loadReport, initialRange])
 
+  const loadEmailReport = useCallback((range) => {
+    const requestId = emailRequestRef.current + 1
+    emailRequestRef.current = requestId
+    setEmailLoading(true)
+    setEmailError('')
+    setEmailData(null)
+    setEmailEmployeeFilter('all')
+    setEmailSubjectFilter('all')
+    setPage(1)
+    fetchSocialEmailEmployeeReport(range)
+      .then((response) => {
+        if (emailRequestRef.current !== requestId) return
+        setEmailData(response)
+      })
+      .catch((err) => {
+        if (emailRequestRef.current !== requestId) return
+        setEmailError(err?.message || 'Could not load the email employee report.')
+      })
+      .finally(() => {
+        if (emailRequestRef.current === requestId) setEmailLoading(false)
+      })
+  }, [])
+
+  useEffect(() => {
+    const matches = (range) => range?.from === applied.from && range?.to === applied.to
+    if (channel === 'email') {
+      if (!emailLoading && !matches(emailData?.range)) loadEmailReport(applied)
+    } else if (!loading && !matches(data?.range)) {
+      loadReport(applied)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [channel])
+
+  const loadActive = (range) => {
+    if (channel === 'email') loadEmailReport(range)
+    else loadReport(range)
+  }
+
+  const activeLoading = channel === 'email' ? emailLoading : loading
+  const activeError = channel === 'email' ? emailError : error
+  const activeData = channel === 'email' ? emailData : data
+
   const applyPreset = (key) => {
     const range = presetRange(key, today)
     setPreset(key)
@@ -204,7 +253,7 @@ export default function SocialEmployeeReport() {
     setTo(range.to)
     setRangeError('')
     setApplied(range)
-    loadReport(range)
+    loadActive(range)
   }
 
   const onDateChange = (side, value) => {
@@ -225,10 +274,11 @@ export default function SocialEmployeeReport() {
     setPreset('custom')
     const range = { from, to }
     setApplied(range)
-    loadReport(range)
+    loadActive(range)
   }
 
-  const range = data?.range || applied
+  const isEmail = channel === 'email'
+  const range = (isEmail ? emailData?.range : data?.range) || applied
   const reportDays = daySpan(range.from, range.to)
   const summary = data?.summary || {}
   const bySource = summary.by_source || {}
@@ -236,7 +286,37 @@ export default function SocialEmployeeReport() {
   const directSent = safe(bySource.direct?.sent)
   const employees = data?.employees || []
   const daily = data?.daily || []
-  const generatedLabel = formatGenerated(data?.generated_at)
+  const generatedLabel = formatGenerated((isEmail ? emailData?.generated_at : data?.generated_at))
+
+  /* Email bulk derived data */
+  const emailSummary = emailData?.summary || {}
+  const emailEmployees = emailData?.employees || []
+  const emailDailyRows = emailData?.daily || []
+  const emailSubjects = useMemo(() => {
+    const set = new Set(emailDailyRows.map((row) => String(row.subject || '').trim()).filter(Boolean))
+    return [...set].sort((a, b) => a.localeCompare(b))
+  }, [emailDailyRows])
+  const filteredEmailDaily = useMemo(() => emailDailyRows.filter((row) => {
+    if (emailEmployeeFilter !== 'all' && String(row.employee_id) !== String(emailEmployeeFilter)) return false
+    if (emailSubjectFilter !== 'all' && String(row.subject || '') !== emailSubjectFilter) return false
+    return true
+  }), [emailDailyRows, emailEmployeeFilter, emailSubjectFilter])
+  const emailChartData = useMemo(() => {
+    if (!emailData?.range) return []
+    const byDate = new Map((emailData.daily_summary || []).map((row) => [row.date, row]))
+    const totalDays = Math.min(MAX_RANGE_DAYS, Math.max(1, daySpan(emailData.range.from, emailData.range.to)))
+    return Array.from({ length: totalDays }, (_, index) => {
+      const date = addDaysYmd(emailData.range.from, index)
+      const row = byDate.get(date) || {}
+      return {
+        date,
+        sent: safe(row.sent),
+        opened: safe(row.opened),
+        replied: safe(row.replied),
+        failed: safe(row.failed),
+      }
+    })
+  }, [emailData])
 
   const employeeMap = useMemo(() => new Map(employees.map((employee) => [String(employee.id), employee])), [employees])
 
@@ -249,9 +329,12 @@ export default function SocialEmployeeReport() {
   }, [daily, employeeFilter, sourceFilter])
 
   useEffect(() => { setPage(1) }, [employeeFilter, sourceFilter, data])
+  useEffect(() => { setPage(1) }, [emailEmployeeFilter, emailSubjectFilter, emailData])
 
-  const pageCount = Math.max(1, Math.ceil(filteredDaily.length / PAGE_SIZE))
+  const activeDailyCount = isEmail ? filteredEmailDaily.length : filteredDaily.length
+  const pageCount = Math.max(1, Math.ceil(activeDailyCount / PAGE_SIZE))
   const safePage = Math.min(page, pageCount)
+  const pagedEmailDaily = filteredEmailDaily.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
   const pagedDaily = filteredDaily.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
   const chartData = useMemo(() => {
@@ -280,7 +363,28 @@ export default function SocialEmployeeReport() {
   const excludedTotal = safe(data?.excluded?.total)
 
   const exportCsv = () => {
-    if (!data) return
+    if (!activeData) return
+    if (isEmail) {
+      const header = ['Date', 'Employee', 'Campaign Subject', 'Sent', 'Opened', 'Replied', 'Failed', 'Pending']
+      const rows = [...emailDailyRows]
+        .sort((a, b) => a.date.localeCompare(b.date)
+          || String(a.employee_name || '').localeCompare(String(b.employee_name || ''))
+          || String(a.subject || '').localeCompare(String(b.subject || '')))
+        .map((row) => [
+          row.date, row.employee_name, row.subject || '', row.sent, row.opened, row.replied, row.failed, row.pending,
+        ])
+      const csv = [header, ...rows].map((cells) => cells.map(csvCell).join(',')).join('\n')
+      const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' })
+      const url = URL.createObjectURL(blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = `email-employee-report_${range.from}_to_${range.to}.csv`
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      URL.revokeObjectURL(url)
+      return
+    }
     const header = ['Date', 'Employee', 'Source', 'Template', 'Sent', 'Delivered (incl. Read)', 'Read', 'Failed', 'Pending']
     const rows = [...(data.daily || [])]
       .sort((a, b) => a.date.localeCompare(b.date)
@@ -310,11 +414,37 @@ export default function SocialEmployeeReport() {
   }
 
   return (
-    <div className="social-leads social-employee-report" aria-busy={loading}>
+    <div className="social-leads social-employee-report" aria-busy={activeLoading}>
       <header className="sl-page-head">
         <div>
-          <h1>WhatsApp Employee Report</h1>
-          <p>Employee-wise sent, delivered, read and failed counts across Bulk/Template sends and direct chat replies.</p>
+          <h1>{isEmail ? 'Email Bulk Employee Report' : 'WhatsApp Employee Report'}</h1>
+          <p>
+            {isEmail
+              ? 'Employee-wise bulk email campaigns, emails sent, opened, replied and failed.'
+              : 'Employee-wise sent, delivered, read and failed counts across Bulk/Template sends and direct chat replies.'}
+          </p>
+          <div className="ser-channel-tabs" role="tablist" aria-label="Report channel">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!isEmail}
+              className={`ser-channel-tab${!isEmail ? ' is-active' : ''}`}
+              onClick={() => setChannel('whatsapp')}
+            >
+              <MessageCircle size={13} />
+              WhatsApp Bulk
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isEmail}
+              className={`ser-channel-tab${isEmail ? ' is-active' : ''}`}
+              onClick={() => setChannel('email')}
+            >
+              <Mail size={13} />
+              Email Bulk
+            </button>
+          </div>
         </div>
         <span className="sl-range-pill">{formatDateLong(range.from)} — {formatDateLong(range.to)}</span>
       </header>
@@ -328,7 +458,7 @@ export default function SocialEmployeeReport() {
                 type="button"
                 className={`ser-preset${preset === item.id ? ' is-active' : ''}`}
                 aria-pressed={preset === item.id}
-                disabled={loading}
+                disabled={activeLoading}
                 onClick={() => applyPreset(item.id)}
               >
                 {item.label}
@@ -359,7 +489,7 @@ export default function SocialEmployeeReport() {
                 onChange={(event) => onDateChange('to', event.target.value)}
               />
             </label>
-            <button type="submit" className="sl-btn sl-btn-primary" disabled={loading}>Apply</button>
+            <button type="submit" className="sl-btn sl-btn-primary" disabled={activeLoading}>Apply</button>
           </form>
         </div>
         {rangeError && <div className="sl-error ser-inline-error" role="alert">{rangeError}</div>}
@@ -371,11 +501,11 @@ export default function SocialEmployeeReport() {
             </span>
           </div>
           <div className="sl-filter-actions">
-            <button type="button" className="sl-btn" onClick={() => loadReport(applied)} disabled={loading}>
-              <RefreshCw size={13} className={loading ? 'ser-spin' : undefined} />
+            <button type="button" className="sl-btn" onClick={() => loadActive(applied)} disabled={activeLoading}>
+              <RefreshCw size={13} className={activeLoading ? 'ser-spin' : undefined} />
               Refresh
             </button>
-            <button type="button" className="sl-btn" onClick={exportCsv} disabled={!data || loading}>
+            <button type="button" className="sl-btn" onClick={exportCsv} disabled={!activeData || activeLoading}>
               <Download size={13} />
               Export CSV
             </button>
@@ -383,15 +513,299 @@ export default function SocialEmployeeReport() {
         </div>
       </section>
 
-      {error && (
+      {activeError && (
         <div className="sl-error ser-error-banner" role="alert">
-          <span>{error}</span>
-          <button type="button" className="sl-btn" onClick={() => loadReport(applied)}>Retry</button>
+          <span>{activeError}</span>
+          <button type="button" className="sl-btn" onClick={() => loadActive(applied)}>Retry</button>
         </div>
       )}
 
-      {loading && !data ? <ReportSkeleton /> : data ? (
+      {activeLoading && !activeData ? <ReportSkeleton /> : activeData ? (
         <div className="ser-report-body">
+          {isEmail ? (
+            <>
+              <section className="ser-kpi-grid" aria-label="Email report summary">
+                <KpiCard
+                  label="Sent"
+                  value={emailSummary.sent}
+                  icon={<Send size={14} />}
+                  tone="sage"
+                  foot={<span>{num(emailSummary.campaigns)} campaign{num(emailSummary.campaigns) === '1' ? '' : 's'}</span>}
+                />
+                <KpiCard
+                  label="Opened"
+                  value={emailSummary.opened}
+                  icon={<Eye size={14} />}
+                  tone="blue"
+                  foot={<span>{pct(emailSummary.opened, emailSummary.sent)} of sent</span>}
+                />
+                <KpiCard
+                  label="Replied"
+                  value={emailSummary.replied}
+                  icon={<Mail size={14} />}
+                  tone="amber"
+                  foot={<span>{pct(emailSummary.replied, emailSummary.sent)} of sent</span>}
+                />
+                <KpiCard
+                  label="Failed"
+                  value={emailSummary.failed}
+                  icon={<AlertTriangle size={14} />}
+                  tone="red"
+                  alert={safe(emailSummary.failed) > 0}
+                  foot={<span>{pct(emailSummary.failed, emailSummary.total)} of recipients</span>}
+                />
+                <KpiCard
+                  label="Pending"
+                  value={emailSummary.pending}
+                  icon={<Clock size={14} />}
+                  tone="muted"
+                  foot={<span>Queued / not yet sent</span>}
+                />
+              </section>
+
+              <section className="sl-card sl-table-card ser-section" aria-label="Email employee summary">
+                <div className="sl-card-head">
+                  <div>
+                    <h2>Employee summary</h2>
+                    <p>Bulk email campaigns by the Social, Media and Digital team. Active employees stay visible at zero.</p>
+                  </div>
+                  <span className="sl-pill">{num(emailEmployees.length)} employee{emailEmployees.length === 1 ? '' : 's'}</span>
+                </div>
+                <div className="sl-table-wrap">
+                  <table className="sl-table ser-table">
+                    <thead>
+                      <tr>
+                        <th>Employee</th>
+                        <th>Campaigns sent</th>
+                        <th className="num">Sent</th>
+                        <th className="num">Opened</th>
+                        <th className="num">Replied</th>
+                        <th className="num">Failed</th>
+                        <th className="num">Pending</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {emailEmployees.length === 0 ? (
+                        <tr>
+                          <td colSpan={7}>
+                            <div className="sl-empty">No Social, Media or Digital team members were found in the roster.</div>
+                          </td>
+                        </tr>
+                      ) : emailEmployees.map((employee) => {
+                        const templates = Array.isArray(employee.templates) ? employee.templates : []
+                        const meta = [employee.department, employee.email || employee.login_id].filter(Boolean).join(' · ')
+                        return (
+                          <tr key={employee.id}>
+                            <td>
+                              <div className="ser-person">
+                                <span className="ser-avatar">{initialsOf(employee.name)}</span>
+                                <div className="ser-person-copy">
+                                  <div className="ser-person-name">
+                                    <span>{employee.name}</span>
+                                    {employee.is_head && <span className="ser-status is-head">Social Media Head</span>}
+                                    <span className={`ser-status${employee.active ? '' : ' is-former'}`}>
+                                      {employee.active ? 'Active' : 'Former'}
+                                    </span>
+                                  </div>
+                                  <div className="ser-person-meta">{meta || 'Social team'}</div>
+                                </div>
+                              </div>
+                            </td>
+                            <td>
+                              {templates.length === 0 ? (
+                                <span className="ser-template-empty">—</span>
+                              ) : (
+                                <div
+                                  className="ser-template-chips"
+                                  title={templates.map((item) => `${item.name}: ${num(item.sent)} sent, ${num(item.failed)} failed`).join('\n')}
+                                >
+                                  {templates.slice(0, 3).map((item) => (
+                                    <span className="ser-template-chip" key={item.name}>
+                                      <span className="ser-template-name">{item.name}</span>
+                                      <b>{num(item.sent)}</b>
+                                    </span>
+                                  ))}
+                                  {templates.length > 3 && <span className="ser-template-more">+{templates.length - 3} more</span>}
+                                </div>
+                              )}
+                            </td>
+                            <td className="num">
+                              <div className="ser-main-num">{num(employee.sent)}</div>
+                              <div className="ser-subnum">
+                                {num(employee.campaigns)} campaign{employee.campaigns === 1 ? '' : 's'}
+                              </div>
+                            </td>
+                            <td className="num ser-cell-num">{num(employee.opened)}</td>
+                            <td className="num ser-cell-num">{num(employee.replied)}</td>
+                            <td className={`num ser-cell-num${safe(employee.failed) > 0 ? ' has-failed' : ''}`}>
+                              {num(employee.failed)}
+                            </td>
+                            <td className={`num ser-cell-num${safe(employee.pending) === 0 ? ' is-zero' : ''}`}>
+                              {num(employee.pending)}
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section className="sl-card sl-chart-card ser-chart-card" aria-label="Daily email trend">
+                <div className="sl-card-head">
+                  <div>
+                    <h2>Daily trend</h2>
+                    <p>Bulk emails sent, opened, replied and failed per IST day.</p>
+                  </div>
+                  <span className="sl-pill">{reportDays} day{reportDays === 1 ? '' : 's'}</span>
+                </div>
+                {safe(emailSummary.total) > 0 ? (
+                  <>
+                    <div className="sl-chart">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <ComposedChart data={emailChartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                          <XAxis dataKey="date" tickFormatter={formatDateShort} tick={{ fontSize: 10, fill: '#64748b' }} tickLine={false} axisLine={{ stroke: '#e2e8f0' }} minTickGap={24} />
+                          <YAxis allowDecimals={false} tickFormatter={(value) => num(value)} tick={{ fontSize: 10, fill: '#64748b' }} tickLine={false} axisLine={false} width={48} />
+                          <Tooltip
+                            labelFormatter={(label) => formatDateLong(label)}
+                            formatter={(value, name) => [num(value), name]}
+                            contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', boxShadow: '0 8px 24px rgba(15, 23, 42,.1)', fontSize: 12, fontFamily: 'inherit' }}
+                          />
+                          <Bar dataKey="sent" name="Sent" fill="#2563eb" radius={[3, 3, 0, 0]} maxBarSize={22} />
+                          <Line type="monotone" dataKey="opened" name="Opened" stroke="#0284c7" strokeWidth={2} dot={false} />
+                          <Line type="monotone" dataKey="replied" name="Replied" stroke="#b45309" strokeWidth={2} dot={false} />
+                          <Line type="monotone" dataKey="failed" name="Failed" stroke="#dc2626" strokeWidth={1.8} dot={false} />
+                        </ComposedChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <div className="sl-chart-legend">
+                      <span><i className="is-sq" style={{ background: '#2563eb' }} />Sent</span>
+                      <span><i className="is-line" style={{ background: '#0284c7' }} />Opened</span>
+                      <span><i className="is-line" style={{ background: '#b45309' }} />Replied</span>
+                      <span><i className="is-line" style={{ background: '#dc2626' }} />Failed</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="sl-empty">No bulk email campaigns in this date range.</div>
+                )}
+              </section>
+
+              <section className="sl-card sl-table-card ser-section" aria-label="Daily email employee breakdown">
+                <div className="sl-card-head">
+                  <div>
+                    <h2>Daily breakdown</h2>
+                    <p>Date-wise bulk email counts by employee and campaign subject, newest first.</p>
+                  </div>
+                  <div className="ser-inline-controls">
+                    <select className="ser-select" aria-label="Filter email breakdown by employee" value={emailEmployeeFilter} onChange={(event) => setEmailEmployeeFilter(event.target.value)}>
+                      <option value="all">All employees</option>
+                      {emailEmployees.map((employee) => (
+                        <option key={employee.id} value={employee.id}>
+                          {employee.name}{employee.active ? '' : ' (Former)'}
+                        </option>
+                      ))}
+                    </select>
+                    <select className="ser-select" aria-label="Filter email breakdown by campaign" value={emailSubjectFilter} onChange={(event) => setEmailSubjectFilter(event.target.value)}>
+                      <option value="all">All campaigns</option>
+                      {emailSubjects.map((subject) => <option key={subject} value={subject}>{subject}</option>)}
+                    </select>
+                    <span className="sl-pill">{num(filteredEmailDaily.length)} row{filteredEmailDaily.length === 1 ? '' : 's'}</span>
+                  </div>
+                </div>
+                <div className="sl-table-wrap">
+                  <table className="sl-table ser-daily-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Employee</th>
+                        <th>Campaign</th>
+                        <th className="num">Sent</th>
+                        <th className="num">Opened</th>
+                        <th className="num">Replied</th>
+                        <th className="num">Failed</th>
+                        <th className="num">Pending</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pagedEmailDaily.length === 0 ? (
+                        <tr>
+                          <td colSpan={8}>
+                            <div className="sl-empty">
+                              {emailDailyRows.length === 0
+                                ? 'No bulk email campaigns in this date range.'
+                                : 'No daily rows match these filters.'}
+                            </div>
+                          </td>
+                        </tr>
+                      ) : pagedEmailDaily.map((row) => {
+                        const employee = emailEmployees.find((e) => String(e.id) === String(row.employee_id))
+                        return (
+                          <tr key={`${row.date}-${row.employee_id}-${row.subject}`}>
+                            <td className="ser-date-cell">{formatDateLong(row.date)}</td>
+                            <td>
+                              <span className="ser-daily-name">{row.employee_name}</span>
+                              {employee && !employee.active && <span className="ser-status is-former ser-daily-former">Former</span>}
+                            </td>
+                            <td>
+                              <span className="ser-daily-template" title={row.subject}>{row.subject}</span>
+                            </td>
+                            <td className="num ser-cell-num">{num(row.sent)}</td>
+                            <td className="num ser-cell-num">{num(row.opened)}</td>
+                            <td className="num ser-cell-num">{num(row.replied)}</td>
+                            <td className={`num ser-cell-num${safe(row.failed) > 0 ? ' has-failed' : ''}`}>{num(row.failed)}</td>
+                            <td className={`num ser-cell-num${safe(row.pending) === 0 ? ' is-zero' : ''}`}>{num(row.pending)}</td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                {filteredEmailDaily.length > 0 && pageCount > 1 && (
+                  <div className="sl-live-foot">
+                    <button type="button" className="sl-page-btn" disabled={safePage <= 1} onClick={() => setPage((c) => Math.max(1, c - 1))}>Previous</button>
+                    <span className="sl-page-indicator">Page {safePage} of {pageCount}</span>
+                    <button type="button" className="sl-page-btn is-next" disabled={safePage >= pageCount} onClick={() => setPage((c) => Math.min(pageCount, c + 1))}>Next</button>
+                  </div>
+                )}
+              </section>
+
+              <section className="sl-card ser-notes-card" aria-label="Email report definitions">
+                <div className="ser-notes-grid">
+                  <div>
+                    <h3>How email counts work</h3>
+                    <p>
+                      <strong>Sent</strong> = emails accepted by SMTP. <strong>Opened</strong> = unique recipients who opened the tracking pixel.
+                      {' '}<strong>Replied</strong> = inbound replies matched to that campaign. <strong>Failed</strong> = recipients the server rejected.
+                      {' '}<strong>Pending</strong> = recipients still queued / not yet attempted. Campaigns are credited to the employee who created them.
+                    </p>
+                  </div>
+                  <div>
+                    <h3>Reconciliation</h3>
+                    <ul>
+                      {safe(emailData?.unattributed?.campaigns) > 0 && (
+                        <li className="is-warning">
+                          <strong>{num(emailData?.unattributed?.campaigns)} campaign{emailData.unattributed.campaigns === 1 ? '' : 's'}</strong> are not credited to any employee because the creator could not be matched.
+                        </li>
+                      )}
+                      {safe(emailData?.excluded?.campaigns) > 0 && (
+                        <li>
+                          <strong>{num(emailData?.excluded?.campaigns)} campaign{emailData.excluded.campaigns === 1 ? '' : 's'}</strong> by non-social, test or Developer accounts are excluded.
+                        </li>
+                      )}
+                      <li>Dates use IST; opens and replies are counted at generation time, so refresh for newer activity.</li>
+                    </ul>
+                  </div>
+                </div>
+                <div className="ser-generated-line">
+                  <span><Users size={12} /> {num(emailEmployees.length)} social team member{emailEmployees.length === 1 ? '' : 's'} in roster</span>
+                  <span><ShieldAlert size={12} /> Digital Head only</span>
+                  <span>Generated {generatedLabel} IST</span>
+                </div>
+              </section>
+            </>
+          ) : (
+          <>
           <section className="ser-kpi-grid" aria-label="WhatsApp report summary">
             <KpiCard
               label="Sent"
@@ -536,19 +950,19 @@ export default function SocialEmployeeReport() {
                 <div className="sl-chart">
                   <ResponsiveContainer width="100%" height="100%">
                     <ComposedChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e3e8df" vertical={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                       <XAxis
                         dataKey="date"
                         tickFormatter={formatDateShort}
-                        tick={{ fontSize: 10, fill: '#6c7668' }}
+                        tick={{ fontSize: 10, fill: '#64748b' }}
                         tickLine={false}
-                        axisLine={{ stroke: '#dce2d8' }}
+                        axisLine={{ stroke: '#e2e8f0' }}
                         minTickGap={24}
                       />
                       <YAxis
                         allowDecimals={false}
                         tickFormatter={(value) => num(value)}
-                        tick={{ fontSize: 10, fill: '#6c7668' }}
+                        tick={{ fontSize: 10, fill: '#64748b' }}
                         tickLine={false}
                         axisLine={false}
                         width={48}
@@ -557,22 +971,22 @@ export default function SocialEmployeeReport() {
                         labelFormatter={(label) => formatDateLong(label)}
                         formatter={(value, name) => [num(value), name]}
                         contentStyle={{
-                          borderRadius: 12, border: '1px solid #dce2d8', boxShadow: '0 8px 24px rgba(20,25,18,.1)',
+                          borderRadius: 12, border: '1px solid #e2e8f0', boxShadow: '0 8px 24px rgba(15, 23, 42,.1)',
                           fontSize: 12, fontFamily: 'inherit',
                         }}
                       />
-                      <Bar dataKey="sent" name="Sent" fill="#526644" radius={[3, 3, 0, 0]} maxBarSize={22} />
-                      <Line type="monotone" dataKey="delivered" name="Delivered" stroke="#0369a1" strokeWidth={2} dot={false} />
-                      <Line type="monotone" dataKey="read" name="Read" stroke="#904d00" strokeWidth={2} dot={false} />
-                      <Line type="monotone" dataKey="failed" name="Failed" stroke="#ba1a1a" strokeWidth={1.8} dot={false} />
+                      <Bar dataKey="sent" name="Sent" fill="#2563eb" radius={[3, 3, 0, 0]} maxBarSize={22} />
+                      <Line type="monotone" dataKey="delivered" name="Delivered" stroke="#0284c7" strokeWidth={2} dot={false} />
+                      <Line type="monotone" dataKey="read" name="Read" stroke="#b45309" strokeWidth={2} dot={false} />
+                      <Line type="monotone" dataKey="failed" name="Failed" stroke="#dc2626" strokeWidth={1.8} dot={false} />
                     </ComposedChart>
                   </ResponsiveContainer>
                 </div>
                 <div className="sl-chart-legend">
-                  <span><i className="is-sq" style={{ background: '#526644' }} />Sent</span>
-                  <span><i className="is-line" style={{ background: '#0369a1' }} />Delivered</span>
-                  <span><i className="is-line" style={{ background: '#904d00' }} />Read</span>
-                  <span><i className="is-line" style={{ background: '#ba1a1a' }} />Failed</span>
+                  <span><i className="is-sq" style={{ background: '#2563eb' }} />Sent</span>
+                  <span><i className="is-line" style={{ background: '#0284c7' }} />Delivered</span>
+                  <span><i className="is-line" style={{ background: '#b45309' }} />Read</span>
+                  <span><i className="is-line" style={{ background: '#dc2626' }} />Failed</span>
                 </div>
               </>
             ) : (
@@ -731,6 +1145,8 @@ export default function SocialEmployeeReport() {
               <span>Generated {generatedLabel} IST</span>
             </div>
           </section>
+          </>
+          )}
         </div>
       ) : null}
     </div>

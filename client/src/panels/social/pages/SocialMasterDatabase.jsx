@@ -406,11 +406,11 @@ export default function SocialMasterDatabase() {
             onClick={() => updateFilter('category', 'all')}
           >
             <span className="smd-category-tile-top">
-              <i className="smd-category-dot" style={{ background: '#3e4f32' }} />
+              <i className="smd-category-dot" style={{ background: '#1d4ed8' }} />
               <strong>All Categories</strong>
             </span>
             <span className="smd-category-count">{overviewLoading ? '…' : num(totals.total)}</span>
-            <span className="smd-category-bar"><i style={{ width: '100%', background: '#3e4f32' }} /></span>
+            <span className="smd-category-bar"><i style={{ width: '100%', background: '#1d4ed8' }} /></span>
           </button>
           {categories.map((cat) => {
             const share = totalLeads > 0 ? Math.max(2, Math.round((cat.count / totalLeads) * 100)) : 0

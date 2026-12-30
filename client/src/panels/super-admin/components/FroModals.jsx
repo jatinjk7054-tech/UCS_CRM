@@ -90,7 +90,7 @@ export function FroDetailModal({ fro, onClose, onShowDeep }) {
               {workerName.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()}
             </div>
             <div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: '#2A6B45' }}>{workerName} <span style={{ fontSize: 10, color: '#94a3b8', fontWeight: 400 }}>→</span></div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: '#1d4ed8' }}>{workerName} <span style={{ fontSize: 10, color: '#94a3b8', fontWeight: 400 }}>→</span></div>
               <div style={{ fontSize: 10, color: '#64748b' }}>{fro.worker?.login_id || ''}</div>
             </div>
           </div>

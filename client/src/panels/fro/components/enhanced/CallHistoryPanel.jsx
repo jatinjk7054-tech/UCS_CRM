@@ -85,7 +85,7 @@ export default function CallHistoryPanel({ project, conversationId, agentToken, 
               <div key={call.id} style={{ display: 'flex', gap: 8, padding: '7px 6px', borderRadius: 8, alignItems: 'flex-start' }}>
                 <span style={{
                   width: 22, height: 22, borderRadius: '50%', flexShrink: 0, marginTop: 1,
-                  background: inbound ? '#e0f2fe' : '#dcfce7', color: inbound ? '#0369a1' : '#15803d',
+                  background: inbound ? '#e0f2fe' : '#dcfce7', color: inbound ? '#0284c7' : '#15803d',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}>
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"

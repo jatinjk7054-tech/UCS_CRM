@@ -8,7 +8,7 @@ const STATUS_LABEL = LEAD_STATUSES.reduce((m, s) => { m[s.value] = s.label; retu
 
 const STATUS_STYLE = {
   hold:            { bg: '#F6EAD0', fg: '#8a6217' },
-  followed_up:     { bg: '#E8EDE1', fg: '#3f4c34' },
+  followed_up:     { bg: '#eff6ff', fg: '#1e40af' },
   call_back:       { bg: '#E7F0F5', fg: '#2f4f5f' },
   scheduled:       { bg: '#DCEAF7', fg: '#1d5b8a' },
   screening:       { bg: '#F4E4DA', fg: '#8e4626' },
@@ -32,7 +32,7 @@ export default function Dashboard() {
   const loading = leadsLoading && leads.length === 0;
 
   const cards = [
-    { label:'Total Leads', icon:Users,  num:total,      foot:'All time',           c:'#5B6B4E' },
+    { label:'Total Leads', icon:Users,  num:total,      foot:'All time',           c:'#1d4ed8' },
     { label:'New Today',   icon:Star,   num:newToday,   foot:'Added today',        c:'#4F6472' },
     { label:'On Hold',     icon:Funnel, num:byStatus?.hold || 0, foot:'Waiting',   c:'#C08A2E' },
     { label:'Conversion',  icon:Brief,  num:conversion + '%', foot:'Selected vs rejected', c:'#B5603A' },

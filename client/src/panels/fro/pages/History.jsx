@@ -9,7 +9,7 @@ const ACTION_LABELS = {
 
 function getActionColor(action) {
   switch (action) {
-    case 'disposition': return '#5B6B4E';
+    case 'disposition': return '#1d4ed8';
     case 'call': return '#4338ca';
     case 'visit': return '#0891b2';
     case 'donation': return '#16a34a';

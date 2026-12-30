@@ -28,7 +28,7 @@ const CLAIM_BADGES = {
   pending: { text: 'Claimed · Pending', color: '#b45309', bg: '#fef3c7' },
   verified: { text: 'Claim Verified', color: '#166534', bg: '#dcfce7' },
   rejected: { text: 'Claim Rejected', color: '#b91c1c', bg: '#fee2e2' },
-  receipt_sent: { text: 'Receipt Sent · Awaiting FRO', color: '#0369a1', bg: '#e0f2fe' },
+  receipt_sent: { text: 'Receipt Sent · Awaiting FRO', color: '#0284c7', bg: '#e0f2fe' },
 };
 
 const NGO_LABELS = { bsct: 'Being Sevak', mann: 'Mann Care', aflf: 'Ashray' };
@@ -619,7 +619,7 @@ export default function FroSuspense({ unclaimedOnly = false }) {
                   Cancel
                 </button>
                 <button onClick={submitClaim} disabled={claiming || !claimDonor}
-                  style={{ padding: '10px 20px', border: 'none', borderRadius: 10, background: 'var(--sage)', color: '#fff', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', boxShadow: '0 2px 8px rgba(91,107,78,.3)', transition: 'all .15s', opacity: (claiming || !claimDonor) ? .5 : 1 }}
+                  style={{ padding: '10px 20px', border: 'none', borderRadius: 10, background: 'var(--sage)', color: '#fff', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', boxShadow: '0 2px 8px rgba(29, 78, 216,.3)', transition: 'all .15s', opacity: (claiming || !claimDonor) ? .5 : 1 }}
                   onMouseOver={e => { if (!claiming && claimDonor) e.currentTarget.style.transform = 'translateY(-1px)' }}
                   onMouseOut={e => e.currentTarget.style.transform = 'none'}>
                   {claiming ? (

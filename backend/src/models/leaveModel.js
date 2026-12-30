@@ -20,23 +20,31 @@ export const getWorkerLeaves = async (workerId) => {
   return data;
 };
 
+// Raw join instead of the query-builder embed: embedding workers() ran a
+// separate lookup per leave row (~8s for 424 rows). The nested `workers`
+// shape matches what the frontend reads on each leave.
+// proof_data holds the uploaded proof image as base64 (87 MB across the table);
+// list endpoints never return it, so selecting l.* dragged every blob through
+// Postgres/JS only to strip it afterwards (~8s per request). List the columns
+// the UI actually reads instead.
+const LEAVE_SELECT = `
+  SELECT l.id, l.worker_id, l.type, l.leave_date, l.start_date, l.end_date,
+         l.half_start_time, l.half_end_time, l.days, l.reason, l.status,
+         l.admin_remark, l.applied_at, l.updated_at,
+         CASE WHEN w.id IS NULL THEN NULL
+              ELSE json_build_object('name', w.name, 'login_id', w.login_id, 'email', w.email)
+         END AS workers
+  FROM leaves l
+  LEFT JOIN workers w ON w.id = l.worker_id`;
+
 export const getAllLeaves = async () => {
-  const { data, error } = await db
-    .from('leaves')
-    .select('*, workers(name, login_id, email)')
-    .order('applied_at', { ascending: false });
-  if (error) throw error;
-  return data;
+  const { rows } = await db._pool.query(`${LEAVE_SELECT} ORDER BY l.applied_at DESC NULLS LAST`);
+  return rows;
 };
 
 export const getPendingLeaves = async () => {
-  const { data, error } = await db
-    .from('leaves')
-    .select('*, workers(name, login_id, email)')
-    .eq('status', 'pending')
-    .order('applied_at', { ascending: false });
-  if (error) throw error;
-  return data;
+  const { rows } = await db._pool.query(`${LEAVE_SELECT} WHERE l.status = 'pending' ORDER BY l.applied_at DESC NULLS LAST`);
+  return rows;
 };
 
 export const updateLeaveStatus = async (id, status, adminRemark) => {
@@ -51,12 +59,9 @@ export const updateLeaveStatus = async (id, status, adminRemark) => {
 };
 
 export const getLeaveById = async (id) => {
-  const { data, error } = await db
-    .from('leaves')
-    .select('*, workers(name, login_id, email)')
-    .eq('id', id)
-    .single();
-  if (error) throw error;
+  const { rows } = await db._pool.query(`${LEAVE_SELECT} WHERE l.id = $1 LIMIT 1`, [id]);
+  const data = rows[0];
+  if (!data) { const e = new Error('Leave not found'); throw e; }
   return data;
 };
 

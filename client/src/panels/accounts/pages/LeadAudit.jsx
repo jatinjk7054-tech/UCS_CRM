@@ -78,7 +78,7 @@ export default function LeadAudit() {
   };
 
   const chip = (selected, onClear, main, sub, hint) => selected ? (
-    <div className="match-chip" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 8, background: '#f0f7ef', border: '1px solid #cfe3cb', fontSize: 12 }}>
+    <div className="match-chip" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 8, background: '#f8fafc', border: '1px solid #bfdbfe', fontSize: 12 }}>
       <span style={{ fontWeight: 600, color: 'var(--sage)', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{main}</span>
       <span style={{ color: '#6b7280', whiteSpace: 'nowrap' }}>{sub}</span>
       <button onClick={onClear} title="Clear" style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#9ca3af', display: 'flex', padding: 0, flexShrink: 0 }}><X size={14} strokeWidth={2.5} /></button>
@@ -448,7 +448,7 @@ export default function LeadAudit() {
               {selectedTeams.length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: 10, borderRadius: 12, background: '#f8fafc', border: '1px solid #eef2f7' }}>
                    {selectedTeams.map(t => (
-                     <span key={t} onClick={() => toggleTeam(t)} style={{ fontSize: 11, fontWeight: 700, color: 'var(--sage, #166534)', background: '#f0f7ef', border: '1px solid #cfe3cb', padding: '3px 9px', borderRadius: 999, cursor: 'pointer' }}>{formatTeamName(t)} ✕</span>
+                     <span key={t} onClick={() => toggleTeam(t)} style={{ fontSize: 11, fontWeight: 700, color: 'var(--sage, #166534)', background: '#f8fafc', border: '1px solid #bfdbfe', padding: '3px 9px', borderRadius: 999, cursor: 'pointer' }}>{formatTeamName(t)} ✕</span>
                    ))}
                 </div>
               )}

@@ -19,6 +19,7 @@ export default function Composer({ chat, replyTo, onCancelReply, onSendText, onS
   const [uploading, setUploading] = useState(false);
   const [pendingFile, setPendingFile] = useState(null);
   const [attachmentCaption, setAttachmentCaption] = useState('');
+  const [originalQuality, setOriginalQuality] = useState(true);
 
   const [recording, setRecording] = useState(false);
   const [recSeconds, setRecSeconds] = useState(0);
@@ -275,16 +276,23 @@ export default function Composer({ chat, replyTo, onCancelReply, onSendText, onS
     event.target.value = '';
     if (!file) return;
     const requested = pendingKindRef.current;
+    const mime = String(file.type || '').toLowerCase();
     let kind = 'document';
-    if (requested === 'photo') kind = file.type.startsWith('video/') ? 'video' : 'image';
-    else if (requested === 'audio') kind = 'audio';
-    else kind = 'document';
-    if (kind === 'image' && !file.type.startsWith('image/')) {
-      toast('That file is not an image.', 'error');
-      return;
+    if (requested === 'photo') {
+      // Mobile pickers sometimes allow picking a PDF here — send it as a document.
+      if (mime.startsWith('image/')) kind = 'image';
+      else if (mime.startsWith('video/')) kind = 'video';
+      else kind = 'document';
+    } else if (requested === 'audio') {
+      kind = mime.startsWith('audio/') || mime.startsWith('video/webm')
+        ? 'audio'
+        : (mime.startsWith('image/') ? 'image' : mime.startsWith('video/') ? 'video' : 'document');
+    } else {
+      kind = 'document';
     }
     const previewUrl = ['image', 'video', 'audio'].includes(kind) ? URL.createObjectURL(file) : '';
     setAttachmentCaption('');
+    setOriginalQuality(true);
     setPendingFile({ file, kind, previewUrl });
     setEmojiOpen(false);
   };
@@ -304,6 +312,7 @@ export default function Composer({ chat, replyTo, onCancelReply, onSendText, onS
         kind: pendingFile.kind,
         caption: attachmentCaption.trim(),
         ptt: false,
+        originalQuality: ['image', 'video'].includes(pendingFile.kind) ? originalQuality : false,
       });
       if (ok) {
         if (pendingFile.previewUrl) URL.revokeObjectURL(pendingFile.previewUrl);
@@ -452,6 +461,20 @@ export default function Composer({ chat, replyTo, onCancelReply, onSendText, onS
                 <div className="attach-preview-doc"><FileText size={34} /><div><strong>{pendingFile.file.name}</strong><small>{pendingFile.file.type || 'File'} · {formatBytes(pendingFile.file.size)}</small></div></div>
               )}
             </div>
+            {['image', 'video'].includes(pendingFile.kind) && (
+              <label className="attach-original-quality">
+                <input
+                  type="checkbox"
+                  checked={originalQuality}
+                  onChange={(event) => setOriginalQuality(event.target.checked)}
+                  disabled={uploading}
+                />
+                <span>
+                  <strong>Send in original quality</strong>
+                  <small>Sends the file as a document so WhatsApp does not compress or resize it.</small>
+                </span>
+              </label>
+            )}
             <div className="field attach-caption-field">
               <label htmlFor="attach-caption">Caption <span className="optional">optional</span></label>
               <textarea

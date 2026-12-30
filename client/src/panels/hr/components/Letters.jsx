@@ -14,6 +14,31 @@ import { toast } from '../../../components/Toast';
 
 const TYPES = ['Offer letter','Experience letter','Promotion letter','Warning letter','Relieving letter','Joining letter','NOBSD','NOBSD2','ODAR','Doc Submitted','Volunteer Termination Letter','Blank Letter'];
 
+const MESSAGE_META = {
+  m1: { icon: 'warning', tone: 'primary', desc: 'Inform the volunteer about unauthorised absence today.' },
+  m2: { icon: 'error', tone: 'amber', desc: 'Final warning for repeated unauthorised absence.' },
+  m3: { icon: 'block', tone: 'red', desc: 'Termination notice after three days of unauthorised absence.' },
+  m4: { icon: 'check_circle', tone: 'sky', desc: 'Acknowledge leave informed by the volunteer.' },
+  m5: { icon: 'description', tone: 'primary', desc: 'Request supporting documents for continued leave.' },
+  m6: { icon: 'schedule', tone: 'primary', desc: 'Follow-up reminder for continued absence.' },
+  m7: { icon: 'notifications_active', tone: 'amber', desc: 'Reminder for absence without a leave application form.' },
+};
+
+const LETTER_TYPE_META = {
+  'Offer letter': { icon: 'sell', tone: 'solid', desc: 'Extend a volunteer offer with role, remuneration and terms on official BSCT letterhead.' },
+  'Experience letter': { icon: 'workspace_premium', tone: 'primary', desc: 'Certify a volunteer’s tenure, role and contribution.' },
+  'Promotion letter': { icon: 'trending_up', tone: 'primary', desc: 'Announce a new role, designation and responsibilities.' },
+  'Warning letter': { icon: 'warning', tone: 'amber', desc: 'Issue a formal warning for absence or policy breach.' },
+  'Relieving letter': { icon: 'logout', tone: 'primary', desc: 'Confirm relieving, handover and settlement of dues.' },
+  'Joining letter': { icon: 'login', tone: 'primary', desc: 'Share joining date, reporting details and instructions.' },
+  'NOBSD': { icon: 'verified', tone: 'primary', desc: 'Generate the NOBSD declaration for the selected volunteer.' },
+  'NOBSD2': { icon: 'payments', tone: 'primary', desc: 'NOBSD declaration including the monthly amount.' },
+  'ODAR': { icon: 'fact_check', tone: 'primary', desc: 'Original document acknowledgement with checklist.' },
+  'Doc Submitted': { icon: 'folder_open', tone: 'primary', desc: 'Acknowledge the documents submitted by the volunteer.' },
+  'Volunteer Termination Letter': { icon: 'block', tone: 'red', desc: 'Confirm termination of the volunteer engagement.' },
+  'Blank Letter': { icon: 'article', tone: 'slate', desc: 'Start from a blank NGO letterhead for custom content.' },
+};
+
 const HR_MESSAGES = [
   {
     key: 'm1',
@@ -1103,25 +1128,10 @@ export default function Letters() {
   const [autoFit, setAutoFit] = useState(true);
   const [previewMargin, setPreviewMargin] = useState(0);
   const previewRef = useRef(null);
-  useEffect(() => {
-    if (!autoFit) return;
-    const el = previewRef.current;
-    if (!el) return;
-    const compute = () => {
-      const w = el.clientWidth;
-      if (w > 0) {
-        const f = Math.min(100, Math.max(30, Math.round((w / 900) * 100)));
-        setFitZoom(f);
-        setZoom(f);
-        setPreviewMargin((w - 900) / 2);
-      }
-    };
-    compute();
-    const ro = new ResizeObserver(compute);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [autoFit]);
   const [viewTab, setViewTab] = useState('letter');
+  const [typeOpen, setTypeOpen] = useState(false);
+  const [msgOpen, setMsgOpen] = useState(false);
+  const [templateSearch, setTemplateSearch] = useState('');
   const [showDownload, setShowDownload] = useState(false);
   const [loading, setLoading] = useState(true);
   const pdfRef = useRef(null);
@@ -1146,6 +1156,25 @@ export default function Letters() {
   // '' | 'text' | 'pdf' — which send is in flight, so both buttons disable
   // instead of letting a double-click fire the same warning twice.
   const [sending, setSending] = useState('');
+  const [manualEdit, setManualEdit] = useState(false);
+
+  useEffect(() => {
+    const el = previewRef.current;
+    if (!el) return;
+    const compute = () => {
+      const w = el.clientWidth;
+      if (w > 0) {
+        const f = Math.min(100, Math.max(30, Math.round((w / 900) * 100)));
+        setFitZoom(f);
+        setPreviewMargin(Math.max(0, Math.round((w - 900) / 2)));
+        if (autoFit) setZoom(f);
+      }
+    };
+    compute();
+    const ro = new ResizeObserver(compute);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [autoFit, typeOpen, msgOpen, viewTab]);
 
   // A pending "Documents Submitted" choice belongs to one volunteer. Drop it when the
   // selection moves so it cannot bleed into the next person's form; generate() then
@@ -1352,6 +1381,31 @@ export default function Letters() {
     }
   };
 
+  // Print the generated letter directly from this page (same as Ctrl+P, no
+  // popup/new tab). The letter HTML is mounted in an off-screen print host and
+  // the print CSS below hides the rest of the app while printing.
+  const printLetter = () => {
+    if (!out?.body) { toast('Generate the letter first', 'error'); return; }
+    const existing = document.getElementById('letter-print-host');
+    if (existing) existing.remove();
+    const host = document.createElement('div');
+    host.id = 'letter-print-host';
+    host.className = 'letter-print-host';
+    host.innerHTML = out.body;
+    document.body.appendChild(host);
+    document.body.classList.add('printing-letter');
+    const cleanup = () => {
+      document.body.classList.remove('printing-letter');
+      host.remove();
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    const images = [...host.querySelectorAll('img')];
+    Promise.all(images.map((img) => (img.complete ? Promise.resolve() : new Promise((res) => { img.onload = res; img.onerror = res; }))))
+      .then(() => { setTimeout(() => { window.print(); }, 120); });
+    setTimeout(cleanup, 180000);
+  };
+
   const cleanPhone = (p) => {
     if (!p) return '';
     let d = String(p).replace(/\D/g, '');
@@ -1532,164 +1586,541 @@ export default function Letters() {
     persistDocuments(docNeeded, text);
   };
 
+  const copyDraft = async () => {
+    const text = buildMessageText();
+    if (!text) { toast('Pick a Volunteer Message first', 'error'); return; }
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('Message copied', 'success');
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast('Message copied', 'success');
+      } catch {
+        toast('Could not copy message', 'error');
+      }
+      ta.remove();
+    }
+  };
+
+  const resetLetterForm = () => {
+    setNgo('BSCT');
+    setType(TYPES[0]);
+    setLetterDate('');
+    setHrName('');
+    setSubject('');
+    setBsd2Amount(6000);
+    setRemarks('');
+    setJoiningDateInput('');
+    setCtcMonthly('');
+    setCtcTouched(false);
+    setManualEdit(false);
+  };
+
+  const zoomOut = () => { setAutoFit(false); setZoom(z => Math.max(30, z - 10)); };
+  const zoomIn = () => { setAutoFit(false); setZoom(z => Math.min(200, z + 10)); };
+  const zoomFit = () => { setAutoFit(true); setZoom(fitZoom); };
+
+  const previewRefBadge = REF_CODES[type] ? makeRefNo(ngo, type, letterDate) : '';
+  const selectedMessageLabel = HR_MESSAGES.find(m => m.key === sopSel)?.label || 'Message';
+
+  const tplQuery = templateSearch.trim().toLowerCase();
+  const tplMatch = (text) => !tplQuery || String(text || '').toLowerCase().includes(tplQuery);
+  const visibleLetterTypes = TYPES.filter((t) => tplMatch(t) || tplMatch(LETTER_TYPE_META[t]?.desc));
+  const FEATURED_TYPES = ['Offer letter', 'Joining letter', 'Blank Letter'];
+  const heroVisible = visibleLetterTypes.includes('Offer letter');
+  const sideVisible = ['Joining letter', 'Blank Letter'].filter((t) => visibleLetterTypes.includes(t));
+  const gridLetterTypes = visibleLetterTypes.filter((t) => !FEATURED_TYPES.includes(t));
+  const visibleMessages = HR_MESSAGES.filter((m) => tplMatch(m.label) || tplMatch(MESSAGE_META[m.key]?.desc));
+  const msgTop = visibleMessages.filter((m) => ['m1', 'm2', 'm3'].includes(m.key));
+  const msgBottom = visibleMessages.filter((m) => !['m1', 'm2', 'm3'].includes(m.key));
+
+  const openLetterType = (t) => { setType(t); setViewTab('letter'); setTypeOpen(true); };
+  const openMessageTemplate = (key) => { setSopSel(key); setViewTab('messages'); setMsgOpen(true); };
+
+  const renderMessageCard = (m) => {
+    const meta = MESSAGE_META[m.key] || {};
+    return (
+      <button
+        key={m.key}
+        type="button"
+        className="hlf-tpl-card hlf-tpl-row"
+        onClick={() => openMessageTemplate(m.key)}
+      >
+        <span className="hlf-tpl-row-left">
+          <span className={`hlf-tpl-ico is-${meta.tone || 'primary'}`}>
+            <span className="material-symbols-outlined" aria-hidden="true">{meta.icon || 'chat_bubble'}</span>
+          </span>
+          <span className="hlf-tpl-copy">
+            <b>{m.label}</b>
+            <span>{meta.desc || 'Send this message to the selected volunteer.'}</span>
+          </span>
+        </span>
+        <span className="material-symbols-outlined hlf-tpl-arrow" aria-hidden="true">arrow_forward</span>
+      </button>
+    );
+  };
+
+  const emptySearch = (
+    <div className="hlf-empty-card">
+      <span className="material-symbols-outlined" aria-hidden="true">search_off</span>
+      <b>No templates found</b>
+      <p>Try a different search term.</p>
+    </div>
+  );
+
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12, alignItems: 'start' }}>
-      <div className="card" style={{ minHeight: 0 }}>
-        <div className="card-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, padding: '8px 4px' }}>
-          <div>
-            <h3>Generate a letter</h3>
-            <div className="tabs" style={{ marginTop: 8 }}>
-              <button className={'tab' + (viewTab === 'letter' ? ' active' : '')} onClick={() => setViewTab('letter')}>Letter</button>
-              <button className={'tab' + (viewTab === 'messages' ? ' active' : '')} onClick={() => setViewTab('messages')}>Messages</button>
+    <div className="hlf-stack">
+      <style>{`
+        .letter-print-host { display: none; }
+        @media print {
+          @page { size: A4; margin: 0; }
+          body.printing-letter > *:not(.letter-print-host) { display: none !important; }
+          body.printing-letter { margin: 0 !important; background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          body.printing-letter .letter-print-host { display: block !important; width: 900px; zoom: 0.88; background: #fff; }
+        }
+      `}</style>
+      {((viewTab === 'letter' && !typeOpen) || (viewTab === 'messages' && !msgOpen)) ? (
+        <>
+          {/* Studio toolbar */}
+          <section className="hlf-studio-bar" aria-label="Studio mode and template search">
+            <div className="hlf-studio-left">
+              <div className="hlf-studio-tabs" role="tablist" aria-label="Template category">
+                <button
+                  type="button" role="tab" aria-selected={viewTab === 'letter'}
+                  className={`hlf-studio-tab${viewTab === 'letter' ? ' is-active' : ''}`}
+                  onClick={() => setViewTab('letter')}
+                >
+                  <span className="material-symbols-outlined" aria-hidden="true">article</span>
+                  <span>Letter</span>
+                  <span className="hlf-studio-count">{TYPES.length}</span>
+                </button>
+                <button
+                  type="button" role="tab" aria-selected={viewTab === 'messages'}
+                  className={`hlf-studio-tab${viewTab === 'messages' ? ' is-active' : ''}`}
+                  onClick={() => setViewTab('messages')}
+                >
+                  <span className="material-symbols-outlined" aria-hidden="true">chat_bubble_outline</span>
+                  <span>Messages</span>
+                  <span className="hlf-studio-count">{HR_MESSAGES.length}</span>
+                </button>
+              </div>
+              <span className="hlf-studio-sub">
+                {viewTab === 'letter' ? 'Choose a letter type to get started' : 'Choose a message template to get started'}
+              </span>
             </div>
-          </div>
-        </div>
-        <div className="card-pad" style={{ padding: '12px 16px 8px' }}>
-        {loading ? (
-          <div className="form-row" aria-hidden="true" style={{ flexDirection:'row', flexWrap:'wrap' }}>
-            {Array.from({ length: 6 }).map((_, i) => (
-              <label className="field" key={i} style={{ flex: 1, minWidth: 150 }}>
-                <div className="sk" style={{ width: 60, height: 10, marginBottom: 6, borderRadius: 4 }} />
-                <div className="sk" style={{ width: '100%', height: 36, borderRadius: 6 }} />
+            <div className="hlf-studio-right">
+              <label className="hlf-studio-search">
+                <span className="material-symbols-outlined" aria-hidden="true">search</span>
+                <input
+                  type="search"
+                  placeholder="Search templates..."
+                  aria-label="Search letter or message templates"
+                  value={templateSearch}
+                  onChange={(e) => setTemplateSearch(e.target.value)}
+                />
               </label>
-            ))}
-          </div>
-        ) : (
-        <div className="form-row" style={{ flexDirection:'row', flexWrap:'wrap' }}>
-          {viewTab === 'letter' && (<label className="field" style={{ flex: '0 0 105px', minWidth: 0 }}>NGOs
-            <Dropdown value={ngo} onChange={e=>setNgo(e.target.value)} options={['BSCT','AFLF','MANN','UCS']} />
-          </label>)}
-          <label className="field" style={{ flex: '0 0 150px', minWidth: 0 }}>Volunteer
-            <Dropdown value={name} onChange={e=>setName(e.target.value)} searchable
-              options={workers.map(w => ({value: w.name, label: w.name}))} />
-          </label>
-          {viewTab === 'letter' && (<label className="field" style={{ flex: '0 0 150px', minWidth: 0 }}>Letter type
-            <Dropdown value={type} onChange={e=>setType(e.target.value)} options={TYPES} />
-          </label>)}
-          {viewTab === 'letter' && type === 'NOBSD2' && (
-          <label className="field" style={{ flex: '0 0 150px', minWidth: 0 }}>Monthly Amount (₹)
-            <input type="number" min="0" step="100" value={bsd2Amount} onChange={e=>setBsd2Amount(e.target.value === '' ? '' : Math.max(0, Number(e.target.value) || 0))} style={{padding:'9px 11px',border:'1px solid var(--line)',borderRadius:'var(--radius-sm)',fontSize:14,fontFamily:'inherit',outline:'none',background:'var(--paper)',color:'var(--ink)'}} />
-          </label>
-          )}
-          {viewTab === 'messages' && (<label className="field" style={{ flex: '0 0 170px', minWidth: 0 }}>Volunteer Message
-            <Dropdown value={sopSel} onChange={e=>setSopSel(e.target.value)} placeholder="Select..." options={[{ value: '', label: 'Select...' }, ...HR_MESSAGES.map(m => ({ value: m.key, label: m.label }))]} />
-          </label>)}
-          {viewTab === 'letter' && (<label className="field" style={{ flex: '0 0 170px', minWidth: 0 }}>
-            {type === 'Offer letter' ? 'Joining / Letter Date' : type === 'Joining letter' ? 'Joining Date' : 'Last Working Date'}
-            <input type="date" value={letterDate} onChange={e=>setLetterDate(e.target.value)} style={{padding:'9px 11px',border:'1px solid var(--line)',borderRadius:'var(--radius-sm)',fontSize:14,fontFamily:'inherit',outline:'none',background:'var(--paper)',color:'var(--ink)'}} />
-          </label>)}
-          {viewTab === 'letter' && (type === 'Experience letter' || type === 'Relieving letter') && (
-          <label className="field" style={{ flex: '0 0 170px', minWidth: 0 }}>Joining Date
-            <input type="date" value={joiningDateInput} onChange={e=>setJoiningDateInput(e.target.value)}
-              title="Leave empty to use the volunteer's record"
-              style={{padding:'9px 11px',border:'1px solid var(--line)',borderRadius:'var(--radius-sm)',fontSize:14,fontFamily:'inherit',outline:'none',background:'var(--paper)',color:'var(--ink)'}} />
-          </label>
-          )}
-          {viewTab === 'letter' && (<label className="field" style={{ flex: '0 0 150px', minWidth: 0 }}>HR name
-            <Dropdown value={hrName} onChange={e=>setHrName(e.target.value)} options={[{value:'',label:'Select HR...'}, ...[...workers.filter(w => (w.dept||w.department||'').toLowerCase().includes('hr') || (w.dept||w.department||'').toLowerCase().includes('admin')).map(w => ({value: w.name, label: w.name})), {value:'deepak karkera', label:'deepak karkera'}].map(o => o).filter((o, i, arr) => arr.findIndex(x => x.value === o.value) === i)]} />
-          </label>)}
-          {viewTab === 'letter' && (<label className="field" style={{ flex: '0 0 150px', minWidth: 0 }}>Designation
-            <Dropdown value={subject} onChange={e => { if (e.target.value === '__add_role__') { const r = prompt('Enter role name:'); if (r && r.trim()) { setExtraRoles(p => [...p, r.trim()]); setSubject(r.trim()); } } else { setSubject(e.target.value); } }} options={[...[...new Set([...workers.map(w => w.role || w.department || 'Team Member'), ...extraRoles])].sort().map(v => ({ value: v, label: deptLabel(v) })), { value: '__add_role__', label: '+ Add Role' }]} renderOption={o => o.value === '__add_role__' ? <span style={{color:'#dc2626',fontWeight:600}}>+ Add Role</span> : o.label} />
-          </label>)}
-          {viewTab === 'letter' && type === 'Offer letter' && (
-          <label className="field" style={{ flex: '0 0 220px', minWidth: 0 }}>Gross Monthly (₹)
-            <span style={{ display: 'flex', gap: 6 }}>
-              <input type="number" min="0" step="500" value={ctcMonthly} placeholder="₹[XX,XXX]"
-                onChange={e=>{ setCtcMonthly(e.target.value); setCtcTouched(true); }}
-                style={{flex:1,minWidth:0,padding:'9px 11px',border:'1px solid var(--line)',borderRadius:'var(--radius-sm)',fontSize:14,fontFamily:'inherit',outline:'none',background:'var(--paper)',color:'var(--ink)'}} />
-              <button type="button" onClick={openSalaryPicker} title="Pull the current salary from Payroll"
-                style={{flexShrink:0,padding:'9px 10px',fontSize:12,fontWeight:600,borderRadius:'var(--radius-sm)',border:'1px solid var(--line)',background:isSalaryUnlocked?'#e8f5e9':'#fff',color:'var(--ink)',cursor:'pointer',fontFamily:'inherit',whiteSpace:'nowrap'}}>
-                {isSalaryUnlocked ? 'Payroll ✓' : 'Payroll'}
-              </button>
-            </span>
-          </label>
-          )}
-          {viewTab === 'letter' && ['Offer letter', 'Relieving letter', 'Experience letter'].includes(type) && (
-          <label className="field" style={{ flex: '1 1 260px', minWidth: 0 }}>Remarks (optional)
-            <input type="text" value={remarks} onChange={e=>setRemarks(e.target.value)}
-              placeholder={type === 'Relieving letter' ? 'e.g. No pending dues; ID card returned' : 'e.g. Note printed below the letter'}
-              style={{padding:'9px 11px',border:'1px solid var(--line)',borderRadius:'var(--radius-sm)',fontSize:14,fontFamily:'inherit',outline:'none',background:'var(--paper)',color:'var(--ink)'}} />
-          </label>
-          )}
-
-        </div>
-        )}
-
-        </div>
-      </div>
-
-      <div className="card" style={{ minHeight: 0, border: 'none', boxShadow: 'none' }}>
-        <div className="card-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-          <div><h3>Letter Preview</h3><span className="sub">Live preview of the generated letter.</span></div>
-          <div style={{ display: 'inline-flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-            {showDownload && viewTab === 'letter' && (
-              <>
-                <button className="btn btn-primary" onClick={downloadPdf} disabled={!!sending} title="Download PDF (Print)" style={{ background:'#dc2626', color:'#fff', border:'1px solid #b91c1c', padding:'9px 11px' }}><Printer size={18}/></button>
-                <button className="btn btn-primary" onClick={sendLetterPdf} disabled={!!sending} title={`Send the ${type} as a PDF`} style={{ background:'#25D366', color:'#fff', border:'1px solid #1da851', padding:'9px 11px' }}><Send size={18}/></button>
-                <button className="btn" onClick={openManualWhatsApp} disabled={!!sending} title="Open WhatsApp to send by hand" style={{ border:'1px solid var(--line)', background:'var(--paper)', color:'var(--ink)', padding:'9px 11px' }}>Manual</button>
-              </>
-            )}
-            {showDownload && viewTab === 'messages' && (
-              <>
-                <button className="btn btn-primary" onClick={sendWarningText} disabled={!!sending || !sopSel} title="Send the selected message" style={{ background:'#25D366', color:'#fff', border:'1px solid #1da851', padding:'9px 11px' }}><WhatsApp size={18}/></button>
-                <button className="btn" onClick={openManualWhatsApp} disabled={!!sending} title="Open WhatsApp to send by hand" style={{ border:'1px solid var(--line)', background:'var(--paper)', color:'var(--ink)', padding:'9px 11px' }}>Manual</button>
-              </>
-            )}
-            {sending && <span style={{ fontSize: 12, color: 'var(--muted)' }}>Sending…</span>}
-          </div>
-        </div>
-        <div ref={previewRef} style={{ overflow: zoom > fitZoom ? 'auto' : 'hidden', minHeight: 0, display: 'flex', justifyContent: 'center', background: 'var(--surface-muted, #f7faff)', padding: 0 }}>
-          <div style={{ transform: `scale(${zoom / 100})`, transformOrigin: 'top center', width: 900, maxWidth: '100%', marginLeft: previewMargin }}>
-            {out && (viewTab === 'letter' || !sopSel) && (
-          <div className="letter" style={{ margin: 0 }}>
-            {(type === 'ODAR' || type === 'Doc Submitted') && out.odar ? (
-              <ODARDocumentPreview
-                {...out.odar}
-                ngoKey={ngo}
-                docRows={docRows}
-                editing={editDocs}
-                onToggleEdit={() => setEditDocs(e => !e)}
-                onDocRowChange={updateDocRow}
-                onAddDocRow={addDocRow}
-                onRemoveDocRow={removeDocRow}
-                onDocumentsChange={selectDocument}
-                onDocumentsOtherChange={changeDocumentsOther}
-                documentsNeeded={docNeeded}
-                documentsOther={docOther}
-                docsBusy={docsBusy}
-              />
-            ) : (
-              <div style={{ whiteSpace: 'normal' }} dangerouslySetInnerHTML={{ __html: out.body }} />
-            )}
-          </div>
-        )}
-        {viewTab === 'messages' && sopSel && (() => {
-          const m = HR_MESSAGES.find(x => x.key === sopSel);
-          if (!m) return null;
-          return (
-            <div className="letter" style={{ margin: 0 }}>
-              {m.heading && <div style={{ fontSize: 15, fontWeight: 700, color: '#082F5A', marginBottom: 12 }}>{m.heading}</div>}
-              <div style={{ fontWeight: 700, color: '#082F5A', marginBottom: 4 }}>{m.label}</div>
-              {m.subject && <div style={{ fontStyle: 'italic', marginBottom: 4 }}>{m.subject}</div>}
-              <div style={{ whiteSpace: 'pre-wrap' }}>{m.body.replace(/\[Volunteer Name\]/g, name || '[Volunteer Name]')}</div>
+              <span className="hlf-live"><i aria-hidden="true" />LIVE SYNC</span>
             </div>
-          );
-        })()}
-        {!out && (viewTab !== 'messages' || !sopSel) && (
-          <div style={{ textAlign: 'center', color: 'var(--ink-soft)', fontSize: 13, padding: 40 }}>
-            Fill in the form to see a live preview here.
+          </section>
+
+          {loading ? (
+            <div className="hlf-tpl-panel" aria-hidden="true">
+              <div className="hlf-tpl-feature-row">
+                <span className="hlf-sk hlf-tpl-sk-hero" />
+                <span className="hlf-sk hlf-tpl-sk-side" />
+                <span className="hlf-sk hlf-tpl-sk-side" />
+              </div>
+              <div className="hlf-tpl-grid3">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <span key={i} className="hlf-sk hlf-tpl-sk-card" />
+                ))}
+              </div>
+            </div>
+          ) : viewTab === 'letter' ? (
+            <div className="hlf-tpl-panel">
+              {(heroVisible || sideVisible.length > 0) && (
+                <div className="hlf-tpl-feature-row">
+                  {heroVisible && (
+                    <button type="button" className="hlf-tpl-card hlf-tpl-hero" onClick={() => openLetterType('Offer letter')}>
+                      <span className="hlf-tpl-hero-top">
+                        <span className="hlf-tpl-hero-id">
+                          <span className="hlf-tpl-ico is-solid">
+                            <span className="material-symbols-outlined" aria-hidden="true">sell</span>
+                          </span>
+                          <span className="hlf-tpl-hero-title">
+                            <b>Offer letter</b>
+                            <span className="hlf-tpl-kicker">Most used template</span>
+                          </span>
+                        </span>
+                        <span className="hlf-tpl-tag">Onboarding</span>
+                      </span>
+                      <span className="hlf-tpl-hero-desc">Extend a volunteer offer with role, remuneration and terms on official BSCT letterhead.</span>
+                      <span className="hlf-tpl-hero-foot">
+                        <span className="hlf-tpl-meta">4 fields · Live PDF preview</span>
+                        <span className="hlf-tpl-open">
+                          <span>Open Builder</span>
+                          <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                        </span>
+                      </span>
+                    </button>
+                  )}
+                  {sideVisible.map((t) => {
+                    const meta = LETTER_TYPE_META[t] || {};
+                    return (
+                      <button key={t} type="button" className="hlf-tpl-card hlf-tpl-side" onClick={() => openLetterType(t)}>
+                        <span className="hlf-tpl-side-top">
+                          <span className={`hlf-tpl-ico is-${meta.tone || 'primary'}`}>
+                            <span className="material-symbols-outlined" aria-hidden="true">{meta.icon || 'article'}</span>
+                          </span>
+                          <span className="material-symbols-outlined hlf-tpl-arrow" aria-hidden="true">arrow_forward</span>
+                        </span>
+                        <span className="hlf-tpl-copy">
+                          <b>{t}</b>
+                          <span>{meta.desc || 'Generate this letter for the selected volunteer.'}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              {gridLetterTypes.length > 0 && (
+                <div className="hlf-tpl-grid3">
+                  {gridLetterTypes.map((t) => {
+                    const meta = LETTER_TYPE_META[t] || {};
+                    return (
+                      <button key={t} type="button" className="hlf-tpl-card hlf-tpl-row" onClick={() => openLetterType(t)}>
+                        <span className="hlf-tpl-row-left">
+                          <span className={`hlf-tpl-ico is-${meta.tone || 'primary'}`}>
+                            <span className="material-symbols-outlined" aria-hidden="true">{meta.icon || 'description'}</span>
+                          </span>
+                          <span className="hlf-tpl-copy">
+                            <b>{t}</b>
+                            <span>{meta.desc || 'Generate this letter for the selected volunteer.'}</span>
+                          </span>
+                        </span>
+                        <span className="material-symbols-outlined hlf-tpl-arrow" aria-hidden="true">arrow_forward</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              {visibleLetterTypes.length === 0 && emptySearch}
+            </div>
+          ) : (
+            <div className="hlf-tpl-panel">
+              {msgTop.length > 0 && <div className="hlf-tpl-msg-row3">{msgTop.map(renderMessageCard)}</div>}
+              {msgBottom.length > 0 && <div className="hlf-tpl-msg-row2">{msgBottom.map(renderMessageCard)}</div>}
+              {visibleMessages.length === 0 && emptySearch}
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          {/* Composer workbench (inside a selected letter / message template) */}
+          <div className="hlf-card">
+        <div className="hlf-composer-head">
+          <div className="hlf-composer-head-left">
+            {((viewTab === 'letter' && typeOpen) || (viewTab === 'messages' && msgOpen)) && (
+              <button
+                type="button"
+                className="hlf-lt-back"
+                onClick={() => { if (viewTab === 'letter') setTypeOpen(false); else setMsgOpen(false); }}
+                aria-label={viewTab === 'letter' ? 'Back to letter types' : 'Back to message templates'}
+                title={viewTab === 'letter' ? 'Back to letter types' : 'Back to message templates'}
+              >
+                <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+              </button>
+            )}
+            <div className="hlf-subtabs" role="tablist" aria-label="Composer mode">
+              <button
+                type="button" role="tab" aria-selected={viewTab === 'letter'}
+                className={`hlf-subtab${viewTab === 'letter' ? ' is-active' : ''}`}
+                onClick={() => setViewTab('letter')}
+              >
+                <span className="material-symbols-outlined" aria-hidden="true">article</span>
+                <span>Letter</span>
+              </button>
+              <button
+                type="button" role="tab" aria-selected={viewTab === 'messages'}
+                className={`hlf-subtab${viewTab === 'messages' ? ' is-active' : ''}`}
+                onClick={() => setViewTab('messages')}
+              >
+                <span className="material-symbols-outlined" aria-hidden="true">chat_bubble</span>
+                <span>Messages</span>
+              </button>
+            </div>
+            <span className="hlf-hint">
+              {viewTab === 'messages'
+                ? (msgOpen ? `${selectedMessageLabel} · fill in the details needed for this message` : 'Choose a message template to get started')
+                : typeOpen
+                  ? `${type} · fill in the details needed for this letter`
+                  : 'Choose a letter type to get started'}
+            </span>
           </div>
-        )}
+          <span className="hlf-live"><i aria-hidden="true" />LIVE SYNC</span>
+        </div>
+
+            {loading ? (
+<div className="hlf-form" aria-hidden="true">
+            <div className="hlf-grid4">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div className="hlf-field" key={i}>
+                  <span className="hlf-sk" style={{ width: 64 + (i % 3) * 26, height: 10 }} />
+                  <span className="hlf-sk" style={{ width: '100%', height: 34, borderRadius: 8 }} />
+                </div>
+              ))}
+            </div>
+            <div className="hlf-composer-foot">
+              <span className="hlf-sk" style={{ width: 260, maxWidth: '50%', height: 10 }} />
+              <div className="hlf-foot-actions">
+                <span className="hlf-sk" style={{ width: 64, height: 30, borderRadius: 8 }} />
+                <span className="hlf-sk" style={{ width: 132, height: 30, borderRadius: 8 }} />
+              </div>
+            </div>
+          </div>
+            ) : (
+              <>
+            {/* Letter composer */}
+            <form className="hlf-form" onSubmit={(e) => e.preventDefault()} hidden={viewTab !== 'letter'}>
+              <div className="hlf-grid4">
+                <div className="hlf-field">
+                  <span className="hlf-field-label">NGOs</span>
+                  <Dropdown value={ngo} onChange={e => setNgo(e.target.value)} options={['BSCT', 'AFLF', 'MANN', 'UCS']} />
+                </div>
+                <div className="hlf-field">
+                  <span className="hlf-field-label">Volunteer</span>
+                  <Dropdown value={name} onChange={e => setName(e.target.value)} searchable
+                    options={workers.map(w => ({ value: w.name, label: w.name }))} />
+                </div>
+                <label className="hlf-field">
+                  <span className="hlf-field-label">
+                    {type === 'Offer letter' ? 'Joining / Letter Date' : type === 'Joining letter' ? 'Joining Date' : 'Last Working Date'}
+                  </span>
+                  <input type="date" value={letterDate} onChange={e => setLetterDate(e.target.value)} />
+                </label>
+                {type === 'NOBSD2' && (
+                  <label className="hlf-field">
+                    <span className="hlf-field-label">Monthly Amount (₹)</span>
+                    <input type="number" min="0" step="100" value={bsd2Amount}
+                      onChange={e => setBsd2Amount(e.target.value === '' ? '' : Math.max(0, Number(e.target.value) || 0))} />
+                  </label>
+                )}
+                {(type === 'Experience letter' || type === 'Relieving letter') && (
+                  <label className="hlf-field">
+                    <span className="hlf-field-label" title="Leave empty to use the volunteer's record">Joining Date</span>
+                    <input type="date" value={joiningDateInput} onChange={e => setJoiningDateInput(e.target.value)}
+                      title="Leave empty to use the volunteer's record" />
+                  </label>
+                )}
+                <div className="hlf-field">
+                  <span className="hlf-field-label">HR name</span>
+                  <Dropdown value={hrName} onChange={e => setHrName(e.target.value)} options={[{ value: '', label: 'Select HR...' }, ...[...workers.filter(w => (w.dept || w.department || '').toLowerCase().includes('hr') || (w.dept || w.department || '').toLowerCase().includes('admin')).map(w => ({ value: w.name, label: w.name })), { value: 'deepak karkera', label: 'deepak karkera' }].map(o => o).filter((o, i, arr) => arr.findIndex(x => x.value === o.value) === i)]} />
+                </div>
+                <div className="hlf-field">
+                  <span className="hlf-field-label">Designation</span>
+                  <Dropdown value={subject} onChange={e => { if (e.target.value === '__add_role__') { const r = prompt('Enter role name:'); if (r && r.trim()) { setExtraRoles(p => [...p, r.trim()]); setSubject(r.trim()); } } else { setSubject(e.target.value); } }} options={[...[...new Set([...workers.map(w => w.role || w.department || 'Team Member'), ...extraRoles])].sort().map(v => ({ value: v, label: deptLabel(v) })), { value: '__add_role__', label: '+ Add Role' }]} renderOption={o => o.value === '__add_role__' ? <span style={{ color: '#dc2626', fontWeight: 600 }}>+ Add Role</span> : o.label} />
+                </div>
+                {type === 'Offer letter' && (
+                  <div className="hlf-field">
+                    <span className="hlf-field-label">Gross Monthly (₹)</span>
+                    <div className="hlf-input-row">
+                      <input type="number" min="0" step="500" value={ctcMonthly} placeholder="₹[XX,XXX]"
+                        aria-label="Gross Monthly in Rupees"
+                        onChange={e => { setCtcMonthly(e.target.value); setCtcTouched(true); }} />
+                      <button type="button" className="hlf-payroll-btn" onClick={openSalaryPicker} title="Pull the current salary from Payroll">
+                        <span className="material-symbols-outlined" aria-hidden="true">payments</span>
+                        <span>{isSalaryUnlocked ? 'Payroll ✓' : 'Payroll'}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {['Offer letter', 'Relieving letter', 'Experience letter'].includes(type) && (
+                  <label className="hlf-field">
+                    <span className="hlf-field-label">Remarks (optional)</span>
+                    <input type="text" value={remarks} onChange={e => setRemarks(e.target.value)}
+                      placeholder={type === 'Relieving letter' ? 'e.g. No pending dues; ID card returned' : 'e.g. Note printed below the letter'} />
+                  </label>
+                )}
+              </div>
+
+              <div className="hlf-composer-foot">
+                <span className="hlf-hint">Changes update the document preview below automatically.</span>
+                <div className="hlf-foot-actions">
+                  <button type="button" className="hlf-btn" onClick={resetLetterForm}>Reset</button>
+                  <button type="button" className="hlf-btn is-primary" onClick={() => generate()}>
+                    <span className="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+                    <span>Update Preview</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            {/* Volunteer messages */}
+            <div className="hlf-form" hidden={viewTab !== 'messages'}>
+              <div className="hlf-grid2">
+                <div className="hlf-field">
+                  <span className="hlf-field-label">Volunteer</span>
+                  <Dropdown value={name} onChange={e => setName(e.target.value)} searchable
+                    options={workers.map(w => ({ value: w.name, label: w.name }))} />
+                </div>
+              </div>
+
+              <div className="hlf-draft">
+                <span className="hlf-draft-label">MESSAGE DRAFT</span>
+                <p style={{ whiteSpace: 'pre-wrap' }}>
+                  {sopSel ? buildMessageText() : `Select a message template to preview the WhatsApp message for ${name || '[Volunteer Name]'}.`}
+                </p>
+              </div>
+
+              <div className="hlf-composer-foot">
+                <button type="button" className="hlf-btn" onClick={copyDraft}>
+                  <span className="material-symbols-outlined" aria-hidden="true">content_copy</span>
+                  <span>Copy Draft</span>
+                </button>
+                <button type="button" className="hlf-btn is-primary" onClick={sendWarningText} disabled={!!sending || !sopSel}>
+                  <span className="material-symbols-outlined" aria-hidden="true">send</span>
+                  <span>{sending === 'text' ? 'Sending…' : 'Send WhatsApp'}</span>
+                </button>
+              </div>
+            </div>
+              </>
+            )}
+          </div>
+
+      {/* Live document preview (original Letters templates) */}
+      {((viewTab === 'letter' && typeOpen) || (viewTab === 'messages' && msgOpen)) && (
+      <div className="hlf-card">
+        <div className="hlf-preview-head">
+          <div className="hlf-preview-title">
+            <h2>Letter Preview</h2>
+            {viewTab === 'letter' && previewRefBadge && (
+              <span className="hlf-ref-pill" id="previewRefBadge">{previewRefBadge}</span>
+            )}
+          </div>
+          <div className="hlf-preview-actions">
+            {viewTab === 'letter' && (
+              <div className="hlf-zoom" role="group" aria-label="Preview zoom">
+                <button type="button" className="hlf-zoom-btn" onClick={zoomOut} aria-label="Zoom out" title="Zoom out">
+                  <span className="material-symbols-outlined" aria-hidden="true">remove</span>
+                </button>
+                <span className="hlf-zoom-val" aria-live="polite">{zoom}%</span>
+                <button type="button" className="hlf-zoom-btn" onClick={zoomIn} aria-label="Zoom in" title="Zoom in">
+                  <span className="material-symbols-outlined" aria-hidden="true">add</span>
+                </button>
+                <button type="button" className={`hlf-zoom-fit${autoFit ? ' is-active' : ''}`} onClick={zoomFit} title="Fit to width">
+                  Fit
+                </button>
+              </div>
+            )}
+            <button
+              type="button" className="hlf-btn"
+              onClick={printLetter}
+              disabled={!out || viewTab !== 'letter' || !!sending}
+              title="Print letter"
+            >
+              <span className="material-symbols-outlined" aria-hidden="true">print</span>
+              <span>Print</span>
+            </button>
+            <button
+              type="button" className="hlf-btn"
+              onClick={viewTab === 'letter' ? sendLetterPdf : sendWarningText}
+              disabled={!!sending || (viewTab === 'letter' ? !showDownload : !sopSel)}
+              title={viewTab === 'letter' ? `Send the ${type} as a PDF` : 'Send the selected message'}
+            >
+              <span className="material-symbols-outlined" aria-hidden="true">send</span>
+              <span>{sending === 'pdf' || sending === 'text' ? 'Sending…' : 'Send'}</span>
+            </button>
+            <button
+              type="button" className="hlf-btn is-icon is-sky"
+              onClick={openManualWhatsApp}
+              disabled={!!sending || !name}
+              aria-label="Send via WhatsApp"
+              title="Open WhatsApp to send by hand"
+            >
+              <span className="material-symbols-outlined" aria-hidden="true">forum</span>
+            </button>
+            <button
+              type="button" className={`hlf-btn${manualEdit ? ' is-active' : ''}`}
+              aria-pressed={manualEdit}
+              onClick={() => setManualEdit(v => !v)}
+              title="Edit the preview text directly"
+            >
+              <span className="material-symbols-outlined" aria-hidden="true">edit_note</span>
+              <span>{manualEdit ? 'Done' : 'Manual'}</span>
+            </button>
           </div>
         </div>
-      </div>
 
-      <div ref={pdfRef} style={{
-        position:'fixed', left:'-9999px', top:0,
-        fontFamily:'Arial, sans-serif', fontSize:14, lineHeight:1.6,
-        padding:40, color:'#000', background:'#fff',
-        width:'800px', display:'none'
-      }} />
+        <div className="hlf-sheet-wrap">
+          <div
+            ref={previewRef}
+            className="hlf-preview-stage"
+            style={{ overflow: zoom > fitZoom ? 'auto' : 'hidden', minHeight: 0, display: 'flex', justifyContent: 'center', width: '100%' }}
+          >
+            <div style={{ transform: `scale(${zoom / 100})`, transformOrigin: 'top center', width: 900, flexShrink: 0, marginLeft: zoom > fitZoom ? previewMargin : 0 }}>
+              {out && (viewTab === 'letter' || !sopSel) && (
+                <div className={`letter${manualEdit && viewTab === 'letter' ? ' is-editing' : ''}`} style={{ margin: 0 }}
+                  contentEditable={manualEdit && viewTab === 'letter'}
+                  suppressContentEditableWarning
+                  spellCheck={false}>
+                  {(type === 'ODAR' || type === 'Doc Submitted') && out.odar ? (
+                    <ODARDocumentPreview
+                      {...out.odar}
+                      ngoKey={ngo}
+                      docRows={docRows}
+                      editing={editDocs}
+                      onToggleEdit={() => setEditDocs(e => !e)}
+                      onDocRowChange={updateDocRow}
+                      onAddDocRow={addDocRow}
+                      onRemoveDocRow={removeDocRow}
+                      onDocumentsChange={selectDocument}
+                      onDocumentsOtherChange={changeDocumentsOther}
+                      documentsNeeded={docNeeded}
+                      documentsOther={docOther}
+                      docsBusy={docsBusy}
+                    />
+                  ) : (
+                    <div style={{ whiteSpace: 'normal' }} dangerouslySetInnerHTML={{ __html: out.body }} />
+                  )}
+                </div>
+              )}
+              {viewTab === 'messages' && sopSel && (() => {
+                const m = HR_MESSAGES.find(x => x.key === sopSel);
+                if (!m) return null;
+                return (
+                  <div className="letter" style={{ margin: 0 }}>
+                    {m.heading && <div style={{ fontSize: 15, fontWeight: 700, color: '#082F5A', marginBottom: 12 }}>{m.heading}</div>}
+                    <div style={{ fontWeight: 700, color: '#082F5A', marginBottom: 4 }}>{m.label}</div>
+                    {m.subject && <div style={{ fontStyle: 'italic', marginBottom: 4 }}>{m.subject}</div>}
+                    <div style={{ whiteSpace: 'pre-wrap' }}>{m.body.replace(/\[Volunteer Name\]/g, name || '[Volunteer Name]')}</div>
+                  </div>
+                );
+              })()}
+              {!out && (viewTab !== 'messages' || !sopSel) && (
+                <div style={{ textAlign: 'center', color: 'var(--ink-soft)', fontSize: 13, padding: 40 }}>
+                  Fill in the form to see a live preview here.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div ref={pdfRef} style={{
+          position: 'fixed', left: '-9999px', top: 0,
+          fontFamily: 'Arial, sans-serif', fontSize: 14, lineHeight: 1.6,
+          padding: 40, color: '#000', background: '#fff',
+          width: '800px', display: 'none'
+        }} />
+      </div>
+      )}
+
+        </>
+      )}
     </div>
   );
 }

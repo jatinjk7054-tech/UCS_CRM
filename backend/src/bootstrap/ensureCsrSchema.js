@@ -13,9 +13,9 @@ function csrLeadKey(name) {
 
 /**
  * One-time cleanup of CSR Finder folder leads saved before dedupe existed:
- *  - drop empty leads (no email and no phone — left behind by old phone conflicts)
- *  - keep ONE lead per company per folder (prefers a row with email + phone,
- *    then email, then phone), deleting the extra copies.
+ * keep ONE lead per company per folder (prefers a row with email + phone,
+ * then email, then phone), deleting the extra copies. Empty-contact leads are
+ * kept as company leads now that every eligible/soon company is auto-saved.
  */
 async function dedupeCsrFolderLeads() {
   const { rows } = await db._pool.query(
@@ -32,11 +32,6 @@ async function dedupeCsrFolderLeads() {
   for (const row of rows) {
     const hasEmail = Boolean(String(row.email || '').trim());
     const hasPhone = Boolean(String(row.phone_e164 || '').trim());
-    if (!hasEmail && !hasPhone) {
-      dropIds.push(row.id);
-      dropHashes.push(row.row_hash);
-      continue;
-    }
     const key = `${row.folder_id || ''}|${csrLeadKey(row.display_name)}`;
     const score = (hasEmail ? 2 : 0) + (hasPhone ? 1 : 0);
     const prev = keep.get(key);
@@ -266,8 +261,8 @@ export async function ensureCsrSchema() {
      WHERE key = 'tickertape_cursor'
     ON CONFLICT (key) DO NOTHING`);
 
-  // One-time cleanup of duplicate CSR folder leads (multiple rows per company /
-  // empty rows) so each company appears once per folder, like AI Scrapper.
+  // One-time cleanup of duplicate CSR folder leads so each company appears
+  // once per folder, like AI Scrapper.
   const deduped = await db._pool.query(
     `SELECT 1 FROM csr_scan_meta WHERE key = 'csr_lead_dedupe_v1' LIMIT 1`,
   );
@@ -277,7 +272,7 @@ export async function ensureCsrSchema() {
       if (hasLeads.rows[0]?.t) {
         const result = await dedupeCsrFolderLeads();
         console.log(
-          `CSR lead dedupe: removed ${result.removed} duplicate/empty lead(s), kept ${result.kept} company lead(s).`,
+          `CSR lead dedupe: removed ${result.removed} duplicate lead(s), kept ${result.kept} company lead(s).`,
         );
         await db._pool.query(
           `INSERT INTO csr_scan_meta (key, value, updated_at)
@@ -287,6 +282,31 @@ export async function ensureCsrSchema() {
       }
     } catch (err) {
       console.error('CSR lead dedupe failed (will retry next boot):', err?.message || err);
+    }
+  }
+
+  // One-time retry for earlier email lookups that were marked checked without
+  // finding an email (old forced-ego website search failed for most companies).
+  const emailRecheck = await db._pool.query(
+    `SELECT 1 FROM csr_scan_meta WHERE key = 'csr_email_recheck_v2' LIMIT 1`,
+  );
+  if (!emailRecheck.rows.length) {
+    try {
+      const result = await db._pool.query(
+        `UPDATE csr_eligible_companies
+            SET email_checked_at = NULL, updated_at = NOW()
+          WHERE (eligible = TRUE OR near_eligible = TRUE)
+            AND cardinality(company_emails) = 0
+            AND email_checked_at IS NOT NULL`,
+      );
+      console.log(`CSR email recheck: queued ${result.rowCount} company(ies) for email lookup.`);
+      await db._pool.query(
+        `INSERT INTO csr_scan_meta (key, value, updated_at)
+         VALUES ('csr_email_recheck_v2', 'done', NOW())
+         ON CONFLICT (key) DO NOTHING`,
+      );
+    } catch (err) {
+      console.error('CSR email recheck migration failed (will retry next boot):', err?.message || err);
     }
   }
 }

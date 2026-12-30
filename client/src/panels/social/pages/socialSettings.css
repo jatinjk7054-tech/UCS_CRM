@@ -1,27 +1,27 @@
 /* Social Panel — Settings page (design-matched tokens). */
 .social-settings {
-  --st-primary: #3e4f32;
-  --st-primary-container: #526644;
+  --st-primary: #1d4ed8;
+  --st-primary-container: #2563eb;
   --st-on-primary: #ffffff;
-  --st-secondary: #904d00;
+  --st-secondary: #b45309;
   --st-secondary-container: #fef3c7;
-  --st-on-secondary-container: #663500;
-  --st-tertiary: #0369a1;
+  --st-on-secondary-container: #78350f;
+  --st-tertiary: #0284c7;
   --st-tertiary-container: #e0f2fe;
-  --st-on-tertiary-container: #0c4a6e;
-  --st-error: #ba1a1a;
-  --st-error-container: #ffdad6;
-  --st-on-error-container: #93000a;
+  --st-on-tertiary-container: #075985;
+  --st-error: #dc2626;
+  --st-error-container: #fee2e2;
+  --st-on-error-container: #991b1b;
   --st-card: #ffffff;
-  --st-surface: #f8faf7;
-  --st-container-low: #f8faf7;
-  --st-container: #f1f4ee;
-  --st-container-high: #eaefe6;
-  --st-variant: #e9efe4;
-  --st-line: #dce2d8;
-  --st-ink: #141912;
-  --st-ink-soft: #485244;
-  --st-ink-muted: #6c7668;
+  --st-surface: #f8fafc;
+  --st-container-low: #f8fafc;
+  --st-container: #f1f5f9;
+  --st-container-high: #e2e8f0;
+  --st-variant: #eff6ff;
+  --st-line: #e2e8f0;
+  --st-ink: #0f172a;
+  --st-ink-soft: #475569;
+  --st-ink-muted: #64748b;
   --st-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --st-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   display: flex;
@@ -36,8 +36,8 @@
 .social-settings button, .social-settings input, .social-settings textarea, .social-settings select { font-family: inherit; }
 
 .social-settings .sset-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.social-settings .sset-header h1 { margin: 0; font-size: 24px; line-height: 32px; letter-spacing: -0.02em; font-weight: 700; color: var(--st-ink); }
-.social-settings .sset-header p { margin: 3px 0 0; font-size: 12px; line-height: 18px; color: var(--st-ink-soft); }
+.social-settings .sset-header h1 { margin: 0; font-size: clamp(19px, 17.388px + 0.413vw, 24px); line-height: 32px; letter-spacing: -0.02em; font-weight: 700; color: var(--st-ink); }
+.social-settings .sset-header p { margin: 3px 0 0; font-size: clamp(11px, 10.678px + 0.083vw, 12px); line-height: 18px; color: var(--st-ink-soft); }
 .social-settings .sset-header-pill {
   display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px;
   background: var(--st-variant); color: var(--st-primary); font-size: 11px; line-height: 16px; font-weight: 600; white-space: nowrap;
@@ -48,7 +48,7 @@
 .social-settings .sset-main-tab {
   display: inline-flex; align-items: center; gap: 8px; padding: 0 0 10px; margin-bottom: -1px;
   border: none; border-bottom: 2px solid transparent; background: transparent; color: var(--st-ink-soft);
-  font-size: 13px; line-height: 20px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  font-size: clamp(12px, 11.678px + 0.083vw, 13px); line-height: 20px; font-weight: 500; cursor: pointer; white-space: nowrap;
 }
 .social-settings .sset-main-tab:hover { color: var(--st-ink); }
 .social-settings .sset-main-tab.is-active { color: var(--st-primary); border-bottom-color: var(--st-primary); font-weight: 600; }
@@ -58,7 +58,7 @@
 .social-settings .sset-sub-tabs { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: var(--st-container); width: fit-content; }
 .social-settings .sset-sub-tab {
   display: inline-flex; align-items: center; gap: 6px; border: none; border-radius: 999px; background: transparent;
-  color: var(--st-ink-soft); padding: 6px 14px; font-size: 12px; line-height: 18px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  color: var(--st-ink-soft); padding: 6px 14px; font-size: clamp(11px, 10.678px + 0.083vw, 12px); line-height: 18px; font-weight: 500; cursor: pointer; white-space: nowrap;
 }
 .social-settings .sset-sub-tab:hover { color: var(--st-ink); }
 .social-settings .sset-sub-tab.is-active { background: var(--st-primary); color: #ffffff; font-weight: 600; }
@@ -67,60 +67,60 @@
 .social-settings .sset-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .social-settings .sset-stat {
   background: var(--st-card); border: 1px solid var(--st-line); border-radius: 16px; padding: 16px 18px;
-  display: flex; flex-direction: column; gap: 4px; box-shadow: 0 1px 3px rgba(20, 25, 18, 0.06);
+  display: flex; flex-direction: column; gap: 4px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
-.social-settings .sset-stat span { font-size: 12px; line-height: 18px; color: var(--st-ink-soft); }
-.social-settings .sset-stat strong { font-size: 24px; line-height: 30px; font-weight: 700; color: var(--st-ink); font-variant-numeric: tabular-nums; }
+.social-settings .sset-stat span { font-size: clamp(11px, 10.678px + 0.083vw, 12px); line-height: 18px; color: var(--st-ink-soft); }
+.social-settings .sset-stat strong { font-size: clamp(19px, 17.388px + 0.413vw, 24px); line-height: 30px; font-weight: 700; color: var(--st-ink); font-variant-numeric: tabular-nums; }
 .social-settings .sset-stat.is-green strong { color: var(--st-primary); }
 .social-settings .sset-stat.is-muted strong { color: var(--st-ink-soft); }
 
 .social-settings .sset-card {
   background: var(--st-card); border: 1px solid var(--st-line); border-radius: 16px; padding: 20px;
-  box-shadow: 0 1px 3px rgba(20, 25, 18, 0.06); display: flex; flex-direction: column; gap: 14px; min-width: 0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); display: flex; flex-direction: column; gap: 14px; min-width: 0;
 }
 .social-settings .sset-card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.social-settings .sset-card-head h2 { margin: 0; font-size: 18px; line-height: 24px; letter-spacing: -0.01em; font-weight: 700; color: var(--st-ink); }
-.social-settings .sset-card-head p { margin: 3px 0 0; font-size: 12px; line-height: 18px; color: var(--st-ink-soft); }
+.social-settings .sset-card-head h2 { margin: 0; font-size: clamp(14px, 12.711px + 0.331vw, 18px); line-height: 24px; letter-spacing: -0.01em; font-weight: 700; color: var(--st-ink); }
+.social-settings .sset-card-head p { margin: 3px 0 0; font-size: clamp(11px, 10.678px + 0.083vw, 12px); line-height: 18px; color: var(--st-ink-soft); }
 .social-settings .sset-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 .social-settings .sset-btn-primary, .social-settings .sset-btn-soft, .social-settings .sset-mini-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 999px;
-  font-size: 12px; line-height: 18px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  font-size: clamp(11px, 10.678px + 0.083vw, 12px); line-height: 18px; font-weight: 600; cursor: pointer; white-space: nowrap;
   transition: background 120ms ease-out, color 120ms ease-out;
 }
-.social-settings .sset-btn-primary { padding: 7px 15px; background: var(--st-primary); color: var(--st-on-primary); box-shadow: 0 1px 2px rgba(20, 25, 18, 0.1); }
+.social-settings .sset-btn-primary { padding: 7px 15px; background: var(--st-primary); color: var(--st-on-primary); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1); }
 .social-settings .sset-btn-primary:hover:not(:disabled) { background: var(--st-primary-container); }
 .social-settings .sset-btn-soft { padding: 7px 13px; background: var(--st-container); color: var(--st-ink); }
 .social-settings .sset-btn-soft:hover:not(:disabled) { background: var(--st-variant); color: var(--st-primary); }
 .social-settings .sset-btn-primary:disabled, .social-settings .sset-btn-soft:disabled { opacity: 0.55; cursor: not-allowed; }
-.social-settings .sset-mini-btn { padding: 5px 10px; background: var(--st-container); color: var(--st-ink); font-size: 11.5px; }
+.social-settings .sset-mini-btn { padding: 5px 10px; background: var(--st-container); color: var(--st-ink); font-size: clamp(10.5px, 10.178px + 0.083vw, 11.5px); }
 .social-settings .sset-mini-btn:hover { background: var(--st-variant); color: var(--st-primary); }
-.social-settings .sset-mini-btn.is-danger { background: rgba(255, 218, 214, 0.6); color: var(--st-error); }
+.social-settings .sset-mini-btn.is-danger { background: rgba(254, 226, 226, 0.6); color: var(--st-error); }
 .social-settings .sset-mini-btn.is-danger:hover { background: var(--st-error-container); color: var(--st-on-error-container); }
-.social-settings .sset-link-btn { border: none; background: transparent; padding: 0; color: var(--st-primary); font-size: 12px; line-height: 18px; font-weight: 600; cursor: pointer; }
+.social-settings .sset-link-btn { border: none; background: transparent; padding: 0; color: var(--st-primary); font-size: clamp(11px, 10.678px + 0.083vw, 12px); line-height: 18px; font-weight: 600; cursor: pointer; }
 .social-settings .sset-link-btn:hover { text-decoration: underline; }
 
-.social-settings .sset-error { padding: 9px 13px; border-radius: 12px; background: var(--st-error-container); color: var(--st-on-error-container); font-size: 12px; line-height: 18px; }
+.social-settings .sset-error { padding: 9px 13px; border-radius: 12px; background: var(--st-error-container); color: var(--st-on-error-container); font-size: clamp(11px, 10.678px + 0.083vw, 12px); line-height: 18px; }
 .social-settings .sset-form-panel {
   border: 1px solid var(--st-line); border-radius: 14px; background: var(--st-container-low);
   padding: 16px; display: flex; flex-direction: column; gap: 13px;
 }
 .social-settings .sset-form-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.social-settings .sset-form-head strong { font-size: 14px; line-height: 20px; font-weight: 700; color: var(--st-ink); }
+.social-settings .sset-form-head strong { font-size: clamp(11px, 10.033px + 0.248vw, 14px); line-height: 20px; font-weight: 700; color: var(--st-ink); }
 .social-settings .sset-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .social-settings .sset-col-2 { grid-column: 1 / -1; }
 .social-settings .sset-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .social-settings .sset-field > span { font-family: var(--st-mono); font-size: 10px; line-height: 16px; font-weight: 500; letter-spacing: 0.04em; color: var(--st-ink-soft); }
 .social-settings .sset-input {
   width: 100%; border: none; outline: none; border-radius: 999px; background: var(--st-container);
-  padding: 8px 14px; font-size: 12.5px; line-height: 18px; color: var(--st-ink); min-width: 0;
+  padding: 8px 14px; font-size: clamp(11.5px, 11.178px + 0.083vw, 12.5px); line-height: 18px; color: var(--st-ink); min-width: 0;
 }
 .social-settings .sset-input::placeholder { color: var(--st-ink-muted); }
 .social-settings .sset-input:focus { background: #ffffff; box-shadow: 0 0 0 2px var(--st-primary); }
 .social-settings .sset-textarea { border-radius: 12px; resize: vertical; padding: 9px 14px; }
 .social-settings .sset-form-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 4px; }
 .social-settings .sset-form-buttons { display: inline-flex; align-items: center; gap: 8px; }
-.social-settings .sset-check { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; line-height: 18px; color: var(--st-ink-soft); cursor: pointer; }
+.social-settings .sset-check { display: inline-flex; align-items: center; gap: 7px; font-size: clamp(11px, 10.678px + 0.083vw, 12px); line-height: 18px; color: var(--st-ink-soft); cursor: pointer; }
 .social-settings .sset-check input { accent-color: var(--st-primary); width: 14px; height: 14px; margin: 0; }
 
 .social-settings .sset-table-wrap { overflow-x: auto; }
@@ -131,12 +131,12 @@
 }
 .social-settings .sset-table th:first-child, .social-settings .sset-table td:first-child { padding-left: 0; }
 .social-settings .sset-table th:last-child, .social-settings .sset-table td:last-child { padding-right: 0; }
-.social-settings .sset-table td { padding: 12px; border-bottom: 1px solid rgba(220, 226, 216, 0.6); font-size: 12.5px; line-height: 19px; color: var(--st-ink); vertical-align: middle; }
+.social-settings .sset-table td { padding: 12px; border-bottom: 1px solid rgba(226, 232, 240, 0.6); font-size: clamp(11.5px, 11.178px + 0.083vw, 12.5px); line-height: 19px; color: var(--st-ink); vertical-align: middle; }
 .social-settings .sset-table tbody tr:last-child td { border-bottom: none; }
-.social-settings .sset-table tbody tr:hover td { background: rgba(241, 244, 238, 0.45); }
+.social-settings .sset-table tbody tr:hover td { background: rgba(241, 245, 249, 0.45); }
 .social-settings .sset-table th.right, .social-settings .sset-table td.right { text-align: right; }
-.social-settings .sset-empty { text-align: center !important; padding: 24px 12px !important; color: var(--st-ink-soft) !important; font-size: 12.5px; }
-.social-settings .sset-name { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--st-ink); }
+.social-settings .sset-empty { text-align: center !important; padding: 24px 12px !important; color: var(--st-ink-soft) !important; font-size: clamp(11.5px, 11.178px + 0.083vw, 12.5px); }
+.social-settings .sset-name { font-size: clamp(12px, 11.678px + 0.083vw, 13px); line-height: 18px; font-weight: 600; color: var(--st-ink); }
 .social-settings .sset-soft { color: var(--st-ink-soft); }
 .social-settings .sset-code-pill {
   display: inline-flex; align-items: center; margin-top: 3px; padding: 1px 8px; border-radius: 999px;
@@ -155,10 +155,10 @@
 .social-settings .sset-wa-topcard {
   background: var(--st-card); border: 1px solid var(--st-line); border-radius: 16px; padding: 16px;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-  box-shadow: 0 1px 3px rgba(20, 25, 18, 0.06);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
-.social-settings .sset-wa-topcard h2 { margin: 0; font-size: 18px; line-height: 24px; letter-spacing: -0.01em; font-weight: 700; color: var(--st-ink); }
-.social-settings .sset-wa-topcard p { margin: 3px 0 0; font-size: 12px; line-height: 18px; color: var(--st-ink-soft); }
+.social-settings .sset-wa-topcard h2 { margin: 0; font-size: clamp(14px, 12.711px + 0.331vw, 18px); line-height: 24px; letter-spacing: -0.01em; font-weight: 700; color: var(--st-ink); }
+.social-settings .sset-wa-topcard p { margin: 3px 0 0; font-size: clamp(11px, 10.678px + 0.083vw, 12px); line-height: 18px; color: var(--st-ink-soft); }
 .social-settings .sset-wa-topcard code {
   font-family: var(--st-mono); font-size: 11px; background: var(--st-container); color: var(--st-ink);
   border-radius: 6px; padding: 1px 6px;
@@ -168,7 +168,7 @@
 .social-settings .sset-wa-search svg { position: absolute; left: 13px; color: var(--st-ink-soft); pointer-events: none; }
 .social-settings .sset-wa-search input {
   width: 220px; max-width: 100%; border: none; outline: none; border-radius: 999px; background: var(--st-container);
-  padding: 9px 14px 9px 36px; font-size: 12px; line-height: 18px; color: var(--st-ink);
+  padding: 9px 14px 9px 36px; font-size: clamp(11px, 10.678px + 0.083vw, 12px); line-height: 18px; color: var(--st-ink);
 }
 .social-settings .sset-wa-search input::placeholder { color: var(--st-ink-soft); }
 .social-settings .sset-wa-search input:focus { box-shadow: 0 0 0 2px var(--st-primary); background: var(--st-container-low); }
@@ -177,11 +177,11 @@
 .social-settings .sset-wa-stat {
   background: var(--st-card); border: 1px solid var(--st-line); border-radius: 16px; padding: 16px;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  box-shadow: 0 1px 3px rgba(20, 25, 18, 0.06);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 .social-settings .sset-wa-stat > div { display: flex; flex-direction: column; gap: 2px; }
-.social-settings .sset-wa-stat span { font-size: 12px; line-height: 18px; color: var(--st-ink-soft); }
-.social-settings .sset-wa-stat strong { font-size: 24px; line-height: 30px; font-weight: 700; color: var(--st-ink); font-variant-numeric: tabular-nums; }
+.social-settings .sset-wa-stat span { font-size: clamp(11px, 10.678px + 0.083vw, 12px); line-height: 18px; color: var(--st-ink-soft); }
+.social-settings .sset-wa-stat strong { font-size: clamp(19px, 17.388px + 0.413vw, 24px); line-height: 30px; font-weight: 700; color: var(--st-ink); font-variant-numeric: tabular-nums; }
 .social-settings .sset-wa-stat strong.is-green { color: var(--st-primary); }
 .social-settings .sset-wa-stat > i {
   width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -193,13 +193,13 @@
 .social-settings .sset-wa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .social-settings .sset-wa-card {
   background: var(--st-card); border: 1px solid var(--st-line); border-radius: 16px; padding: 20px;
-  display: flex; flex-direction: column; gap: 16px; min-width: 0; box-shadow: 0 1px 3px rgba(20, 25, 18, 0.06);
+  display: flex; flex-direction: column; gap: 16px; min-width: 0; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 .social-settings .sset-wa-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .social-settings .sset-wa-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .social-settings .sset-wa-avatar {
   width: 40px; height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
-  font-size: 13px; line-height: 18px; font-weight: 700; flex-shrink: 0;
+  font-size: clamp(12px, 11.678px + 0.083vw, 13px); line-height: 18px; font-weight: 700; flex-shrink: 0;
 }
 .social-settings .sset-wa-avatar.is-sage { background: var(--st-variant); color: var(--st-primary); }
 .social-settings .sset-wa-avatar.is-blue { background: var(--st-tertiary-container); color: var(--st-on-tertiary-container); }
@@ -208,16 +208,16 @@
 .social-settings .sset-wa-avatar.is-purple { background: #ede9fe; color: #5b21b6; }
 .social-settings .sset-wa-title-wrap { min-width: 0; }
 .social-settings .sset-wa-title-wrap h3 {
-  margin: 0; font-size: 15px; line-height: 20px; letter-spacing: -0.01em; font-weight: 700; color: var(--st-ink);
+  margin: 0; font-size: clamp(12px, 11.033px + 0.248vw, 15px); line-height: 20px; letter-spacing: -0.01em; font-weight: 700; color: var(--st-ink);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.social-settings .sset-wa-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 3px; font-size: 12px; line-height: 18px; color: var(--st-ink-soft); }
+.social-settings .sset-wa-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 3px; font-size: clamp(11px, 10.678px + 0.083vw, 12px); line-height: 18px; color: var(--st-ink-soft); }
 .social-settings .sset-wa-meta code { font-family: var(--st-mono); font-size: 11px; color: var(--st-ink); font-weight: 500; }
 .social-settings .sset-wa-default {
   display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px;
   background: var(--st-variant); color: var(--st-primary); font-family: var(--st-mono); font-size: 10px; line-height: 16px; font-weight: 500;
 }
-.social-settings .sset-wa-quality { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; line-height: 18px; font-weight: 600; white-space: nowrap; }
+.social-settings .sset-wa-quality { display: inline-flex; align-items: center; gap: 5px; font-size: clamp(11px, 10.678px + 0.083vw, 12px); line-height: 18px; font-weight: 600; white-space: nowrap; }
 .social-settings .sset-wa-quality i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .social-settings .sset-wa-quality.is-green { color: var(--st-primary); }
 .social-settings .sset-wa-quality.is-red { color: var(--st-error); }
@@ -225,18 +225,18 @@
 .social-settings .sset-wa-quality.is-muted { color: var(--st-ink-soft); }
 .social-settings .sset-wa-connected {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
-  background: var(--st-container); color: var(--st-ink-soft); font-size: 11.5px; line-height: 16px; font-weight: 600; white-space: nowrap; flex-shrink: 0;
+  background: var(--st-container); color: var(--st-ink-soft); font-size: clamp(10.5px, 10.178px + 0.083vw, 11.5px); line-height: 16px; font-weight: 600; white-space: nowrap; flex-shrink: 0;
 }
 .social-settings .sset-wa-connected i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .social-settings .sset-wa-connected.is-on { background: var(--st-variant); color: var(--st-primary); }
 
 .social-settings .sset-wa-fields {
-  background: var(--st-container-low); border: 1px solid rgba(220, 226, 216, 0.7); border-radius: 12px;
+  background: var(--st-container-low); border: 1px solid rgba(226, 232, 240, 0.7); border-radius: 12px;
   padding: 14px; display: flex; flex-direction: column; gap: 12px;
 }
-.social-settings .sset-wa-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-bottom: 12px; border-bottom: 1px solid rgba(220, 226, 216, 0.7); }
+.social-settings .sset-wa-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-bottom: 12px; border-bottom: 1px solid rgba(226, 232, 240, 0.7); }
 .social-settings .sset-wa-metric { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.social-settings .sset-wa-metric strong { font-size: 13px; line-height: 18px; font-weight: 700; color: var(--st-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.social-settings .sset-wa-metric strong { font-size: clamp(12px, 11.678px + 0.083vw, 13px); line-height: 18px; font-weight: 700; color: var(--st-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .social-settings .sset-wa-metric .sset-wa-balance-edit { align-self: flex-start; padding: 0; font-size: 10.5px; line-height: 15px; }
 .social-settings .sset-wa-metric .sset-wa-balance { font-variant-numeric: tabular-nums; }
 .social-settings .sset-wa-metric .sset-wa-balance.is-low { color: var(--st-error); }
@@ -252,7 +252,7 @@
 }
 .social-settings .sset-wa-value-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; }
 .social-settings .sset-wa-value-row code {
-  font-family: var(--st-mono); font-size: 11.5px; line-height: 16px; color: var(--st-ink); font-variant-numeric: tabular-nums;
+  font-family: var(--st-mono); font-size: clamp(10.5px, 10.178px + 0.083vw, 11.5px); line-height: 16px; color: var(--st-ink); font-variant-numeric: tabular-nums;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .social-settings .sset-wa-copy {
@@ -263,11 +263,11 @@
 .social-settings .sset-wa-copy:disabled { opacity: 0.35; cursor: default; }
 .social-settings .sset-wa-token-row {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  border-top: 1px solid rgba(220, 226, 216, 0.7); padding-top: 10px;
+  border-top: 1px solid rgba(226, 232, 240, 0.7); padding-top: 10px;
 }
 .social-settings .sset-wa-token-copy { min-width: 0; flex: 1; }
 .social-settings .sset-wa-token {
-  margin-top: 2px; font-family: var(--st-mono); font-size: 11.5px; line-height: 16px; letter-spacing: 0.12em;
+  margin-top: 2px; font-family: var(--st-mono); font-size: clamp(10.5px, 10.178px + 0.083vw, 11.5px); line-height: 16px; letter-spacing: 0.12em;
   color: var(--st-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .social-settings .sset-wa-token.is-revealed {
@@ -280,7 +280,7 @@
 }
 .social-settings .sset-wa-show {
   border: none; border-radius: 999px; background: var(--st-container); color: var(--st-primary);
-  padding: 5px 12px; font-size: 11.5px; line-height: 16px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+  padding: 5px 12px; font-size: clamp(10.5px, 10.178px + 0.083vw, 11.5px); line-height: 16px; font-weight: 600; cursor: pointer; flex-shrink: 0;
 }
 .social-settings .sset-wa-show:hover { background: var(--st-variant); }
 
@@ -292,7 +292,7 @@
 .social-settings .sset-wa-foot-right { display: inline-flex; align-items: center; gap: 4px; }
 .social-settings .sset-wa-btn {
   display: inline-flex; align-items: center; gap: 5px; border: none; border-radius: 999px; padding: 6px 12px;
-  background: var(--st-container); color: var(--st-ink); font-size: 11.5px; line-height: 16px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  background: var(--st-container); color: var(--st-ink); font-size: clamp(10.5px, 10.178px + 0.083vw, 11.5px); line-height: 16px; font-weight: 600; cursor: pointer; white-space: nowrap;
   transition: background 120ms ease-out, color 120ms ease-out;
 }
 .social-settings .sset-wa-btn:hover { background: var(--st-container-high); }
@@ -307,15 +307,15 @@
 
 /* Settings modals */
 .social-settings .sset-modal-overlay {
-  position: fixed; inset: 0; z-index: 1000; background: rgba(15, 23, 20, 0.42); display: grid; place-items: center; padding: 20px;
+  position: fixed; inset: 0; z-index: 1000; background: rgba(15, 23, 42, 0.42); display: grid; place-items: center; padding: 20px;
 }
 .social-settings .sset-modal {
   width: min(640px, 94vw); max-height: 88vh; background: #ffffff; border-radius: 16px; overflow: hidden;
-  display: flex; flex-direction: column; box-shadow: 0 20px 55px rgba(15, 23, 20, 0.24);
+  display: flex; flex-direction: column; box-shadow: 0 20px 55px rgba(15, 23, 42, 0.24);
 }
 .social-settings .sset-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--st-line); }
-.social-settings .sset-modal-head h3 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 700; color: var(--st-ink); }
-.social-settings .sset-modal-head p { margin: 2px 0 0; font-size: 12px; line-height: 18px; color: var(--st-ink-soft); }
+.social-settings .sset-modal-head h3 { margin: 0; font-size: clamp(13px, 12.033px + 0.248vw, 16px); line-height: 22px; font-weight: 700; color: var(--st-ink); }
+.social-settings .sset-modal-head p { margin: 2px 0 0; font-size: clamp(11px, 10.678px + 0.083vw, 12px); line-height: 18px; color: var(--st-ink-soft); }
 .social-settings .sset-icon-close { width: 30px; height: 30px; border: none; border-radius: 50%; background: transparent; color: var(--st-ink-soft); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
 .social-settings .sset-icon-close:hover { background: var(--st-container); color: var(--st-ink); }
 .social-settings .sset-modal-body { padding: 16px 20px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
@@ -334,7 +334,7 @@
   border: 1px solid var(--st-line); border-radius: 12px; background: var(--st-container-low);
 }
 .social-settings .sset-tpl-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.social-settings .sset-tpl-info strong { font-size: 12.5px; line-height: 18px; font-weight: 600; color: var(--st-ink); word-break: break-word; }
+.social-settings .sset-tpl-info strong { font-size: clamp(11.5px, 11.178px + 0.083vw, 12.5px); line-height: 18px; font-weight: 600; color: var(--st-ink); word-break: break-word; }
 .social-settings .sset-tpl-info span { font-size: 11px; line-height: 16px; color: var(--st-ink-soft); }
 .social-settings .sset-mini-btn.is-current { background: var(--st-variant); color: var(--st-primary); }
 

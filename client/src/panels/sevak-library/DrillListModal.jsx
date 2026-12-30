@@ -42,7 +42,7 @@ export default function DrillListModal({ rows, filters, onClose, onOpen, onOpenL
   if (filters.renewal) filterBits.push({ label: 'Renewals due', dot: '#dc2626', soft: '#fee2e2', text: '#b91c1c' })
   if (filters.plan) filterBits.push({ label: filters.plan, dot: PLAN_COLORS[filters.plan] || '#9aa0a6', soft: '#f1f3f4', text: '#5f6368' })
   if (filters.from || filters.to) {
-    filterBits.push({ label: 'Date range', dot: '#0ea5e9', soft: '#e0f2fe', text: '#0369a1' })
+    filterBits.push({ label: 'Date range', dot: '#0ea5e9', soft: '#e0f2fe', text: '#0284c7' })
   }
 
   return (

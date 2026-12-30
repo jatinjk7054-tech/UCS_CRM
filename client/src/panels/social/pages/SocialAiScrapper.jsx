@@ -489,7 +489,6 @@ export default function SocialAiScrapper() {
     const businessType = form.businessType.trim()
     const city = form.city.trim()
     if (!businessType) { setError('Enter a business type to find leads for.'); return }
-    if (!city) { setError('Select a city or area.'); return }
     if (!form.folderId) { setError('Create and select a folder to save the leads.'); return }
     const stateName = locations.states.find((state) => state.code === form.state)?.name || form.state
     setStarting(true)
@@ -708,7 +707,7 @@ export default function SocialAiScrapper() {
             />
           </div>
           <div className="mp-field">
-            <span className="mp-label">Where · District</span>
+            <span className="mp-label">Where · District (optional)</span>
             <SearchSelect
               value={form.district}
               options={districtOptions.map((district) => ({ value: district, label: district }))}
@@ -719,12 +718,12 @@ export default function SocialAiScrapper() {
             />
           </div>
           <div className="mp-field">
-            <span className="mp-label">Where · City / Area</span>
+            <span className="mp-label">Where · City / Area (optional)</span>
             <SearchSelect
               value={form.city}
               options={cityOptions.map((city) => ({ value: city, label: city }))}
               onChange={(value) => setForm((f) => ({ ...f, city: value }))}
-              placeholder={!form.state ? 'Select state first' : cityOptions.length ? 'Select city / area…' : 'Loading cities…'}
+              placeholder={!form.state ? 'Select state first' : cityOptions.length ? 'Select city / area (optional)…' : 'Loading cities…'}
               disabled={!cityOptions.length}
               ariaLabel="City"
             />
@@ -789,7 +788,7 @@ export default function SocialAiScrapper() {
             type="button"
             className="mp-btn mp-btn-primary mp-btn-lg"
             onClick={startScrape}
-            disabled={starting || !form.businessType.trim() || !form.city.trim() || !form.folderId}
+            disabled={starting || !form.businessType.trim() || !form.folderId}
           >
             {starting ? <span className="mp-spin" /> : <Icon name="play" size={15} />}
             <span>{starting ? 'Starting…' : 'Find Leads with AI'}</span>
@@ -819,7 +818,7 @@ export default function SocialAiScrapper() {
                     <button type="button" className="ai-sc-run-main" onClick={() => openJob(job)}>
                       <div className="mp-run-head">
                         <div>
-                          <strong>{job.businessType} in {job.city}</strong>
+                          <strong>{job.businessType} in {[job.city, job.district, job.state].filter(Boolean).join(', ') || 'India'}</strong>
                           <span className="mp-run-sub">
                             {fmtDate(job.createdAt)} · {job.foundCount || 0} found · {job.savedCount || 0} saved
                           </span>
@@ -854,14 +853,14 @@ export default function SocialAiScrapper() {
               <div className="mp-results-head">
                 <div className="mp-results-title">
                   <div className="mp-results-title-row">
-                    <h2>{activeJob.businessType} in {activeJob.city}</h2>
+                    <h2>{activeJob.businessType} in {[activeJob.city, activeJob.district, activeJob.state].filter(Boolean).join(', ') || 'India'}</h2>
                     <span className={`mp-run-status ${(STATUS_META[activeJob.status] || STATUS_META.pending).cls}`}>
                       {(STATUS_META[activeJob.status] || STATUS_META.pending).label}
                     </span>
                     {activeJob.progress?.ai_used && <span className="mp-pill is-blue">Gemini AI</span>}
                   </div>
                   <div className="mp-results-meta">
-                    <span>{[activeJob.city, activeJob.district, activeJob.state].filter(Boolean).join(', ')}</span>
+                    <span>{[activeJob.city, activeJob.district, activeJob.state].filter(Boolean).join(', ') || 'India'}</span>
                     <span>·</span>
                     <span>Target {activeJob.targetCount}</span>
                     {savedFolder && <><span>·</span><span>Folder: {savedFolder}</span></>}

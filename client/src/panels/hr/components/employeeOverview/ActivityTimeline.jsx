@@ -8,13 +8,13 @@ import { useMemo, useState } from 'react'
 const inr = (n) => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN')
 
 const TYPES = {
-  joined:    { label: 'Joined',        color: '#5B6B4E', bg: '#eef3ea' },
+  joined:    { label: 'Joined',        color: '#1d4ed8', bg: '#f1f5f9' },
   salary:    { label: 'Salary',        color: '#1d4ed8', bg: '#e8effd' },
   leave:     { label: 'Leave',         color: '#b45309', bg: '#fff4e0' },
   loan:      { label: 'Loan',          color: '#7c3aed', bg: '#f3ecfd' },
   correction:{ label: 'Attendance',    color: '#be123c', bg: '#fde8ee' },
-  profile:   { label: 'Profile',       color: '#0f766e', bg: '#e6f5f3' },
-  target:    { label: 'Target',        color: '#3d4a34', bg: '#eef3ea' },
+  profile:   { label: 'Profile',       color: '#0284c7', bg: '#e6f5f3' },
+  target:    { label: 'Target',        color: '#3d4a34', bg: '#f1f5f9' },
 }
 const FILTERS = ['All', 'Salary', 'Leave', 'Loan', 'Attendance', 'Profile', 'Target']
 
@@ -50,7 +50,7 @@ export default function ActivityTimeline({ data, loading, error }) {
             style={{
               fontSize: 11, padding: '3px 9px', borderRadius: 999, cursor: 'pointer',
               border: '1px solid var(--line, #e5e7eb)',
-              background: filter === f ? 'var(--sage, #5B6B4E)' : 'transparent',
+              background: filter === f ? 'var(--sage, #1d4ed8)' : 'transparent',
               color: filter === f ? '#fff' : 'var(--ink-soft, #64748b)',
               fontWeight: filter === f ? 600 : 400,
             }}

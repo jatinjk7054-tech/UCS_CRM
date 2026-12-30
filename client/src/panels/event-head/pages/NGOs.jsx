@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { fetchWorkspaceNgos, fetchSectors, fetchActivities, fetchEventsByNgo } from '../store'
 import { PageHeader, MetricCard, SearchInput, Empty } from '../components/ui'
 
-const PALETTE = ['#2036bd', '#6b38d4', '#7B5EA7', '#1e6f9f', '#0f766e', '#b5603a', '#3485d4']
+const PALETTE = ['#1d4ed8', '#6b38d4', '#7B5EA7', '#1e6f9f', '#0284c7', '#b5603a', '#3485d4']
 
 const MONTHLY_EVENTS = { BSCT: 20, MANN: 10, AFLF: 15 }
 

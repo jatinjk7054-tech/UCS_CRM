@@ -45,14 +45,14 @@ const labelStyle = {
   fontFamily: 'var(--ufs-mono, "DM Mono", monospace)',
   fontSize: 11, lineHeight: '16px', fontWeight: 500,
   letterSpacing: '0.04em', textTransform: 'uppercase',
-  color: 'var(--ufs-soft, #485244)',
+  color: 'var(--ufs-soft, #475569)',
 };
 const inputStyle = {
   width: '100%', height: 40, padding: '0 12px',
   fontSize: 12, lineHeight: '18px', fontWeight: 400,
-  border: '1px solid var(--ufs-line, #dce2d8)', borderRadius: 12,
+  border: '1px solid var(--ufs-line, #e2e8f0)', borderRadius: 12,
   fontFamily: 'var(--ufs-font, "Plus Jakarta Sans", sans-serif)',
-  background: 'var(--ufs-low, #f8faf7)', color: 'var(--ufs-ink, #141912)',
+  background: 'var(--ufs-low, #f8fafc)', color: 'var(--ufs-ink, #0f172a)',
   outline: 'none', boxSizing: 'border-box',
 };
 
@@ -224,7 +224,7 @@ export default function TemporaryAccessModal({ target, existingGrants = [], onCl
         >
           <div className="modal-head" style={{ padding: '16px 20px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <span style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--ufs-variant, #e9efe4)', color: 'var(--ufs-primary, #3e4f32)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <span style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--ufs-variant, #eff6ff)', color: 'var(--ufs-primary, #1d4ed8)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <CheckCircle2 size={18} />
               </span>
               <div>
@@ -298,7 +298,7 @@ export default function TemporaryAccessModal({ target, existingGrants = [], onCl
             )}
           </div>
 
-          <div className="modal-foot" style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '14px 20px', borderTop: '1px solid var(--ufs-line, #dce2d8)', background: '#fff' }}>
+          <div className="modal-foot" style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '14px 20px', borderTop: '1px solid var(--ufs-line, #e2e8f0)', background: '#fff' }}>
             <button type="button" className="nga-btn nga-btn-primary" onClick={onClose}>Done</button>
           </div>
         </div>
@@ -315,7 +315,7 @@ export default function TemporaryAccessModal({ target, existingGrants = [], onCl
       >
         <div className="modal-head" style={{ padding: '16px 20px', flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-            <span style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--ufs-variant, #e9efe4)', color: 'var(--ufs-primary, #3e4f32)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <span style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--ufs-variant, #eff6ff)', color: 'var(--ufs-primary, #1d4ed8)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <Clock size={18} />
             </span>
             <div style={{ minWidth: 0 }}>
@@ -349,9 +349,9 @@ export default function TemporaryAccessModal({ target, existingGrants = [], onCl
                 placeholder="Search FRO by name or login id..."
               />
               {froPickerOpen && (
-                <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#fff', border: '1px solid var(--ufs-line, #dce2d8)', borderRadius: 12, boxShadow: '0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1)', zIndex: 320, marginTop: 4, maxHeight: 200, overflowY: 'auto' }}>
+                <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#fff', border: '1px solid var(--ufs-line, #e2e8f0)', borderRadius: 12, boxShadow: '0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1)', zIndex: 320, marginTop: 4, maxHeight: 200, overflowY: 'auto' }}>
                   {candidates === null && (
-                    <div style={{ padding: 10, fontSize: 12, color: 'var(--ufs-soft, #485244)', textAlign: 'center' }}>
+                    <div style={{ padding: 10, fontSize: 12, color: 'var(--ufs-soft, #475569)', textAlign: 'center' }}>
                       Loading FROs...
                     </div>
                   )}
@@ -367,23 +367,23 @@ export default function TemporaryAccessModal({ target, existingGrants = [], onCl
                         setFroId(w.id); setFroSearch(''); setFroPickerOpen(false);
                         setConfirmed(false); checkConflicts(w.id);
                       }}
-                      style={{ padding: '8px 12px', fontSize: 12, lineHeight: '18px', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', gap: 8, color: 'var(--ufs-ink, #141912)' }}
-                      onMouseEnter={e => e.currentTarget.style.background = 'var(--ufs-low, #f8faf7)'}
+                      style={{ padding: '8px 12px', fontSize: 12, lineHeight: '18px', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', gap: 8, color: 'var(--ufs-ink, #0f172a)' }}
+                      onMouseEnter={e => e.currentTarget.style.background = 'var(--ufs-low, #f8fafc)'}
                       onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                     >
                       <span>{w.name}</span>
-                      <span style={{ color: 'var(--ufs-soft, #485244)', fontSize: 11, fontFamily: 'var(--ufs-mono, monospace)' }}>{w.login_id || ''}</span>
+                      <span style={{ color: 'var(--ufs-soft, #475569)', fontSize: 11, fontFamily: 'var(--ufs-mono, monospace)' }}>{w.login_id || ''}</span>
                     </div>
                   ))}
                   {candidates !== null && !candidatesError && filteredFros.length === 0 && (
-                    <div style={{ padding: 10, fontSize: 12, lineHeight: '18px', color: 'var(--ufs-soft, #485244)', textAlign: 'center' }}>
+                    <div style={{ padding: 10, fontSize: 12, lineHeight: '18px', color: 'var(--ufs-soft, #475569)', textAlign: 'center' }}>
                       No eligible FROs match — workers must be active, non-test FROs of your NGO(s); terminated workers and the permanent FRO are excluded
                     </div>
                   )}
                 </div>
               )}
             </div>
-            <div style={{ border: '1px solid var(--ufs-line, #dce2d8)', borderRadius: 12, background: 'rgba(248, 250, 247, 0.7)', padding: '8px 12px', fontSize: 12, lineHeight: '18px', color: 'var(--ufs-soft, #485244)' }}>
+            <div style={{ border: '1px solid var(--ufs-line, #e2e8f0)', borderRadius: 12, background: 'rgba(248, 250, 252, 0.7)', padding: '8px 12px', fontSize: 12, lineHeight: '18px', color: 'var(--ufs-soft, #475569)' }}>
               Full station access — normal donors and the station&apos;s monthly allocation queue.
             </div>
           </div>
@@ -418,7 +418,7 @@ export default function TemporaryAccessModal({ target, existingGrants = [], onCl
                 <b>{otherLiveGrants.map(g => g.working_fro_name || 'FRO').join(', ')}</b> on {target.station} —
                 reassigning the station's temporary work to <b>{selectedFro?.name || 'the newly selected FRO'}</b>.
                 <br />
-                <span style={{ color: 'var(--ufs-soft, #485244)', fontSize: 11.5 }}>Completed work (calls, donations, receipts) stays untouched.</span>
+                <span style={{ color: 'var(--ufs-soft, #475569)', fontSize: 11.5 }}>Completed work (calls, donations, receipts) stays untouched.</span>
               </span>
             </label>
           )}
@@ -433,7 +433,7 @@ export default function TemporaryAccessModal({ target, existingGrants = [], onCl
             </div>
           </div>
           {windowError && startsLocal && expiresLocal && (
-            <div style={{ fontSize: 12, lineHeight: '18px', color: '#ba1a1a' }}>{windowError}</div>
+            <div style={{ fontSize: 12, lineHeight: '18px', color: '#dc2626' }}>{windowError}</div>
           )}
 
           {error && (
@@ -443,7 +443,7 @@ export default function TemporaryAccessModal({ target, existingGrants = [], onCl
           )}
         </div>
 
-        <div className="modal-foot" style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', padding: '14px 20px', borderTop: '1px solid var(--ufs-line, #dce2d8)', background: '#fff', flexShrink: 0 }}>
+        <div className="modal-foot" style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', padding: '14px 20px', borderTop: '1px solid var(--ufs-line, #e2e8f0)', background: '#fff', flexShrink: 0 }}>
           <button type="button" className="nga-btn" onClick={onClose}>Cancel</button>
           <button
             type="button"

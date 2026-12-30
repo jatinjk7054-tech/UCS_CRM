@@ -7,7 +7,7 @@ import { istMonthKey } from '../../../utils/istDate';
 const CATEGORY_META = {
   premium: { label: 'Premium', color: '#6d28d9', bg: '#f5f3ff', border: '#ddd6fe' },
   high: { label: 'High', color: '#1d4ed8', bg: '#eff6ff', border: '#bfdbfe' },
-  medium: { label: 'Medium', color: '#0f766e', bg: '#f0fdfa', border: '#99f6e4' },
+  medium: { label: 'Medium', color: '#0284c7', bg: '#f0fdfa', border: '#99f6e4' },
   low: { label: 'Low', color: '#b45309', bg: '#fffbeb', border: '#fde68a' },
   below: { label: 'Below Low', color: '#475569', bg: '#f8fafc', border: '#e2e8f0' },
 };
@@ -329,7 +329,7 @@ export default function MonthlyAllocation() {
         <>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
             <StatCard label="Monthly donors" value={nf(summary.totals?.total)} sub={`${run.ngo_code || ''} • ${month} • sub-monthly + inactive included`} />
-            <StatCard label="Active" value={nf(summary.totals?.active)} tone="#0369a1" />
+            <StatCard label="Active" value={nf(summary.totals?.active)} tone="#0284c7" />
             <StatCard label="Inactive" value={nf(summary.totals?.inactive)} tone="#b45309" sub="reactivation leads" />
             <StatCard label="Assigned" value={nf(summary.totals?.assigned)} tone="#15803d" />
             <StatCard label="Unassigned" value={nf(summary.totals?.unassigned)} tone="#b45309" />
@@ -405,7 +405,7 @@ export default function MonthlyAllocation() {
                         <td style={{ padding: '8px 10px', fontWeight: 700, color: '#0f172a' }}>{r.station}</td>
                         <td style={{ padding: '8px 10px' }}><Badge category={r.category} /></td>
                         <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700 }}>{nf(r.total)}</td>
-                        <td style={{ padding: '8px 10px', textAlign: 'right', color: '#0369a1', fontWeight: 600 }}>{nf(r.active)}</td>
+                        <td style={{ padding: '8px 10px', textAlign: 'right', color: '#0284c7', fontWeight: 600 }}>{nf(r.active)}</td>
                         <td style={{ padding: '8px 10px', textAlign: 'right', color: '#b45309', fontWeight: 600 }}>{nf(r.inactive)}</td>
                         <td style={{ padding: '8px 10px', textAlign: 'right', color: r.assigned ? '#15803d' : '#94a3b8', fontWeight: 600 }}>{nf(r.assigned)}</td>
                         <td style={{ padding: '8px 10px', textAlign: 'right', color: r.unassigned ? '#b45309' : '#94a3b8', fontWeight: 600 }}>{nf(r.unassigned)}</td>

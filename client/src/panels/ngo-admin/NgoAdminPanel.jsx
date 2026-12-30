@@ -400,7 +400,7 @@ export default function NgoAdminPanel() {
           Admin panel requires an <strong>Admin</strong> account.<br />
           Your current role is <strong>{user?.role || 'unknown'}</strong>.
         </p>
-        <button onClick={() => navigate('/sa/dashboard')} style={{ marginTop: 8, padding: '10px 24px', borderRadius: 10, border: 'none', background: '#2A6B45', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+        <button onClick={() => navigate('/sa/dashboard')} style={{ marginTop: 8, padding: '10px 24px', borderRadius: 10, border: 'none', background: '#1d4ed8', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
           Back to Dashboard
         </button>
       </div>

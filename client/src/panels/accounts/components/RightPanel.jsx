@@ -30,8 +30,8 @@ export default function RightPanel({ open, onClose, title, subtitle, width = 640
     <div ref={panelRef} style={{
       // This component is portaled to body, outside .panel-accounts. Keep the
       // Accounts theme available to the panel and all of its detail content.
-      '--sage': '#5B6B4E',
-      '--sage-light': '#7A8F6A',
+      '--sage': '#1d4ed8',
+      '--sage-light': '#2563eb',
       '--ink': '#1a1a2e',
       '--ink-soft': '#6b7280',
       '--line': '#e5e7eb',

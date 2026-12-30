@@ -102,6 +102,78 @@ function guessMimeFromType(type) {
   }
 }
 
+const EXTENSION_MIME = {
+  pdf: 'application/pdf',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls: 'application/vnd.ms-excel',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ppt: 'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  zip: 'application/zip',
+  rar: 'application/vnd.rar',
+  '7z': 'application/x-7z-compressed',
+  txt: 'text/plain',
+  csv: 'text/csv',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  mp4: 'video/mp4',
+  mov: 'video/quicktime',
+  webm: 'video/webm',
+  mp3: 'audio/mpeg',
+  ogg: 'audio/ogg',
+  wav: 'audio/wav',
+  m4a: 'audio/mp4',
+};
+
+function extensionOf(name) {
+  const base = String(name || '').split(/[?#]/)[0];
+  const idx = base.lastIndexOf('.');
+  return idx > 0 ? base.slice(idx + 1).toLowerCase() : '';
+}
+
+/** Real MIME for an uploaded file: browser value, else guessed from extension. */
+function mimeForUpload(file) {
+  const declared = String(file?.mimetype || '').split(';')[0].trim().toLowerCase();
+  if (declared && declared !== 'application/octet-stream') return declared;
+  return EXTENSION_MIME[extensionOf(file?.originalname)] || declared || 'application/octet-stream';
+}
+
+/**
+ * Multer decodes multipart filenames as latin1; repair UTF-8 names (e.g. Hindi
+ * or accented file names) and always return a usable document filename.
+ */
+function uploadFileName(rawName, mime) {
+  let name = path.basename(String(rawName || '').trim()) || '';
+  if (name) {
+    try {
+      const decoded = Buffer.from(name, 'latin1').toString('utf8');
+      if (decoded && !decoded.includes('\uFFFD')) name = decoded;
+    } catch { /* keep original */ }
+  }
+  name = name.replace(/[\u0000-\u001f\u007f]/g, '').trim();
+  if (!name) {
+    const ext = { 'application/pdf': '.pdf', 'image/jpeg': '.jpg', 'image/png': '.png', 'video/mp4': '.mp4' }[mime] || '';
+    name = `document${ext}`;
+  }
+  return name.slice(0, 180);
+}
+
+/** Coerce the requested kind to what the MIME type can actually be sent as. */
+function normalizeUploadKind(kind, mime) {
+  const requested = ['image', 'video', 'audio', 'ptt', 'document'].includes(kind) ? kind : 'document';
+  const safeImage = /^image\/(jpeg|png|webp|gif|avif|bmp)$/.test(mime);
+  const safeVideo = /^video\/(mp4|3gpp|quicktime|webm|x-matroska)$/.test(mime);
+  const safeAudio = mime.startsWith('audio/') || mime === 'video/webm';
+  if (requested === 'image') return safeImage ? 'image' : 'document';
+  if (requested === 'video') return safeVideo ? 'video' : 'document';
+  if (requested === 'audio' || requested === 'ptt') return safeAudio ? 'audio' : 'document';
+  return 'document';
+}
+
 /* ================================================================== */
 /* One linked WhatsApp number = one AccountSession                    */
 /* ================================================================== */
@@ -657,6 +729,8 @@ export class AccountSession {
       if (label) {
         const row = await updateMessageStatus(this.accountId, key.id, chatJid, label === 'error' ? 'failed' : label);
         if (row) await this.emitStatusUpdate(row);
+      } else if (update.messageStubType || update.messageStubParameters) {
+        // ignore non-status updates
       }
     }
   }
@@ -684,13 +758,15 @@ export class AccountSession {
     for (const item of receipts || []) {
       const key = item?.key || {};
       const receipt = item?.receipt || {};
-      if (!key.id || !key.remoteJid) continue;
+      if (!key.id) continue;
+      const chatJid = key.remoteJid || await findMessageChatJid(this.accountId, key.id);
+      if (!chatJid) continue;
       let label = 'delivered';
       if (receipt.playedTimestamp) label = 'played';
       else if (receipt.readTimestamp) label = 'read';
       else if (receipt.receiptTimestamp) label = 'delivered';
       else continue;
-      const row = await updateMessageStatus(this.accountId, key.id, key.remoteJid, label);
+      const row = await updateMessageStatus(this.accountId, key.id, chatJid, label);
       if (row) await this.emitStatusUpdate(row);
     }
   }
@@ -746,28 +822,30 @@ export class AccountSession {
     return this.persistSentResult(result, jid);
   }
 
-  async sendMedia(chatJid, file, { kind, caption = '', quotedId = null, ptt = false } = {}) {
+  async sendMedia(chatJid, file, { kind, caption = '', quotedId = null, ptt = false, originalQuality = false } = {}) {
     const sock = this.requireSocket();
     const jid = normalizeChatJid(chatJid);
     if (!isSendableJid(jid)) throw new AppError(400, 'This chat cannot receive messages from the workspace.', 'bad_chat');
     if (!file?.buffer?.length) throw new AppError(400, 'No file was uploaded.');
-    const mime = file.mimetype || 'application/octet-stream';
-    const originalName = path.basename(file.originalname || 'file');
+    const mime = mimeForUpload(file);
+    const originalName = uploadFileName(file.originalname, mime);
     const cap = String(caption || '').trim().slice(0, 4096);
+    // Never let a client-side kind mismatch block a file: classify by the real
+    // file type so PDFs/office docs chosen from any picker go out as documents.
+    let finalKind = normalizeUploadKind(kind, mime);
+    // WhatsApp recompresses normal image/video messages. Sending them as a
+    // document is the only way to keep the exact original bytes/quality.
+    if (originalQuality && (finalKind === 'image' || finalKind === 'video')) finalKind = 'document';
     let content;
-    let finalKind = kind;
-    if (kind === 'image') {
-      if (!mime.startsWith('image/')) throw new AppError(400, 'The selected file is not an image.');
+    if (finalKind === 'image') {
       content = { image: file.buffer, mimetype: mime, ...(cap ? { caption: cap } : {}) };
-    } else if (kind === 'video') {
-      if (!mime.startsWith('video/')) throw new AppError(400, 'The selected file is not a video.');
+    } else if (finalKind === 'video') {
       content = { video: file.buffer, mimetype: mime, ...(cap ? { caption: cap } : {}) };
-    } else if (kind === 'audio') {
-      if (!mime.startsWith('audio/') && !mime.startsWith('video/webm')) throw new AppError(400, 'The selected file is not audio.');
+    } else if (finalKind === 'audio') {
       const isVoice = Boolean(ptt) && /ogg/i.test(mime);
       finalKind = isVoice ? 'ptt' : 'audio';
       content = { audio: file.buffer, mimetype: mime, ptt: isVoice };
-    } else if (kind === 'document') {
+    } else if (finalKind === 'document') {
       content = { document: file.buffer, mimetype: mime, fileName: originalName, ...(cap ? { caption: cap } : {}) };
     } else {
       throw new AppError(400, 'Unsupported attachment type.');
@@ -793,7 +871,10 @@ export class AccountSession {
         timestamp: timestampToMs(result?.messageTimestamp, Date.now()), type: fallbackKind || 'text', body: '', meta: {}, status: 'sent',
       };
     }
-    msg.status = msg.status || 'sent';
+    // Baileys builds the outgoing message stub with status PENDING (clock icon).
+    // Once sendMessage() resolves the server accepted it, so it is at least
+    // "sent" (single tick); delivery/read receipts upgrade it from there.
+    if (!msg.status || msg.status === 'pending' || msg.status === 'failed' || msg.status === 'error') msg.status = 'sent';
     if (localFile) {
       const filename = persistUploadBuffer(localFile.buffer, localFile.mime, localFile.name);
       msg.mediaPath = filename;

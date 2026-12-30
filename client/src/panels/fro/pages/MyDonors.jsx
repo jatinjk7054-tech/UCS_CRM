@@ -2171,7 +2171,7 @@ export default function MyDonors({ embedded = false, portalEl = null, onDetailSt
       active: ['#dcfce7', '#166534'],
       inactive: ['#fee2e2', '#b91c1c'],
       age: ['#e0e7ff', '#4338ca'],
-      freq: ['#ccfbf1', '#0f766e'],
+      freq: ['#ccfbf1', '#0284c7'],
       bsct: ['#dbeafe', '#1d4ed8'],
       neutral: ['#f1f5f9', '#475569'],
     };
@@ -2946,7 +2946,7 @@ export default function MyDonors({ embedded = false, portalEl = null, onDetailSt
                             {d.is_loaned_in && (
                               <span
                                 title={`Temporarily lent from ${d.loan_source_station}${d.loan_expires_at ? ` until ${new Date(d.loan_expires_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}` : ''}`}
-                                style={{ padding: '2px 7px', borderRadius: 999, fontSize: 8.5, fontWeight: 800, whiteSpace: 'nowrap', background: '#e0f2fe', color: '#0369a1' }}
+                                style={{ padding: '2px 7px', borderRadius: 999, fontSize: 8.5, fontWeight: 800, whiteSpace: 'nowrap', background: '#e0f2fe', color: '#0284c7' }}
                               >
                                 ⇄ FROM {d.loan_source_station}
                               </span>
@@ -3343,7 +3343,7 @@ export default function MyDonors({ embedded = false, portalEl = null, onDetailSt
             {nextSchedule && !nextSchedule.is_completed && (
               <div className="detail-status-block" style={{
                 background: new Date(nextSchedule.scheduled_at) < new Date() ? 'var(--md-error-container, #fef2f2)' : '#e0f2fe',
-                color: new Date(nextSchedule.scheduled_at) < new Date() ? 'var(--md-error, #dc2626)' : '#0369a1',
+                color: new Date(nextSchedule.scheduled_at) < new Date() ? 'var(--md-error, #dc2626)' : '#0284c7',
                 flexShrink: 0, marginTop: 8,
               }}>
                 <span className="material-symbols-outlined" style={{ fontSize: 14 }}>{new Date(nextSchedule.scheduled_at) < new Date() ? 'warning' : 'schedule'}</span>

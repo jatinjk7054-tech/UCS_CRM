@@ -115,7 +115,7 @@ export default function HolidayManagerModal({ onClose }) {
         style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 520, maxHeight: '86vh', display: 'flex', flexDirection: 'column', boxShadow: '0 24px 60px rgba(15,23,42,.28)', overflow: 'hidden' }}
       >
         <div style={{ padding: '16px 18px', borderBottom: '1px solid var(--line, #e5e7eb)', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ width: 36, height: 36, borderRadius: 10, background: '#e0f2fe', color: '#0369a1', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <span style={{ width: 36, height: 36, borderRadius: 10, background: '#e0f2fe', color: '#0284c7', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
             <CalendarDays size={18} />
           </span>
           <div style={{ minWidth: 0, flex: 1 }}>
@@ -187,7 +187,7 @@ export default function HolidayManagerModal({ onClose }) {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 220, overflowY: 'auto' }}>
                 {sorted.map((h) => (
                   <div key={h.id || `${h.date}-${h.name}`} style={{ display: 'flex', alignItems: 'center', gap: 10, border: '1px solid var(--line, #e5e7eb)', borderRadius: 9, padding: '8px 10px', background: '#fff' }}>
-                    <span style={{ width: 30, height: 30, borderRadius: 8, background: '#e0f2fe', color: '#0369a1', display: 'grid', placeItems: 'center', fontSize: 14, flexShrink: 0 }}>
+                    <span style={{ width: 30, height: 30, borderRadius: 8, background: '#e0f2fe', color: '#0284c7', display: 'grid', placeItems: 'center', fontSize: 14, flexShrink: 0 }}>
                       <CalendarDays size={15} />
                     </span>
                     <div style={{ minWidth: 0, flex: 1 }}>

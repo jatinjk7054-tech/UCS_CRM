@@ -53,7 +53,11 @@ export async function api(path, options = {}) {
     }
   }
   try {
-    const res = await fetch(`${BASE}${path}`, { ...options, headers, signal: combinedSignal })
+    // The API sets Cache-Control: max-age=10, stale-while-revalidate=30 on GET
+    // responses, so after a save/POST the very next GET was served from the
+    // browser cache and the screen looked stale until several manual refreshes.
+    // Bypass the HTTP cache for API calls; live screens re-fetch after mutations.
+    const res = await fetch(`${BASE}${path}`, { cache: 'no-store', ...options, headers, signal: combinedSignal })
     if (res.status === 401) {
       const err = await res.json().catch(() => ({ message: res.statusText }))
       clearSession(options._prefix || 'ucs')

@@ -94,7 +94,7 @@ export function ModernMonthDateInput({ value, onChange, max, placeholder = 'Pick
             captionLayout="dropdown"
             showOutsideDays
             endMonth={max ? new Date(max.getFullYear(), max.getMonth(), 1) : undefined}
-            style={{ '--rdp-accent-color': '#5B6B4E', '--rdp-accent-background-color': '#e8f0e4', '--rdp-day-button-border-radius': '8px', '--rdp-day_button-height': '36px', '--rdp-day_button-width': '36px', '--rdp-day-height': '38px', '--rdp-day-width': '38px', fontSize: 13 }}
+            style={{ '--rdp-accent-color': '#1d4ed8', '--rdp-accent-background-color': '#eff6ff', '--rdp-day-button-border-radius': '8px', '--rdp-day_button-height': '36px', '--rdp-day_button-width': '36px', '--rdp-day-height': '38px', '--rdp-day-width': '38px', fontSize: 13 }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginTop: 8 }}>
             <button onClick={commitMonth}

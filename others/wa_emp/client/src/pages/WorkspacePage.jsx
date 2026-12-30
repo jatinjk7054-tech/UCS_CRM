@@ -638,7 +638,7 @@ export default function WorkspacePage() {
     }
   }, [replyTo, handleSessionExpired, toast]);
 
-  const sendMedia = useCallback(async (file, { kind, caption = '', ptt = false } = {}) => {
+  const sendMedia = useCallback(async (file, { kind, caption = '', ptt = false, originalQuality = false } = {}) => {
     const jid = activeJidRef.current;
     const accountId = activeAccountIdRef.current;
     if (!jid || !accountId) return false;
@@ -649,6 +649,7 @@ export default function WorkspacePage() {
       form.append('caption', caption || '');
       if (replyTo?.id) form.append('quotedId', replyTo.id);
       if (ptt) form.append('ptt', 'true');
+      if (originalQuality) form.append('originalQuality', 'true');
       const data = await api(`/chats/${encodeURIComponent(jid)}/media`, { method: 'POST', body: form });
       if (activeJidRef.current === jid && activeAccountIdRef.current === accountId) {
         setMessages((prev) => upsertById(prev, data.message));

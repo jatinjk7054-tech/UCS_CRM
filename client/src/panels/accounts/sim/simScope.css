@@ -1263,7 +1263,7 @@
 .panel-accounts .sim-scope .exp-sum-tile .est-lab { font-size: 11.5px; font-weight: 600; }
 .panel-accounts .sim-scope .exp-sum-tile.ex-red { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
 .panel-accounts .sim-scope .exp-sum-tile.ex-amber { background: #fffbeb; border-color: #fde68a; color: #b45309; }
-.panel-accounts .sim-scope .exp-sum-tile.ex-blue { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; }
+.panel-accounts .sim-scope .exp-sum-tile.ex-blue { background: #f0f9ff; border-color: #bae6fd; color: #0284c7; }
 
 .panel-accounts .sim-scope .exp-chips { display: flex; gap: 8px; padding: 0 18px 16px; flex-wrap: wrap; }
 .panel-accounts .sim-scope .exp-chip {

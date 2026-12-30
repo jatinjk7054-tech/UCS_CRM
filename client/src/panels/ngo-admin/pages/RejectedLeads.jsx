@@ -102,7 +102,7 @@ export default function RejectedLeads() {
           <div style={{ fontSize:11, color:'var(--ink-soft)', marginTop:4 }}>Acknowledged</div>
         </div>
         <div style={{ flex:1, minWidth:140, background:'var(--card-bg)', borderRadius:'var(--radius-sm)', padding:'14px 16px', border:'1px solid var(--line)', boxShadow:'var(--shadow)' }}>
-          <div style={{ fontSize:24, fontWeight:800, color:'#5B6B4E', lineHeight:1.1 }}>{currency(tickets.reduce((s, t) => s + Number(t.amount || 0), 0))}</div>
+          <div style={{ fontSize:24, fontWeight:800, color:'#1d4ed8', lineHeight:1.1 }}>{currency(tickets.reduce((s, t) => s + Number(t.amount || 0), 0))}</div>
           <div style={{ fontSize:11, color:'var(--ink-soft)', marginTop:4 }}>Total Amount</div>
         </div>
       </div>

@@ -85,8 +85,8 @@ export default function OverviewDateFilter({ value, onChange }) {
         style={{
           display: 'inline-flex', alignItems: 'center', gap: 7,
           padding: '7px 12px', borderRadius: 9, cursor: 'pointer', fontFamily: 'inherit',
-          border: `1px solid ${open || active !== 'month' ? 'var(--sage, #5B6B4E)' : 'var(--line, #e5e7eb)'}`,
-          background: open || active !== 'month' ? 'var(--sage, #5B6B4E)' : '#fff',
+          border: `1px solid ${open || active !== 'month' ? 'var(--sage, #1d4ed8)' : 'var(--line, #e5e7eb)'}`,
+          background: open || active !== 'month' ? 'var(--sage, #1d4ed8)' : '#fff',
           color: open || active !== 'month' ? '#fff' : '#475569',
           fontSize: 12.5, fontWeight: 600,
         }}
@@ -122,7 +122,7 @@ export default function OverviewDateFilter({ value, onChange }) {
                     width: '100%', padding: '8px 10px', border: 'none', borderRadius: 8,
                     background: isOn ? '#f4f7f1' : 'transparent', cursor: 'pointer',
                     fontFamily: 'inherit', fontSize: 12.5, fontWeight: isOn ? 700 : 500,
-                    color: isOn ? 'var(--sage, #5B6B4E)' : '#475569', textAlign: 'left',
+                    color: isOn ? 'var(--sage, #1d4ed8)' : '#475569', textAlign: 'left',
                   }}
                   onMouseEnter={e => { if (!isOn) e.currentTarget.style.background = '#f8fafc' }}
                   onMouseLeave={e => { if (!isOn) e.currentTarget.style.background = 'transparent' }}

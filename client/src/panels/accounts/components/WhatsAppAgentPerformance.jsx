@@ -299,7 +299,7 @@ export default function WhatsAppAgentPerformance() {
                               <span
                                 style={{
                                   width: 22, height: 22, borderRadius: '50%',
-                                  background: '#5B6B4E20', color: '#5B6B4E',
+                                  background: '#1d4ed820', color: '#1d4ed8',
                                   fontSize: 9, fontWeight: 700,
                                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                                   flexShrink: 0,
@@ -311,7 +311,7 @@ export default function WhatsAppAgentPerformance() {
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
                                   <span style={{ fontWeight: 600 }}>{a.name || 'Unnamed'}</span>
                                   {a.agent_label && (
-                                    <span className="pill" style={{ background: '#0d948818', color: '#0d9488', fontSize: 9, padding: '0 5px' }}>
+                                    <span className="pill" style={{ background: '#0284c718', color: '#0284c7', fontSize: 9, padding: '0 5px' }}>
                                       {a.agent_label}
                                     </span>
                                   )}
@@ -402,7 +402,7 @@ export default function WhatsAppAgentPerformance() {
                               </td>
                               <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{c.phone || '—'}</td>
                               <td style={td}>
-                                <span className="pill" style={{ background: '#5B6B4E20', color: '#5B6B4E', fontSize: 9, padding: '1px 6px' }}>
+                                <span className="pill" style={{ background: '#1d4ed820', color: '#1d4ed8', fontSize: 9, padding: '1px 6px' }}>
                                   {c.project || '—'}
                                 </span>
                               </td>

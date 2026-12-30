@@ -174,7 +174,7 @@ export default function KitGiven() {
             fontSize: '13px',
             fontWeight: 600,
             color: '#fff',
-            background: downloading ? '#0f766e' : hoverPdf ? '#0d9488' : '#0f766e',
+            background: downloading ? '#0284c7' : hoverPdf ? '#0284c7' : '#0284c7',
             boxShadow: !downloading && hoverPdf ? '0 6px 16px rgba(15,118,110,0.35)' : '0 1px 3px rgba(15,118,110,0.25)',
             transform: !downloading && hoverPdf ? 'translateY(-1px)' : 'none',
             transition: 'background .15s ease, box-shadow .15s ease, transform .15s ease',

@@ -746,7 +746,7 @@ const visibleTickets = category && !teamQueue ? tickets.filter(t => t.category =
 
               {/* Auto-filled fields: Desk Number + NGO */}
               <div style={{ padding: '10px 14px', background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 8, marginBottom: 14 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: '#0369a1', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#0284c7', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>
                   {deskLoading ? 'Fetching your asset info...' : 'Auto-filled from Asset Register'}
                 </div>
                 <div style={{ display: 'flex', gap: 12 }}>
@@ -770,7 +770,7 @@ const visibleTickets = category && !teamQueue ? tickets.filter(t => t.category =
                   <select value={form.category} onChange={e => setForm(p => ({ ...p, category: e.target.value }))}>
                     {CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
                   </select>
-                  <div style={{ fontSize: 10, fontWeight: 700, color: '#0369a1', marginTop: 4 }}>→ Routed to: {routeLabel(form.category)}</div>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: '#0284c7', marginTop: 4 }}>→ Routed to: {routeLabel(form.category)}</div>
                 </label>
               </div>
 <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>

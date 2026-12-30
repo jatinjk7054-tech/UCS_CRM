@@ -112,7 +112,7 @@ export default function ConversationList({ conversations = [], activeId, onSelec
                 fontSize: 14,
                 fontWeight: 700,
                 flexShrink: 0,
-                boxShadow: isActive ? '0 1px 3px rgba(0,128,105,.35)' : '0 1px 2px rgba(11,20,26,.15)',
+                boxShadow: isActive ? '0 1px 3px rgba(0,128,105,.35)' : '0 1px 2px rgba(15, 23, 42,.15)',
                 position: 'relative',
               }}>
                 {isGroup ? (

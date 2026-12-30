@@ -135,7 +135,7 @@ const NGO_BRAND = {
   mann: { name: 'MANN', fullName: 'Mann Care Foundation', logo: '/logo/mann-logo.png', color: '#F42D92', headingColor: '#C23875', accent: '#F42D92', colorLight: '#FDE7F3' },
   aflf: { name: 'AFLF', fullName: 'Ashray For Life Foundation', logo: '/logo/aflf-logo.png', color: '#0E6BA8', headingColor: '#DC2626', accent: '#22D3EE', colorLight: '#E6F4FB' },
 }
-const DEFAULT_BRAND = { name: 'NGO', fullName: 'NGO', logo: '', color: '#2036bd', headingColor: '#2036bd', accent: '#2036bd', colorLight: '#eef0ff' }
+const DEFAULT_BRAND = { name: 'NGO', fullName: 'NGO', logo: '', color: '#1d4ed8', headingColor: '#1d4ed8', accent: '#1d4ed8', colorLight: '#eef0ff' }
 /* Some NGO rows carry no code; fall back to matching the name so the brand
    (and its footer image) still resolves for "Being Sevak", "Mann", "Ashray". */
 const brandKeyForName = (n) => {
@@ -297,7 +297,7 @@ const FEST_GRID_CSS = `
 .eh-fest-grid td.dd, .eh-fest-grid td.ff, .eh-fest-grid td.ng, .eh-fest-grid td.bn, .eh-fest-grid td.lc { border-bottom: none; }
 .eh-fest-grid div.lc { display: flex; flex-direction: column; gap: 6px; }
 .eh-fest-grid input.lc { display: block; width: 100%; box-sizing: border-box; padding: 6px 9px; font-family: inherit; font-size: 12.5px; color: var(--eh-ink, #1f2430); background: #fff; border: 1px solid var(--eh-line, #d1d5db); border-radius: 9px; outline: none; transition: border-color .15s, box-shadow .15s; }
-.eh-fest-grid input.lc:focus { border-color: var(--eh-primary, #2036bd); box-shadow: 0 0 0 3px rgba(32, 54, 189, .12); }
+.eh-fest-grid input.lc:focus { border-color: var(--eh-primary, #1d4ed8); box-shadow: 0 0 0 3px rgba(29, 78, 216, .12); }
 .eh-fest-grid input.lc:disabled { background: #f7f7fb; cursor: wait; }
 .eh-fest-grid td.divider { border-top: 2px solid #d9d5f0; }
 .eh-fest-grid tbody tr:first-child td.divider { border-top: none; }
@@ -306,10 +306,10 @@ const FEST_GRID_CSS = `
 .eh-fest-grid tr.sel-row.sel td.ai, .eh-fest-grid tr.sel-row.sel td.sel { background: var(--eh-tint-1, #f0eefb); }
 .eh-fest-grid tr.sel-row.sel td.ai { box-shadow: inset 3px 0 0 var(--eh-primary, #6c5ce7); }
 .eh-fest-grid .sug-sec-label { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--eh-ink-soft, #6f6c86); margin-bottom: 6px; }
-.eh-fest-grid .sug-pick { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--eh-primary, #2036bd); border-radius: 9px; background: var(--eh-tint-1, #eef0ff); font: inherit; font-size: 13.5px; font-weight: 700; color: var(--eh-ink, #1f2430); cursor: pointer; text-align: left; max-width: 100%; transition: background .15s; }
+.eh-fest-grid .sug-pick { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--eh-primary, #1d4ed8); border-radius: 9px; background: var(--eh-tint-1, #eef0ff); font: inherit; font-size: 13.5px; font-weight: 700; color: var(--eh-ink, #1f2430); cursor: pointer; text-align: left; max-width: 100%; transition: background .15s; }
 .eh-fest-grid .sug-pick:hover { background: #e2e8ff; }
-.eh-fest-grid .sug-check { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--eh-primary, #2036bd); color: #fff; font-size: 11px; font-weight: 900; flex: none; line-height: 1; }
-.eh-fest-grid .sug-check-lg { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--eh-primary, #2036bd); color: #fff; font-size: 12px; font-weight: 900; line-height: 1; }
+.eh-fest-grid .sug-check { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--eh-primary, #1d4ed8); color: #fff; font-size: 11px; font-weight: 900; flex: none; line-height: 1; }
+.eh-fest-grid .sug-check-lg { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--eh-primary, #1d4ed8); color: #fff; font-size: 12px; font-weight: 900; line-height: 1; }
   .eh-fest-grid .sug-lg-btn { border: none; padding: 0; cursor: pointer; font: inherit; transition: opacity .15s; }
   .eh-fest-grid .sug-lg-btn:hover { opacity: .72; }
   .eh-fest-grid .sug-lg-btn:disabled { cursor: default; opacity: .5; }
@@ -319,7 +319,7 @@ const FEST_GRID_CSS = `
 .eh-fest-grid .tm-lbl { font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--eh-ink-soft, #6f6c86); }
 .eh-fest-grid select.tm-sel { width: 100%; min-width: 0; box-sizing: border-box; padding: 5px 8px; font-size: 11.5px; border-radius: 8px; }
 .eh-fest-grid textarea.fest-manual { display: block; width: 100%; min-height: 52px; resize: vertical; padding: 8px 10px; font-family: inherit; font-size: 13px; line-height: 1.35; color: var(--eh-ink, #1f2430); background: #fff; border: 1px solid var(--eh-line, #d1d5db); border-radius: 8px; outline: none; box-sizing: border-box; transition: border-color .15s, box-shadow .15s; }
-.eh-fest-grid textarea.fest-manual:focus { border-color: var(--eh-primary, #2036bd); box-shadow: 0 0 0 3px rgba(32, 54, 189, .12); }
+.eh-fest-grid textarea.fest-manual:focus { border-color: var(--eh-primary, #1d4ed8); box-shadow: 0 0 0 3px rgba(29, 78, 216, .12); }
 .eh-fest-grid textarea.fest-manual:disabled { background: #f7f7fb; cursor: wait; }
 .eh-fest-grid .fest-manual-hint { margin-top: 5px; font-size: 11.5px; color: var(--eh-ink-soft, #6f6c86); }
 .eh-fest-grid .sug-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }

@@ -4048,6 +4048,17 @@ export const suggestFestivalPrograms = async (req, res) => {
       const t = String(s?.title || '').trim();
       if (t) existingTitles.push(t.slice(0, 100));
     }
+    // ── Plus ideas already stored for OTHER NGOs on the same occasion, so
+    //    BSCT / MANN / AFLF never get the same programme list. ---------------
+    const otherNgoStored = await EventHead.getFestivalSuggestions({
+      month: Number(month.slice(5, 7)), year: Number(month.slice(0, 4)),
+      date, festival: observance.name,
+    }).catch(() => []);
+    for (const s of otherNgoStored || []) {
+      if (String(s?.ngo_id ?? '') === String(ngoId)) continue;
+      const t = String(s?.title || '').trim();
+      if (t) existingTitles.push(t.slice(0, 100));
+    }
 
     const dateLabel = new Date(`${date}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -4085,7 +4096,7 @@ export const suggestFestivalPrograms = async (req, res) => {
     let usedProvider = null;
     let truncated = false;
     try {
-      const result = await generateSuggestionJson(prompt, { temperature: 0.6, maxOutputTokens: 4096 });
+      const result = await generateSuggestionJson(prompt, { temperature: 0.8, maxOutputTokens: 4096 });
       parsed = result?.value ?? null;
       usedModel = result?.model || null;
       usedProvider = result?.provider || null;

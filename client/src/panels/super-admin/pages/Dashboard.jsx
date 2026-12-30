@@ -3,10 +3,11 @@ import { getDashboard, getAccountsLeads, getRecruiterLeads, getWorkers, getAtten
 import { api } from '../api/auth'
 import { useRealtime } from '../../../hooks/useRealtime'
 import { deptLabel } from '../../../lib/labels'
+import './dashboardNew.css'
 
 /* ============ PALETTE — mint theme, colour only where it carries meaning ============ */
 const MINT = '#8CCDA4'
-const MINT_DEEP = '#2A6B45'
+const MINT_DEEP = '#1d4ed8'
 const MINT_DARK = '#1E4D3B'
 const MINT_LIGHT = '#EAF7EE'
 const BLUSH = '#F7B2AD'
@@ -19,8 +20,7 @@ const MUTED = '#64748b'
 const PROJECT_LABELS = { mann: 'Mann Care Foundation', aflf: 'Ashray For Life Foundation', bsct: 'Being Sevak Charitable Trust' }
 const NGO_PALETTE = [MINT_DEEP, RED, '#4C7C8C', AMBER, '#3F8760', '#7A5C8C', MINT_DARK, '#B07D4F']
 const PERIODS = [
-  { key: '7d', label: '7 Days' }, { key: '30d', label: '30 Days' }, { key: '90d', label: '90 Days' },
-  { key: '1y', label: '1 Year' }, { key: 'all', label: 'All Time' },
+  { key: 'today', label: 'Today' }, { key: '7d', label: '7D' }, { key: '30d', label: '30D' }, { key: 'all', label: 'All Time' },
 ]
 const PERFORMER_PERIODS = [
   { key: 'today', label: 'Today' }, { key: '7d', label: 'Weekly' }, { key: '1y', label: 'Yearly' }, { key: 'all', label: 'All Time' },
@@ -319,7 +319,7 @@ const DISPOSITION_GROUPS = [
   { label: 'Converted', color: '#16a34a', bg: '#f0fdf4', statuses: ['donation_collected', 'promise_to_pay', 'lead_done', 'visit_donate', 'will_donate_online', 'payment_pending', 'already_donated'] },
   { label: 'In Progress', color: '#d97706', bg: '#fffbeb', statuses: ['pending', 'contacted', 'follow_up', 'scheduled', 'email_sent', 'whatsapp_sent', 'csr_inquiry', 'wants_80g_details', 'wants_trust_documents'] },
   { label: 'Negative', color: '#dc2626', bg: '#fef2f2', statuses: ['not_interested', 'not_interested_now', 'dnd', 'wrong_person', 'call_disconnected', 'rejected', 'busy', 'ringing', 'call_waiting', 'unreachable', 'switched_off', 'out_of_coverage', 'wrong_number', 'invalid_number', 'temporary_network_issue', 'voicemail', 'language_barrier'] },
-  { label: 'Other', color: '#5B6B4E', bg: '#f0f2ee', statuses: ['transferred_senior', 'query_complaint', 'receipt_request'] },
+  { label: 'Other', color: '#1d4ed8', bg: '#f0f2ee', statuses: ['transferred_senior', 'query_complaint', 'receipt_request'] },
 ]
 const groupOf = s => DISPOSITION_GROUPS.find(g => g.statuses.includes(s)) || DISPOSITION_GROUPS[3]
 
@@ -567,9 +567,329 @@ function FroPerformanceToday({ froLiveData = [] }) {
 }
 
 
+/* ============ FRO LEADERBOARD (new executive design) ============ */
+const FRO_TABS = [
+  { key: 'today_collection', label: 'Collection' },
+  { key: 'today_calls', label: 'Calls' },
+  { key: 'data_used', label: 'Data' },
+]
+const froNgoKey = (name = '') => {
+  const l = String(name).toLowerCase()
+  if (l.includes('bsct') || l.includes('sevak')) return 'bsct'
+  if (l.includes('aflf') || l.includes('ashray')) return 'aflf'
+  if (l.includes('mann') || l.startsWith('man')) return 'mann'
+  return 'other'
+}
+const froNgoLabel = (name = '', key = '') => {
+  if (key === 'bsct') return 'BSCT'
+  if (key === 'aflf') return 'AFLF'
+  if (key === 'mann') return 'MANN'
+  return name || 'NGO'
+}
+function FroLeaderboard({ froLiveData = [], ngoFilter = 'all' }) {
+  const [sortKey, setSortKey] = useState('today_collection')
+  const [q, setQ] = useState('')
+  const [showAll, setShowAll] = useState(false)
+
+  const rows = useMemo(() => froLiveData.map(f => ({
+    id: f.worker?.id || f.worker?.login_id || f.worker?.name,
+    name: f.worker?.name || f.worker?.login_id || 'Unknown',
+    loginId: f.worker?.login_id,
+    ngo: f.worker?.ngo_name || '',
+    ngoKey: froNgoKey(f.worker?.ngo_name || ''),
+    collection: num(f.performance?.today_collection),
+    calls: num(f.performance?.today_calls),
+    data: num(f.performance?.data_used),
+    st: statusOf(f),
+  })), [froLiveData])
+
+  const valueOf = (r) => (sortKey === 'today_collection' ? r.collection : sortKey === 'today_calls' ? r.calls : r.data)
+
+  const sorted = useMemo(() => {
+    const term = q.trim().toLowerCase()
+    return rows
+      .filter(r => (ngoFilter === 'all' || r.ngoKey === ngoFilter))
+      .filter(r => !term || `${r.name} ${r.loginId || ''}`.toLowerCase().includes(term))
+      .sort((a, b) => valueOf(b) - valueOf(a) || a.name.localeCompare(b.name))
+  }, [rows, ngoFilter, q, sortKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const visible = showAll ? sorted : sorted.slice(0, 6)
+  const fmtValue = (r) => (sortKey === 'today_collection' ? inr(r.collection) : valueOf(r).toLocaleString('en-IN'))
+  const fmtSub = (r) => (sortKey === 'today_collection' ? `${r.calls.toLocaleString('en-IN')} calls` : inr(r.collection))
+
+  return (
+    <article className="sa-card sa-span-7">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <header className="sa-card-head">
+          <div className="sa-card-title-wrap">
+            <span className="material-symbols-outlined">leaderboard</span>
+            <h2 className="sa-card-title">FRO performance — today</h2>
+          </div>
+          <div className="sa-fro-tabs" role="tablist" aria-label="FRO metric view">
+            {FRO_TABS.map(t => (
+              <button
+                key={t.key}
+                type="button"
+                role="tab"
+                aria-selected={sortKey === t.key}
+                className={`sa-fro-tab${sortKey === t.key ? ' is-active' : ''}`}
+                onClick={() => setSortKey(t.key)}
+              >{t.label}</button>
+            ))}
+          </div>
+        </header>
+
+        <div className="sa-fro-search">
+          <span className="material-symbols-outlined" aria-hidden="true">search</span>
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search FRO by name..." aria-label="Search FRO" />
+        </div>
+
+        <div className="sa-fro-list">
+          {visible.length === 0 ? (
+            <p className="sa-empty-note">No FROs match your filter.</p>
+          ) : visible.map((r, i) => (
+            <div key={r.id || i} className="sa-fro-row">
+              <div className="sa-fro-person">
+                <span className={`sa-fro-rank ${i === 0 ? 'is-1' : i === 1 ? 'is-2' : i === 2 ? 'is-3' : 'is-rest'}`}>{i + 1}</span>
+                <div className="sa-fro-copy">
+                  <span className="sa-fro-name">{r.name}</span>
+                  <div className="sa-fro-meta">
+                    <span className={`sa-fro-status ${r.st.rank <= 1 ? 'is-online' : r.st.rank <= 2 ? 'is-punched' : 'is-off'}`}>● {r.st.label}</span>
+                    <span className={`sa-fro-ngo is-${r.ngoKey}`}>{froNgoLabel(r.ngo, r.ngoKey)}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="sa-fro-right">
+                <span className={`sa-fro-value${i === 0 ? ' is-top' : ''}`}>{fmtValue(r)}</span>
+                <span className="sa-fro-sub">{fmtSub(r)}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {sorted.length > 6 && (
+        <button type="button" className="sa-view-all" onClick={() => setShowAll(v => !v)}>
+          {showAll ? 'Show top 6' : `View all ${sorted.length} FROs`}
+        </button>
+      )}
+    </article>
+  )
+}
+
 /* ================================================================ */
 /*                            DASHBOARD                             */
 /* ================================================================ */
+function DashboardSkeleton() {
+  const Sk = ({ w = '100%', h = 12, r = 6, style }) => (
+    <span className="sa-sk" style={{ width: w, height: h, borderRadius: r, ...style }} />
+  );
+  return (
+    <div className="sa-dash sa-dash-skel" aria-busy="true" aria-label="Loading dashboard overview">
+      <style>{CSS}{SKEL_CSS}</style>
+
+      {/* Header */}
+      <header className="sa-head">
+        <div className="sa-head-copy">
+          <Sk w={230} h={26} r={99} />
+          <Sk w={320} h={28} r={8} style={{ marginTop: 6 }} />
+          <Sk w={460} h={12} style={{ marginTop: 4 }} />
+        </div>
+        <div className="sa-head-actions">
+          <Sk w={140} h={36} r={8} />
+          <Sk w={240} h={38} r={999} />
+          <Sk w={104} h={36} r={8} />
+        </div>
+      </header>
+
+      {/* KPI cards */}
+      <section className="sa-kpi-grid">
+        {[0, 1, 2, 3].map(i => (
+          <div key={i} className="sa-kpi-card">
+            <div className="sa-kpi-top">
+              <Sk w="54%" h={11} />
+              <Sk w={58} h={20} r={99} />
+            </div>
+            <Sk w={i === 1 ? '72%' : '64%'} h={28} />
+            <Sk w="78%" h={10} />
+          </div>
+        ))}
+      </section>
+
+      {/* Revenue + NGO breakdown */}
+      <section className="sa-grid-2">
+        <article className="sa-card sa-span-8">
+          <div className="sa-card-head">
+            <div className="sa-card-title-wrap">
+              <Sk w={36} h={36} r={12} />
+              <div>
+                <Sk w={240} h={14} />
+                <Sk w={190} h={10} style={{ marginTop: 6 }} />
+              </div>
+            </div>
+            <div className="sa-rev-stats">
+              <div className="sa-rev-stat"><Sk w={64} h={10} /><Sk w={100} h={16} style={{ marginTop: 4 }} /></div>
+              <div className="sa-rev-stat"><Sk w={74} h={10} /><Sk w={86} h={16} style={{ marginTop: 4 }} /></div>
+            </div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 200, padding: '16px 4px 0' }}>
+            {[34, 48, 40, 62, 52, 72, 60, 82, 68, 88, 78, 96].map((h, i) => (
+              <span key={i} className="sa-sk" style={{ flex: 1, height: `${h}%`, borderRadius: '6px 6px 2px 2px' }} />
+            ))}
+          </div>
+          <div className="sa-card-head" style={{ marginTop: -4 }}>
+            {Array.from({ length: 12 }).map((_, i) => <Sk key={i} w={24} h={9} />)}
+          </div>
+        </article>
+
+        <article className="sa-card sa-span-4">
+          <div className="sa-card-head">
+            <div className="sa-card-title-wrap"><Sk w={20} h={20} r={6} /><Sk w={132} h={14} /></div>
+            <Sk w={66} h={18} r={99} />
+          </div>
+          <div className="sa-ngo-list">
+            {[0, 1, 2].map(i => (
+              <div key={i} className="sa-ngo-tile" style={{ cursor: 'default' }}>
+                <div className="sa-ngo-tile-head">
+                  <div className="sa-ngo-name-wrap"><Sk w={54} h={15} /><Sk w={56} h={18} r={6} /></div>
+                  <Sk w={92} h={16} />
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+                  <Sk w={150} h={10} />
+                  <Sk w={78} h={10} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </article>
+      </section>
+
+      {/* FRO leaderboard + attendance / verification */}
+      <section className="sa-grid-3">
+        <article className="sa-card sa-span-7">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div className="sa-card-head">
+              <div className="sa-card-title-wrap"><Sk w={20} h={20} r={6} /><Sk w={190} h={14} /></div>
+              <Sk w={210} h={32} r={8} />
+            </div>
+            <Sk w="100%" h={38} r={8} />
+            <div className="sa-fro-list">
+              {[0, 1, 2, 3, 4, 5].map(i => (
+                <div key={i} className="sa-fro-row">
+                  <div className="sa-fro-person">
+                    <Sk w={28} h={28} r={99} />
+                    <div className="sa-fro-copy">
+                      <Sk w={110 + (i % 3) * 24} h={13} />
+                      <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+                        <Sk w={70} h={10} />
+                        <Sk w={40} h={12} r={4} />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="sa-fro-right">
+                    <Sk w={74} h={13} />
+                    <Sk w={46} h={10} style={{ marginTop: 5, marginLeft: 'auto' }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <Sk w="100%" h={36} r={8} />
+        </article>
+
+        <div className="sa-stack sa-span-5">
+          <article className="sa-card">
+            <div className="sa-card-head">
+              <div className="sa-card-title-wrap"><Sk w={20} h={20} r={6} /><Sk w={160} h={14} /></div>
+              <Sk w={72} h={18} r={99} />
+            </div>
+            <div className="sa-att-body">
+              <div className="sa-sk sa-att-donut" style={{ borderRadius: '50%' }} />
+              <div className="sa-att-tiles">
+                {[0, 1, 2].map(i => (
+                  <div key={i} className="sa-att-tile" style={{ cursor: 'default' }}>
+                    <Sk w="60%" h={10} />
+                    <Sk w="48%" h={18} style={{ marginTop: 4 }} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </article>
+
+          <article className="sa-card">
+            <div className="sa-card-head">
+              <div className="sa-card-title-wrap"><Sk w={20} h={20} r={6} /><Sk w={210} h={14} /></div>
+              <Sk w={78} h={18} r={99} />
+            </div>
+            <Sk w="100%" h={8} r={999} />
+            <div className="sa-verify-tiles">
+              {[0, 1, 2].map(i => (
+                <div key={i} className="sa-verify-tile" style={{ cursor: 'default' }}>
+                  <Sk w="60%" h={10} />
+                  <Sk w="44%" h={18} style={{ marginTop: 4 }} />
+                  <Sk w="52%" h={9} style={{ marginTop: 4 }} />
+                </div>
+              ))}
+            </div>
+          </article>
+        </div>
+      </section>
+
+      {/* Bottom 3 cards */}
+      <section className="sa-grid-4">
+        <article className="sa-card">
+          <div className="sa-card-head">
+            <div className="sa-card-title-wrap"><Sk w={20} h={20} r={6} /><Sk w={140} h={14} /></div>
+            <Sk w={104} h={28} r={8} />
+          </div>
+          <div className="sa-perf-list">
+            {[0, 1, 2, 3, 4].map(i => (
+              <div key={i} className="sa-perf-row">
+                <div className="sa-perf-top"><Sk w={120 + (i % 2) * 30} h={12} /><Sk w={64} h={10} /></div>
+                <Sk w="100%" h={6} r={999} />
+              </div>
+            ))}
+          </div>
+        </article>
+
+        <article className="sa-card">
+          <div className="sa-card-head">
+            <div className="sa-card-title-wrap"><Sk w={20} h={20} r={6} /><Sk w={180} h={14} /></div>
+            <Sk w={54} h={10} />
+          </div>
+          <div className="sa-receipt-list">
+            {[0, 1, 2].map(i => (
+              <div key={i} className="sa-receipt-card">
+                <Sk w="64%" h={12} />
+                <Sk w="54%" h={18} style={{ marginTop: 4 }} />
+                <Sk w="50%" h={10} style={{ marginTop: 4 }} />
+              </div>
+            ))}
+          </div>
+        </article>
+
+        <article className="sa-card">
+          <div className="sa-card-head">
+            <div className="sa-card-title-wrap"><Sk w={20} h={20} r={6} /><Sk w={130} h={14} /></div>
+            <Sk w={30} h={18} r={99} />
+          </div>
+          <ul className="sa-act-list">
+            {[0, 1, 2, 3, 4].map(i => (
+              <li key={i} className="sa-act-row">
+                <div className="sa-act-copy">
+                  <Sk w={`${66 + (i % 3) * 10}%`} h={12} />
+                  <Sk w="46%" h={9} style={{ marginTop: 6 }} />
+                </div>
+                <Sk w={34} h={10} />
+              </li>
+            ))}
+          </ul>
+        </article>
+      </section>
+    </div>
+  );
+}
+
+
 export default function Dashboard() {
   const [period, setPeriod] = useState('all')
   const [loading, setLoading] = useState(false)
@@ -587,6 +907,10 @@ export default function Dashboard() {
   const [accLeads, setAccLeads] = useState([])
   const [recLeads, setRecLeads] = useState([])
   const [ready, setReady] = useState(false) // secondary requests wait for the main dashboard call
+  const [ngoFilter, setNgoFilter] = useState('all')
+  const [kpi, setKpi] = useState(null)
+  const [kpiLoading, setKpiLoading] = useState(true)
+  const kpiReqRef = useRef(0)
 
   /* ---------- one-time loads ---------- */
   useEffect(() => { const t = setTimeout(() => setAnimated(true), 150); return () => clearTimeout(t) }, [])
@@ -603,6 +927,18 @@ export default function Dashboard() {
   /* ---------- live data (refreshed via realtime) ---------- */
   const fetchDashboard = useCallback(() => getDashboard(period).then(d => { setData(d); setErr('') }).catch(e => setErr(e.message)), [period])
   useEffect(() => { setLoading(true); fetchDashboard().finally(() => { setLoading(false); setReady(true) }) }, [fetchDashboard])
+
+  // Top KPI strip — one request scoped to the selected period + NGO so the four
+  // cards actually change when either filter changes (and show a loading state
+  // while the new numbers come in).
+  const fetchKpi = useCallback(({ silent = false } = {}) => {
+    const reqId = ++kpiReqRef.current
+    if (!silent) setKpiLoading(true)
+    return api(`/dashboard/super-admin-kpi?period=${period}&ngo=${ngoFilter}`)
+      .then(d => { if (reqId === kpiReqRef.current) { setKpi(d); setKpiLoading(false) } })
+      .catch(e => { if (reqId === kpiReqRef.current) setKpiLoading(false); console.error('KPI API error:', e.message) })
+  }, [period, ngoFilter])
+  useEffect(() => { fetchKpi() }, [fetchKpi])
 
   const fetchFroLive = useCallback(() => {
     api('/fro/status', { _prefix: 'ucs' }).then(d => setFroLiveData(Array.isArray(d) ? d : [])).catch(e => console.error('API error:', e.message))
@@ -621,25 +957,19 @@ export default function Dashboard() {
   }, [])
   useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), [])
 
-  const refreshAggregates = useCallback(() => debounce('agg', () => { fetchDashboard() }), [debounce, fetchDashboard])
-  const refreshFro = useCallback(() => debounce('fro', () => { fetchFroLive(); fetchDashboard() }), [debounce, fetchFroLive, fetchDashboard])
+  const refreshAggregates = useCallback(() => debounce('agg', () => { fetchDashboard(); fetchKpi({ silent: true }) }), [debounce, fetchDashboard, fetchKpi])
+  const refreshFro = useCallback(() => debounce('fro', () => { fetchFroLive(); fetchDashboard(); fetchKpi({ silent: true }) }), [debounce, fetchFroLive, fetchDashboard, fetchKpi])
   const rt = (fn) => ({ event: '*', onInsert: fn, onUpdate: fn, onDelete: fn })
-  ;['leads', 'workers', 'attendance', 'events', 'leaves', 'attendance_corrections'].forEach(t => useRealtime(t, rt(refreshAggregates))) // eslint-disable-line react-hooks/rules-of-hooks
+  ;['leads', 'workers', 'attendance', 'events', 'leaves', 'attendance_corrections', 'receipts', 'fro_donor_logs', 'fro_assignments', 'salary_history'].forEach(t => useRealtime(t, rt(refreshAggregates))) // eslint-disable-line react-hooks/rules-of-hooks
   useRealtime('fro_live_status', rt(refreshFro))
 
   /* ---------- early states ---------- */
   if (err) return <div className="sa-err-card">Error: {err}</div>
-  if (!data) return (
-    <div className="dash-page" style={{ maxWidth: 1280, margin: '0 auto' }}>
-      <div className="sk" style={{ width: 200, height: 20, marginBottom: 8 }} />
-      <div className="sk" style={{ width: 280, height: 12, marginBottom: 24 }} />
-      <div className="metrics-grid">{[1, 2, 3, 4].map(i => <div key={i} className="clay-card"><div className="sk" style={{ height: 80 }} /></div>)}</div>
-    </div>
-  )
+  if (!data) return <DashboardSkeleton />
 
   /* ---------- derived data ---------- */
   const {
-    ngos: ngosD = {}, workers: workersD = {}, attendance: attD = {}, salary_payable: salary = 0,
+    ngos: ngosD = {}, workers: workersD = {}, attendance: attD = {},
     recent_activities: activities = [],
     froAssignments = [],
   } = data
@@ -765,216 +1095,430 @@ export default function Dashboard() {
     return new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
   }
 
-  /* ================= RENDER ================= */
+  const NGO_CARDS = [
+    { key: 'bsct', label: 'BSCT', tone: 'tertiary', match: (n) => lc(n).includes('bsct') || lc(n).includes('sevak') },
+    { key: 'aflf', label: 'AFLF', tone: 'primary', match: (n) => lc(n).includes('aflf') || lc(n).includes('ashray') },
+    { key: 'mann', label: 'MANN', tone: 'secondary', match: (n) => lc(n).includes('mann') || lc(n).startsWith('man') },
+  ]
+  const ngoSummaries = NGO_CARDS.map(card => {
+    const ngoObj = ngoUserCounts.find(n => card.match(n.name))
+    const coll = ngoCollections.find(c => c.project_id === card.key)
+    const fros = froLiveData.filter(f => card.match(f.worker?.ngo_name || ''))
+    const live = fros.filter(f => statusOf(f).rank <= 1).length
+    const calls = fros.reduce((s, f) => s + num(f.performance?.today_calls), 0)
+    const data = fros.reduce((s, f) => s + num(f.performance?.data_used), 0)
+    return {
+      ...card,
+      name: ngoObj?.name || card.label,
+      workers: ngoObj?.workers || ngoObj?.count || 0,
+      today: Number(coll?.today_total || 0),
+      month: Number(coll?.month_total || 0),
+      live, calls, data,
+    }
+  })
+  const visibleNgos = ngoFilter === 'all' ? ngoSummaries : ngoSummaries.filter(n => n.key === ngoFilter)
+  const totalWorkers = workersD.total || 0
+  const verifyTotal = acc.pending + acc.verified
+  const verifyPct = verifyTotal > 0 ? Math.round((acc.verified / verifyTotal) * 1000) / 10 : 100
+  const verifiedBarPct = verifyTotal > 0 ? (acc.verified / verifyTotal) * 100 : 100
+  const currentYear = new Date().getFullYear()
+  const revMaxVal = Math.max(...monthlyRevenue.map(m => m.amount), 1)
+  const CHART_W = 640, CHART_TOP = 24, CHART_BOTTOM = 176
+  const revCoords = monthlyRevenue.map((m, i) => ({
+    x: Math.round((i / (monthlyRevenue.length - 1 || 1)) * CHART_W * 10) / 10,
+    y: Math.round((CHART_BOTTOM - (m.amount / revMaxVal) * (CHART_BOTTOM - CHART_TOP)) * 10) / 10,
+  }))
+  const revLine = revCoords.map((p, i) => `${i ? 'L' : 'M'}${p.x},${p.y}`).join(' ')
+  const revArea = `${revLine} L${revCoords.length ? revCoords[revCoords.length - 1].x : CHART_W},${CHART_BOTTOM} L${revCoords.length ? revCoords[0].x : 0},${CHART_BOTTOM} Z`
+  const topPerfList = performerKind === 'fros' ? performers.fros : performers.recruiters
+  const topPerfValue = (x) => (performerKind === 'fros' ? x.totalCollection : x.leadCount)
+  const topPerfMax = Math.max(...topPerfList.map(topPerfValue), 1)
+  const perfTones = ['secondary', 'primary', 'tertiary', 'muted', 'muted']
+  const receiptCards = (receiptStats || []).slice(0, 3)
+  const recentList = activities.slice(0, 5)
+
+  // Top KPI strip — values come from /dashboard/super-admin-kpi scoped to the
+  // selected period + NGO, so every timeframe / NGO change fetches fresh numbers.
+  const kpiBusy = kpiLoading || !kpi
+  const kpiPeriodLabel = PERIODS.find(p => p.key === period)?.label || 'All Time'
+  const ngoLabelOf = (key) => ({ bsct: 'BSCT', aflf: 'AFLF', mann: 'MANN' }[key] || String(key || '').toUpperCase())
+  const kpiNgoLabel = ngoFilter !== 'all' ? ngoLabelOf(ngoFilter) : null
+  const kpiLiveCount = (() => {
+    if (ngoFilter === 'all') return froLiveData.filter(f => statusOf(f).rank <= 1).length
+    const card = NGO_CARDS.find(c => c.key === ngoFilter)
+    return froLiveData.filter(f => card && card.match(f.worker?.ngo_name || '') && statusOf(f).rank <= 1).length
+  })()
+  const kpiCallsByNgo = (kpi?.outreach?.by_ngo || [])
+    .filter(n => ngoFilter === 'all' || n.key === ngoFilter)
+    .filter(n => n.calls > 0)
+    .map(n => `${n.label} ${n.calls.toLocaleString('en-IN')}`)
+    .join(' · ') || 'No calls logged yet'
+
   return (
-    <div className="dash-page" style={{ maxWidth: 1280, margin: '0 auto' }}>
+    <div className="sa-dash">
       <style>{CSS}</style>
 
-      {/* ---------- Header ---------- */}
-      <div className="dash-header">
-        <div>
-          <span className="nd-greeting"><span className="material-symbols-outlined" style={{ fontSize: 14 }}>schedule</span>{greeting} · {dateStr}</span>
-          <h2 className="dash-header-title" style={{ marginTop: 8 }}>Dashboard Overview</h2>
-          <p className="dash-header-sub">Operational insights across all NGOs and departments.</p>
+      {/* ---------- Top command header ---------- */}
+      <header className="sa-head">
+        <div className="sa-head-copy">
+          <span className="sa-date-pill">
+            <span className="material-symbols-outlined" aria-hidden="true">schedule</span>
+            {dateStr} · {ngoUserCounts.length || ngosD.total || 0} NGOs active
+          </span>
+          <h1 className="sa-head-title">Executive Operations Overview</h1>
+          <p className="sa-head-sub">Unified collections, live FRO activity, lead verification, and trust payroll in one workspace.</p>
         </div>
-        <div className="dash-header-actions">
-          <div className="dash-period-bar">
+        <div className="sa-head-actions">
+          <select
+            className="sa-ngo-select"
+            aria-label="Filter dashboard by NGO"
+            value={ngoFilter}
+            onChange={e => setNgoFilter(e.target.value)}
+          >
+            <option value="all">All NGOs ({ngoUserCounts.length || ngosD.total || 0})</option>
+            <option value="bsct">BSCT</option>
+            <option value="aflf">AFLF</option>
+            <option value="mann">MANN</option>
+          </select>
+          <div className="sa-range-group" role="group" aria-label="Timeframe filter">
             {PERIODS.map(p => (
-              <button key={p.key} className={`dash-period-btn${period === p.key ? ' active' : ''}`} disabled={loading} onClick={() => setPeriod(p.key)}>
-                {loading && period === p.key ? '\u25c9 ' : ''}{p.label}
+              <button
+                key={p.key}
+                type="button"
+                className={`sa-range-btn${period === p.key ? ' is-active' : ''}`}
+                disabled={loading}
+                onClick={() => setPeriod(p.key)}
+              >
+                {loading && period === p.key ? '◉ ' : ''}{p.label}
               </button>
             ))}
           </div>
-          <button className="btn btn-primary btn-sm" style={{ background: MINT_DARK, borderColor: MINT_DARK }} onClick={() => exportToExcel(data, period)}>
-            <span className="material-symbols-outlined" style={{ fontSize: 16, verticalAlign: 'text-bottom', marginRight: 4 }}>download</span>Export report
+          <button type="button" className="sa-export-btn" onClick={() => exportToExcel(data, period)}>
+            <span className="material-symbols-outlined" aria-hidden="true">download</span>
+            <span>Export</span>
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* ---------- NGO cards ---------- */}
-      {ngoUserCounts.some(n => isMainNgo(n.name)) && (
-        <div className="nd-auto-grid nd-mb" style={{ '--min': '280px' }}>
-          {['bsct', 'aflf', 'man'].map(prefix => {
-            const n = ngoUserCounts.find(x => lc(x.name).startsWith(prefix))
-            if (!n) return null
-            const nc = ngoColor(n.name)
-            // Accounts collection keyed by project_id ('bsct'/'aflf'/'mann');
-            // the card's prefix 'man' maps to project_id 'mann'.
-            const coll = ngoCollections.find(c => c.project_id === (prefix === 'man' ? 'mann' : prefix))
-            const fros = froLiveData.filter(f => f.worker?.ngo_name === n.name)
-            const sum = (k) => fros.reduce((s, f) => s + Number(f.performance?.[k] || 0), 0)
-            const live = fros.filter(f => f.status === 'on_call' || f.status === 'online').length
-            return (
-              <div key={n.name} className="nd-card">
-                <div className="nd-ngo-head">
-                  <b style={{ color: nc }}>{n.name}</b>
-                  <span>{n.workers || n.count || 0} volunteers · <span style={{ color: MINT_DEEP }}>{live} live</span></span>
-                </div>
-                <div className="nd-stat-grid">
-                  <div><small>Today's collection</small><b style={{ color: MINT_DEEP }}>{inr(coll?.today_total || 0)}</b></div>
-                  <div><small>This month</small><b>{inr(coll?.month_total || 0)}</b></div>
-                  <div><small>Today's calls</small><b>{sum('today_calls')}</b></div>
-                  <div><small>Today's data used</small><b>{sum('data_used')}</b></div>
-                </div>
+      {/* ---------- Row 1: Executive KPI cards ---------- */}
+      <section className="sa-kpi-grid" aria-label="Executive summary metrics" aria-busy={kpiBusy}>
+        <article className={`sa-kpi-card${kpiBusy ? ' is-loading' : ''}`}>
+          <div className="sa-kpi-top">
+            <span className="sa-kpi-label">{period === 'today' ? 'Collection today' : `Collection · ${kpiPeriodLabel}`}</span>
+            {kpiBusy
+              ? <span className="sa-pill is-tertiary"><span className="sa-sk sa-kpi-sk-pill" /></span>
+              : <span className="sa-pill is-tertiary">{kpiNgoLabel || `${kpi.ngo_count ?? ngoUserCounts.length} NGOs`}</span>}
+          </div>
+          {kpiBusy
+            ? <span className="sa-sk sa-kpi-sk-value" aria-hidden="true" />
+            : <span className="sa-kpi-value is-primary">{inr(kpi.collections.period_total)}</span>}
+          {kpiBusy
+            ? <span className="sa-sk sa-kpi-sk-foot" aria-hidden="true" />
+            : <span className="sa-kpi-foot">Month: {inr(kpi.collections.month_total)}</span>}
+        </article>
+
+        <article className={`sa-kpi-card${kpiBusy ? ' is-loading' : ''}`}>
+          <div className="sa-kpi-top">
+            <span className="sa-kpi-label">Active workforce</span>
+            {kpiBusy
+              ? <span className="sa-pill is-primary"><span className="sa-sk sa-kpi-sk-pill" /></span>
+              : <span className="sa-pill is-primary">{kpiLiveCount} live</span>}
+          </div>
+          {kpiBusy
+            ? <span className="sa-sk sa-kpi-sk-value" aria-hidden="true" />
+            : <span className="sa-kpi-value">{Number(kpi.workforce.active).toLocaleString('en-IN')} / {Number(kpi.workforce.total).toLocaleString('en-IN')}</span>}
+          {kpiBusy
+            ? <span className="sa-sk sa-kpi-sk-foot" aria-hidden="true" />
+            : <span className="sa-kpi-foot">Punched in · {kpi.workforce.attendance_pct}% attendance</span>}
+        </article>
+
+        <article className={`sa-kpi-card${kpiBusy ? ' is-loading' : ''}`}>
+          <div className="sa-kpi-top">
+            <span className="sa-kpi-label">{period === 'today' ? 'Outreach volume today' : `Outreach volume · ${kpiPeriodLabel}`}</span>
+            {kpiBusy
+              ? <span className="sa-pill is-neutral"><span className="sa-sk sa-kpi-sk-pill" /></span>
+              : <span className="sa-pill is-neutral">{Number(kpi.outreach.data).toLocaleString('en-IN')} data</span>}
+          </div>
+          {kpiBusy
+            ? <span className="sa-sk sa-kpi-sk-value" aria-hidden="true" />
+            : <span className="sa-kpi-value">{Number(kpi.outreach.calls).toLocaleString('en-IN')} calls</span>}
+          {kpiBusy
+            ? <span className="sa-sk sa-kpi-sk-foot" aria-hidden="true" />
+            : <span className="sa-kpi-foot">{kpiCallsByNgo}</span>}
+        </article>
+
+        <article className={`sa-kpi-card${kpiBusy ? ' is-loading' : ''}`}>
+          <div className="sa-kpi-top">
+            <span className="sa-kpi-label">Monthly payroll payable</span>
+            <span className="sa-pill is-secondary">Due</span>
+          </div>
+          {kpiBusy
+            ? <span className="sa-sk sa-kpi-sk-value" aria-hidden="true" />
+            : <span className="sa-kpi-value">{inr(kpi.payroll.salary)}</span>}
+          {kpiBusy
+            ? <span className="sa-sk sa-kpi-sk-foot" aria-hidden="true" />
+            : <span className="sa-kpi-foot">Avg {inr(kpi.payroll.avg)} / volunteer</span>}
+        </article>
+      </section>
+
+      {/* ---------- Row 2: Monthly revenue + NGO breakdown ---------- */}
+      <section className="sa-grid-2" aria-label="Revenue trend and NGO comparison">
+        <article className="sa-card is-elevated sa-span-8">
+          <header className="sa-card-head">
+            <div className="sa-card-title-wrap">
+              <span className="sa-card-icon-tile"><span className="material-symbols-outlined" aria-hidden="true">trending_up</span></span>
+              <div>
+                <h2 className="sa-card-title">Monthly revenue &amp; collection velocity</h2>
+                <span className="sa-card-sub">Verified trust receipts across {currentYear}</span>
               </div>
-            )
-          })}
-        </div>
-      )}
+            </div>
+            <div className="sa-rev-stats">
+              <div className="sa-rev-stat">
+                <span>YTD Total</span>
+                <strong className="is-primary">{inr(revTotal)}</strong>
+              </div>
+              <div className="sa-rev-stat">
+                <span>Monthly Avg</span>
+                <strong>{inr(Math.round(revTotal / Math.max(monthlyRevenue.length, 1)))}</strong>
+              </div>
+            </div>
+          </header>
 
-      {/* ---------- Attendance + NGO overview ---------- */}
-      <div className="nd-auto-grid nd-mb" style={{ '--min': '340px' }}>
-        <SectionCard icon="how_to_reg" title="Attendance today" right={<span className="nd-sec-note">{attPercent}% attendance</span>}>
-          <div className="nd-att">
-            {attSegments.some(s => s.value > 0)
-              ? <DonutChart segments={attSegments.filter(s => s.value > 0)} size={130} animated={animated}
-                  centerValue={attSegments.reduce((s, x) => s + x.value, 0)} centerLabel="Check-ins" onSegmentClick={openAttendance} />
-              : <p className="nd-muted">No check-ins yet today.</p>}
-            <div className="nd-att-list">
-              {attSegments.map(s => (
-                <button key={s.label} className="nd-att-pill" style={{ borderColor: s.color }} onClick={() => openAttendance(s.label)}>
-                  <i style={{ background: s.color }} />{s.label}<b style={{ color: s.text }}>{s.value}</b>
-                </button>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <svg className="sa-chart-svg" viewBox="0 0 640 200" preserveAspectRatio="none" role="img" aria-label={`Monthly revenue area chart from January to December ${currentYear}`}>
+              {[24, 74, 124].map(y => (
+                <line key={y} x1="0" y1={y} x2="640" y2={y} stroke="#e2e8f0" strokeWidth="1" strokeDasharray="3 3" />
+              ))}
+              <line x1="0" y1="176" x2="640" y2="176" stroke="#e2e8f0" strokeWidth="1" />
+              <polygon points={revArea} fill="#e0f2fe" fillOpacity="0.75" />
+              <path d={revLine} fill="none" stroke="#1d4ed8" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+              {revCoords.length > 0 && (
+                <circle cx={revCoords[revCoords.length - 1].x} cy={revCoords[revCoords.length - 1].y} r="5" fill="#0284c7" />
+              )}
+            </svg>
+            <div className="sa-chart-labels">
+              {monthlyRevenue.map(m => (
+                <span key={m.month}>{MONTHS[Number(String(m.month).slice(5, 7)) - 1]}</span>
               ))}
             </div>
           </div>
-          {attPercent < 60 && (
-            <div className="nd-warn">
-              <span className="material-symbols-outlined">warning</span>
-              <span>Attendance is low ({attPercent}%){attSrc.absent > 0 ? ` — ${attSrc.absent} absent` : ''}</span>
-              <button onClick={() => openAttendance('Absent')}>View absentees</button>
-            </div>
-          )}
-        </SectionCard>
+        </article>
 
-        <SectionCard icon="corporate_fare" title="Admin — NGO overview" right={<span className="nd-sec-note">{ngoUserCounts.length} NGOs</span>}>
-          {ngoUserCounts.length === 0 ? <p className="nd-muted">No NGO data available</p> : (() => {
-            const total = ngoUserCounts.reduce((s, n) => s + (n.workers || n.count || 0), 0)
-            return (
-              <div className="nd-att">
-                <DonutChart size={130} animated={animated} centerValue={total} centerLabel="Total" onSegmentClick={setNgoStationModal}
-                  segments={ngoUserCounts.map((n, i) => ({ label: n.name, value: n.workers || n.count || 1, color: isMainNgo(n.name) ? ngoColor(n.name) : NGO_PALETTE[i % NGO_PALETTE.length] }))} />
-                <div className="nd-att-list">
-                  {ngoUserCounts.slice(0, 8).map((n, i) => {
-                    const v = n.workers || n.count || 0
-                    const c = isMainNgo(n.name) ? ngoColor(n.name) : NGO_PALETTE[i % NGO_PALETTE.length]
-                    return (
-                      <button key={n.name} className="nd-ngo-row" onClick={() => setNgoStationModal(n.name)}>
-                        <i style={{ background: c }} /><span>{n.name}</span>
-                        <div className="nd-track" style={{ width: 60 }}><div style={{ width: `${Math.round((v / (total || 1)) * 100)}%`, background: c }} /></div>
-                        <b>{v}</b>
-                      </button>
-                    )
-                  })}
+        <article className="sa-card sa-span-4">
+          <header className="sa-card-head">
+            <div className="sa-card-title-wrap">
+              <span className="material-symbols-outlined" aria-hidden="true">apartment</span>
+              <h2 className="sa-card-title">NGO breakdown</h2>
+            </div>
+            <span className="sa-pill is-outline">{Number(totalWorkers).toLocaleString('en-IN')} total</span>
+          </header>
+
+          <div className="sa-ngo-list">
+            {visibleNgos.map(n => (
+              <button
+                key={n.key}
+                type="button"
+                className={`sa-ngo-tile${ngoFilter === n.key ? ' is-active' : ''}`}
+                onClick={() => setNgoFilter(ngoFilter === n.key ? 'all' : n.key)}
+              >
+                <div className="sa-ngo-tile-head">
+                  <div className="sa-ngo-name-wrap">
+                    <span className={`sa-ngo-name is-${n.tone}`}>{n.label}</span>
+                    <span className={`sa-pill ${n.tone === 'tertiary' ? 'is-tertiary' : n.tone === 'secondary' ? 'is-secondary' : 'is-primary'}`}>{n.live} live</span>
+                  </div>
+                  <span className={`sa-ngo-money${n.today === 0 ? ' is-zero' : ''}`}>{inr(n.today)}</span>
+                </div>
+                <div className="sa-ngo-meta">
+                  <span>{n.workers} volunteers · {n.calls.toLocaleString('en-IN')} calls</span>
+                  <span className="sa-mono">Mo: {money(n.month)}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </article>
+      </section>
+
+      {/* ---------- Row 3: FRO leaderboard + attendance / verification ---------- */}
+      <section className="sa-grid-3" aria-label="FRO leaderboard and operational health">
+        <FroLeaderboard froLiveData={froLiveData} ngoFilter={ngoFilter} />
+
+        <div className="sa-stack sa-span-5">
+          <article className="sa-card">
+            <header className="sa-card-head">
+              <div className="sa-card-title-wrap">
+                <span className="material-symbols-outlined" aria-hidden="true">how_to_reg</span>
+                <h2 className="sa-card-title">Attendance today</h2>
+              </div>
+              <span className="sa-pill is-neutral">{attPercent}% rate</span>
+            </header>
+
+            <div className="sa-att-body">
+              <div className="sa-att-donut">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#e2e8f0" strokeWidth="14" />
+                  {(() => {
+                    const C = 2 * Math.PI * 46
+                    let offset = 0
+                    return attSegments.map((seg, i) => {
+                      if (!attTotal || !seg.value) return null
+                      const len = (seg.value / attTotal) * C
+                      const el = (
+                        <circle
+                          key={seg.label}
+                          cx="60" cy="60" r="46" fill="none"
+                          stroke={i === 0 ? '#0284c7' : i === 1 ? '#b45309' : '#dc2626'}
+                          strokeWidth="14"
+                          strokeDasharray={`${len} ${C - len}`}
+                          strokeDashoffset={-offset}
+                        />
+                      )
+                      offset += len
+                      return el
+                    })
+                  })()}
+                </svg>
+                <div className="sa-att-donut-center">
+                  <strong>{attTotal.toLocaleString('en-IN')}</strong>
+                  <span>Total</span>
                 </div>
               </div>
-            )
-          })()}
-        </SectionCard>
-      </div>
 
-      {/* ---------- FRO performance ---------- */}
-      {froLiveData.length > 0 && <FroPerformanceToday froLiveData={froLiveData} />}
+              <div className="sa-att-tiles">
+                {attSegments.map((seg, i) => (
+                  <button
+                    key={seg.label}
+                    type="button"
+                    className={`sa-att-tile ${i === 0 ? 'is-present' : i === 1 ? 'is-late' : 'is-absent'}`}
+                    onClick={() => openAttendance(seg.label)}
+                  >
+                    <span>{seg.label}</span>
+                    <strong>{Number(seg.value || 0).toLocaleString('en-IN')}</strong>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </article>
 
-      {/* ---------- Accounts pipeline ---------- */}
-      <SectionCard icon="receipt_long" title="Accounts — lead verification" className="nd-mb">
-        <PipelineFlow stages={[
-          { label: 'Pending', value: acc.pending, sub: inr(acc.pendingAmount), color: AMBER_LIGHT },
-          { label: 'Verified', value: acc.verified, sub: inr(acc.verifiedAmount), color: MINT },
-          { label: 'Verified today', value: acc.today, sub: inr(acc.todayAmount), color: MINT_DEEP },
-        ]} />
-        <div className="nd-auto-grid" style={{ '--min': '160px', marginTop: 10 }}>
-          {[['Pending', acc.pending, acc.pendingAmount, 'acc_pending'], ['Verified', acc.verified, acc.verifiedAmount, 'acc_verified'],
-            ['Verified today', acc.today, acc.todayAmount, 'acc_verified_today']].map(([l, n, amt, key]) => (
-            <button key={key} className="nd-mini" onClick={() => setListModal(key)}>
-              <small>{l}</small><b>{n}</b><span>{inr(amt)}</span>
-            </button>
-          ))}
+          <article className="sa-card">
+            <header className="sa-card-head">
+              <div className="sa-card-title-wrap">
+                <span className="material-symbols-outlined" aria-hidden="true">verified_user</span>
+                <h2 className="sa-card-title">Accounts — lead verification</h2>
+              </div>
+              <span className="sa-pill is-tertiary">{verifyPct}% verified</span>
+            </header>
+
+            <div className="sa-verify-bar" aria-hidden="true">
+              <span className="is-verified" style={{ width: `${verifiedBarPct}%` }} />
+              <span className="is-pending" style={{ width: `${100 - verifiedBarPct}%` }} />
+            </div>
+
+            <div className="sa-verify-tiles">
+              <button type="button" className="sa-verify-tile" onClick={() => setListModal('acc_pending')}>
+                <span>Pending</span>
+                <strong>{Number(acc.pending || 0).toLocaleString('en-IN')}</strong>
+                <small>{inr(acc.pendingAmount)}</small>
+              </button>
+              <button type="button" className="sa-verify-tile" onClick={() => setListModal('acc_verified')}>
+                <span>Verified</span>
+                <strong>{Number(acc.verified || 0).toLocaleString('en-IN')}</strong>
+                <small>{inr(acc.verifiedAmount)}</small>
+              </button>
+              <button type="button" className="sa-verify-tile" onClick={() => setListModal('acc_verified_today')}>
+                <span>Today</span>
+                <strong className="is-primary">{Number(acc.today || 0).toLocaleString('en-IN')}</strong>
+                <small>{inr(acc.todayAmount)}</small>
+              </button>
+            </div>
+          </article>
         </div>
-      </SectionCard>
+      </section>
 
-      {/* ---------- Receipts ---------- */}
-      {receiptStats.length > 0 && (
-        <SectionCard icon="receipt_long" title="Receipt overview" className="nd-mb">
-          <div className="nd-auto-grid" style={{ '--min': '220px' }}>
-            {receiptStats.map(g => (
-              <div key={g.project_id || 'unknown'} className="nd-receipt">
-                <div className="nd-receipt-name">{PROJECT_LABELS[g.project_id] || g.project_id || 'Unknown'}</div>
-                <div><b>{(g.count || 0).toLocaleString('en-IN')}</b><small>Total receipts</small></div>
-                <div><b>{(g.donors || 0).toLocaleString('en-IN')}</b><small>Total donors</small></div>
-                <div><b style={{ color: MINT_DEEP }}>{inr(g.total_amount)}</b><small>Total amount</small></div>
+      {/* ---------- Row 4: Top performers / Receipts / Recent activity ---------- */}
+      <section className="sa-grid-4" aria-label="Performers, receipts, and activity">
+        <article className="sa-card">
+          <header className="sa-card-head">
+            <div className="sa-card-title-wrap">
+              <span className="material-symbols-outlined" aria-hidden="true">emoji_events</span>
+              <h2 className="sa-card-title">Top performers</h2>
+            </div>
+            <div className="sa-fro-tabs" role="tablist" aria-label="Performer type">
+              {PERFORMER_KINDS.map(k => (
+                <button
+                  key={k.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={performerKind === k.key}
+                  className={`sa-fro-tab${performerKind === k.key ? ' is-active' : ''}`}
+                  onClick={() => setPerformerKind(k.key)}
+                >{k.label}</button>
+              ))}
+            </div>
+          </header>
+
+          <div className="sa-perf-list">
+            {topPerfList.length === 0 ? (
+              <p className="sa-empty-note">{performerKind === 'fros' ? 'No FRO collection data yet' : 'No recruiter lead data yet'}</p>
+            ) : topPerfList.map((x, i) => (
+              <div key={x.id || i} className="sa-perf-row">
+                <div className="sa-perf-top">
+                  <span className="sa-perf-name">{i + 1}. {x.name}</span>
+                  <span className={`sa-perf-val is-${perfTones[i] || 'muted'}`}>{performerKind === 'fros' ? inr(x.totalCollection) : `${x.leadCount} leads`}</span>
+                </div>
+                <div className="sa-perf-track">
+                  <span className={`is-${perfTones[i] || 'muted'}`} style={{ width: `${Math.max(8, (topPerfValue(x) / topPerfMax) * 100)}%` }} />
+                </div>
               </div>
             ))}
           </div>
-        </SectionCard>
-      )}
+        </article>
 
-      {/* ---------- Monthly revenue / performers / activity ---------- */}
-      <div className="nd-auto-grid nd-mb" style={{ '--min': '320px' }}>
-        <SectionCard icon="monitoring" title="Monthly revenue">
-          {monthlyRevenue.length === 0 ? <p className="nd-muted">No revenue data yet</p> : (
-            <>
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="nd-line">
-                <path d={`M${revPts.join(' L')} L100,95 L0,95 Z`} fill={MINT} fillOpacity=".25" />
-                <path d={`M${revPts.join(' L')}`} fill="none" stroke={MINT_DEEP} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-              </svg>
-              <div className="nd-line-labels">
-                {monthlyRevenue.map((m, i) => (
-                  <span key={m.month}>{i % 2 === 0 || i === monthlyRevenue.length - 1 ? `${MONTHS[parseInt(m.month.split('-')[1]) - 1]} '${m.month.slice(2, 4)}` : ''}</span>
-                ))}
-              </div>
-              <div className="nd-line-foot"><span>Total: {inr(revTotal)}</span><span>Avg: {inr(Math.round(revTotal / monthlyRevenue.length))}</span></div>
-            </>
-          )}
-        </SectionCard>
-
-        <SectionCard icon="emoji_events" title="Top performers">
-          <div className="nd-perf-filters">
-            <Segmented value={performerKind} onChange={setPerformerKind} options={PERFORMER_KINDS} />
-            <Segmented value={performerPeriod} onChange={setPerformerPeriod} options={PERFORMER_PERIODS} />
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 14 }}>
-            {performerKind === 'fros'
-              ? (performers.fros.length > 0
-                  ? <RankList title="Top FROs by collection" items={performers.fros} valueKey="totalCollection" format={inr} colors={[AMBER, MINT_DEEP, '#4C7C8C', '#7A5C8C', MUTED]} />
-                  : <p className="nd-muted">No FRO collection data yet</p>)
-              : (performers.recruiters.length > 0
-                  ? <RankList title="Top recruiters by leads" items={performers.recruiters} valueKey="leadCount" colors={[MINT_DEEP, '#4C7C8C', AMBER, '#7A5C8C', MUTED]} />
-                  : <p className="nd-muted">No recruiter lead data yet</p>)}
-          </div>
-        </SectionCard>
-
-        <SectionCard icon="history" title="Recent activity" right={activities.length > 0 && <span className="nd-sec-note">{activities.length}</span>}>
-          {activities.length === 0 ? <p className="nd-muted">No recent activity</p> : (
-            <div className="nd-scroll" style={{ maxHeight: 280 }}>
-              {activities.map((a, i) => {
-                const [icon, color] = ACTIVITY_ICONS[a.type] || ['circle', '#94a3b8']
-                return (
-                  <div key={i} className="nd-act">
-                    <span className="nd-act-icon" style={{ color, background: `${color}18` }}><span className="material-symbols-outlined">{icon}</span></span>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <span className="nd-act-msg">{a.message}</span>
-                      <div className="nd-act-meta"><span>{a.detail}</span><span>{a.time ? timeAgo(a.time) : ''}</span></div>
-                    </div>
-                  </div>
-                )
-              })}
+        <article className="sa-card">
+          <header className="sa-card-head">
+            <div className="sa-card-title-wrap">
+              <span className="material-symbols-outlined" aria-hidden="true">receipt_long</span>
+              <h2 className="sa-card-title">Trust receipt overview</h2>
             </div>
-          )}
-        </SectionCard>
-      </div>
-
-      {/* ---------- Salary ---------- */}
-      {salary > 0 && (
-        <div className="nd-card nd-mb nd-salary">
-          <span className="material-symbols-outlined">payments</span>
-          <div>
-            <small>Total salary payable</small>
-            <b>{inr(salary)}</b>
+            <span className="sa-pill is-outline">All time</span>
+          </header>
+          <div className="sa-receipt-list">
+            {receiptCards.length === 0 ? (
+              <p className="sa-empty-note">No receipt data yet.</p>
+            ) : receiptCards.map(g => (
+              <div key={g.project_id || 'unknown'} className="sa-receipt-card">
+                <span className="sa-receipt-name">{PROJECT_LABELS[g.project_id] || g.project_id || 'Unknown'}</span>
+                <span className="sa-receipt-amt">{inr(g.total_amount)}</span>
+                <span className="sa-receipt-meta">{Number(g.count || 0).toLocaleString('en-IN')} receipts · {Number(g.donors || 0).toLocaleString('en-IN')} donors</span>
+              </div>
+            ))}
           </div>
-          <span className="nd-sec-note">Monthly{workersD.total > 0 ? ` · avg ${inr(Math.round(salary / workersD.total))}/volunteer` : ''}</span>
-        </div>
-      )}
+        </article>
+
+        <article className="sa-card">
+          <header className="sa-card-head">
+            <div className="sa-card-title-wrap">
+              <span className="material-symbols-outlined" aria-hidden="true">history</span>
+              <h2 className="sa-card-title">Recent activity</h2>
+            </div>
+            <span className="sa-pill is-neutral">{activities.length}</span>
+          </header>
+          {recentList.length === 0 ? (
+            <p className="sa-empty-note">No recent activity</p>
+          ) : (
+            <ul className="sa-act-list">
+              {recentList.map((a, i) => (
+                <li key={i} className="sa-act-row">
+                  <div className="sa-act-copy">
+                    <span className="sa-act-msg">{a.message}</span>
+                    <span className="sa-act-meta">{a.detail}</span>
+                  </div>
+                  <span className="sa-act-time">{a.time ? timeAgo(a.time) : ''}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+      </section>
 
       {/* ================= MODALS ================= */}
       {nameModal && <NameListModal {...nameModal} onClose={() => setNameModal(null)} />}
@@ -1108,6 +1652,29 @@ button:focus-visible { outline:2px solid ${MINT_DARK}; outline-offset:2px; }
 .ps-value { font-size:24px; font-weight:800; color:${INK}; line-height:1.2; }
 .ps-sub { font-size:12px; color:${MUTED}; font-weight:600; }
 @media (max-width: 640px) { .nd-pipeline { flex-wrap:wrap; } .nd-pipe-stage { flex:1 1 40%; } .nd-card { padding:16px; } }
+`
+
+const SKEL_CSS = `
+.sa-sk { display:block; background:#e2e8f0; border-radius:6px; animation:saSkPulse 1.45s ease-in-out infinite; }
+@keyframes saSkPulse { 0%, 100% { opacity:1; } 50% { opacity:.42; } }
+.sa-skel-row { display:flex; align-items:center; gap:10px; }
+.sa-skel-between { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.sa-skel-periods { display:flex; align-items:center; gap:6px; padding:4px; border-radius:12px; background:#f1f5f9; }
+.sa-skel-tile-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.sa-skel-tile-grid.is-three { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.sa-skel-tile-grid.is-four { grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.sa-skel-tile { padding:12px 14px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc; min-width:0; }
+.sa-skel-tile.is-center { display:flex; flex-direction:column; align-items:center; }
+.sa-skel-donut-wrap { display:flex; align-items:center; gap:20px; flex-wrap:wrap; justify-content:center; }
+.sa-skel-donut { width:130px; height:130px; border-radius:50%; flex-shrink:0; }
+.sa-skel-list { flex:1; min-width:170px; display:flex; flex-direction:column; gap:8px; width:100%; }
+.sa-skel-pill-row { display:flex; align-items:center; gap:10px; }
+.sa-skel-chart { height:150px; display:flex; align-items:flex-end; gap:6px; padding:6px 2px 0; }
+@media (max-width: 720px) {
+  .sa-skel-tile-grid.is-four { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sa-skel-tile-grid.is-three { grid-template-columns:1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .sa-sk { animation:none; } }
 `
 
 const FRO_CSS = `

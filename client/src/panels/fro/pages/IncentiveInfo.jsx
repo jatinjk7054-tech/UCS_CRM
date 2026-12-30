@@ -2,7 +2,7 @@
   {
     title: 'Monthly Target',
     icon: 'trackpad_target',
-    color: '#5B6B4E',
+    color: '#1d4ed8',
     items: [
       'Set by Admin after your first 3 months',
       'First 3 months: auto-calculated from salary & joining date',
@@ -12,7 +12,7 @@
   {
     title: 'Aaj Ka Incentive (AKI)',
     icon: 'stack_star',
-    color: '#7A8F6A',
+    color: '#2563eb',
     items: [
       'Daily achievement logged by HR/Admin',
       'Summed at month end → totalAKI',

@@ -352,7 +352,7 @@ function TicketsSkeleton() {
       </Card>
       <div className="nga-rsk-grid" style={{ gridTemplateColumns: '7fr 5fr' }}>
         <Card style={{ padding: 0, overflow: 'hidden' }}>
-          <div style={{ padding: '10px 16px', background: '#f8faf7', borderBottom: '1px solid #edf1ea', display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ padding: '10px 16px', background: '#f8fafc', borderBottom: '1px solid #edf1ea', display: 'flex', justifyContent: 'space-between' }}>
             <Bar w={94} h={10} />
             <Bar w={122} h={10} />
           </div>
@@ -489,7 +489,7 @@ function ChatSkeleton() {
             </Row>
             <Row gap={6}><Bar w={30} h={30} style={{ r: 7 }} /><Bar w={30} h={30} style={{ r: 7 }} /></Row>
           </div>
-          <div style={{ padding: '6px 14px', background: '#f8faf7', borderBottom: '1px solid #edf1ea', display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ padding: '6px 14px', background: '#f8fafc', borderBottom: '1px solid #edf1ea', display: 'flex', justifyContent: 'space-between' }}>
             <Bar w="44%" h={9} />
             <Bar w={56} h={9} />
           </div>

@@ -42,7 +42,7 @@ export const apiPost = (path, body) => api(path, { method: 'POST', body: JSON.st
 export const apiDelete = (path, body) => api(path, { method: 'DELETE', body: body ? JSON.stringify(body) : undefined, _prefix: 'ucs' })
 export const apiPut = (path, body) => api(path, { method: 'PUT', body: JSON.stringify(body), _prefix: 'ucs' })
 
-const PALETTE = ['#5B6B4E','#B5603A','#C08A2E','#4F6472','#7A5C7E','#88693D'];
+const PALETTE = ['#1d4ed8','#B5603A','#C08A2E','#4F6472','#7A5C7E','#88693D'];
 export const avatarColor = (name) => {
   let h = 0; for (const c of name) h = c.charCodeAt(0) + ((h << 5) - h);
   return PALETTE[Math.abs(h) % PALETTE.length];
@@ -116,6 +116,16 @@ export const fetchLeads = (filters) => {
 export const addLead = (leadData) => apiPost('/leads', leadData);
 export const updateLead = (id, updates) => apiPut('/leads/' + id, updates);
 export const fetchRecruiters = () => apiGet('/recruiters');
+// Lightweight, server-paginated feed for the HR > Recruiters page (summary +
+// facets + one page of leads) instead of downloading every lead row.
+export const fetchHrRecruiterDirectory = (filters = {}) => {
+  const params = new URLSearchParams();
+  Object.entries(filters).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '' && v !== 'all') params.set(k, String(v));
+  });
+  const q = params.toString();
+  return apiGet('/leads/hr-directory' + (q ? '?' + q : ''));
+};
 export const fetchRecruiterStats = (id) => apiGet('/recruiters/' + id + '/stats');
 export const fetchRecruiterOverview = () => apiGet('/recruiters/overview');
 export const fetchLeadsDashboard = () => apiGet('/leads/dashboard');

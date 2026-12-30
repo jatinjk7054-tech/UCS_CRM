@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react'
 // A dashed preview line is drawn for the current manual-match selection pair.
 const LINE_PALETTE = [
   '#2563eb', '#dc2626', '#7c3aed', '#059669', '#d97706', '#0891b2',
-  '#be185d', '#65a30d', '#c2410c', '#4f46e5', '#0d9488', '#9333ea',
+  '#be185d', '#65a30d', '#c2410c', '#4f46e5', '#0284c7', '#9333ea',
 ]
 const PREVIEW_COLOR = '#94a3b8'
 

@@ -14,14 +14,14 @@ import {
 } from 'lucide-react'
 
 /* ================= CONSTANTS & HELPERS ================= */
-const MINT = '#2A6B45'
+const MINT = '#1d4ed8'
 const MINT_DEEP = '#1E4D3D'
 const MINT_SOFT = '#EAF7EE'
 
-const CAT_COLORS = ['#2563eb', '#7c3aed', '#db2777', '#dc2626', '#ea580c', '#d97706', '#65a30d', '#16a34a', '#0d9488', '#0891b2', '#6366f1', '#9333ea', '#f43f5e', '#64748b']
+const CAT_COLORS = ['#2563eb', '#7c3aed', '#db2777', '#dc2626', '#ea580c', '#d97706', '#65a30d', '#16a34a', '#0284c7', '#0891b2', '#6366f1', '#9333ea', '#f43f5e', '#64748b']
 const CATEGORIES = ['Desktop', 'Laptop', 'Android Mobile', 'Nokia Mobile', 'Ceiling Lights', 'Ceiling Fan', 'Cameras', 'Furniture', 'Air Conditioner', 'Exhaust Fan', 'Office Chair', 'Water Tank', 'Office Equipment', 'Networking Switch', 'Blind Curtain', 'Server Desktop', 'External Hard Drive 2GB', 'External Hard Drive 5GB', 'Shooting Accessories', 'Guitar', 'Kitchen Equipment']
 const CONDITIONS = ['New', 'Good', 'Average', 'Damaged']
-const CONDITION_COLORS = { New: '#16a34a', Good: '#0d9488', Average: '#d97706', Damaged: '#dc2626' }
+const CONDITION_COLORS = { New: '#16a34a', Good: '#0284c7', Average: '#d97706', Damaged: '#dc2626' }
 
 const CAT_META = {
   'Desktop': Monitor, 'Laptop': Laptop, 'Android Mobile': Smartphone, 'Nokia Mobile': Phone,
@@ -1313,7 +1313,7 @@ export default function AssetRegister() {
       <style>{`
         .arx-root {
           --arx-ink: #101f19; --arx-ink2: #33453e; --arx-muted: #6c807a; --arx-soft: #93a6a0;
-          --arx-mint: #2A6B45; --arx-mint2: #1E4D3D; --arx-mint-soft: #EAF7EE;
+          --arx-mint: #1d4ed8; --arx-mint2: #1E4D3D; --arx-mint-soft: #EAF7EE;
           --arx-line: #e2ebe7; --arx-card: #ffffff; --arx-track: #f0f5f3;
           font-family: var(--font-ui, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif);
           color: var(--arx-ink);
@@ -1526,7 +1526,7 @@ export default function AssetRegister() {
         .arx-kv-cat { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
         .arx-cond { display: inline-block; padding: 3px 11px; border-radius: 99px; font-size: 11.5px; font-weight: 750; background: #f2f7f5; color: var(--arx-ink2); }
         .arx-cond[data-cond="New"] { background: #DCFCE7; color: #15803D; }
-        .arx-cond[data-cond="Good"] { background: #CCFBF1; color: #0F766E; }
+        .arx-cond[data-cond="Good"] { background: #CCFBF1; color: #0284c7; }
         .arx-cond[data-cond="Average"] { background: #FEF3C7; color: #B45309; }
         .arx-cond[data-cond="Damaged"] { background: #FEE2E2; color: #B91C1C; }
         .arx-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 20px; }
@@ -1551,7 +1551,7 @@ export default function AssetRegister() {
         .arx-mhead-left { display: flex; align-items: center; gap: 13px; min-width: 0; }
         .arx-micon { width: 42px; height: 42px; border-radius: 13px; display: flex; align-items: center; justify-content: center; background: var(--arx-mint-soft); color: var(--arx-mint); flex-shrink: 0; }
         .arx-micon.amber { background: #FEF3C7; color: #B45309; }
-        .arx-micon.teal { background: #CCFBF1; color: #0F766E; }
+        .arx-micon.teal { background: #CCFBF1; color: #0284c7; }
         .arx-modal-title { margin: 0; font-size: 16.5px; font-weight: 800; color: var(--arx-ink); letter-spacing: -.2px; }
         .arx-modal-sub { margin: 2px 0 0; display: flex; align-items: center; font-size: 12px; color: var(--arx-muted); font-weight: 600; }
         .arx-close { border: none; background: #f1f5f3; border-radius: 10px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #52655e; flex-shrink: 0; transition: all .18s ease; }
@@ -1598,7 +1598,7 @@ export default function AssetRegister() {
         .arx-toast { position: fixed; bottom: 26px; left: 50%; z-index: 2400; display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 13px; box-shadow: 0 16px 40px -12px rgba(12,24,19,.45); color: #fff; font-size: 13px; font-weight: 650; animation: arxToastIn .3s cubic-bezier(.22,1,.36,1); background: linear-gradient(135deg, #1c2b25, #0f1b16); max-width: min(92vw, 480px); }
         .arx-toast-ok { background: linear-gradient(135deg, #259d5b, var(--arx-mint)); }
         .arx-toast-error { background: linear-gradient(135deg, #ef4444, #b91c1c); }
-        .arx-toast-info { background: linear-gradient(135deg, #0ea5e9, #0369a1); }
+        .arx-toast-info { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
         .arx-toast button { border: none; background: rgba(255,255,255,.16); color: #fff; cursor: pointer; display: flex; padding: 4px; border-radius: 7px; }
         .arx-toast button:hover { background: rgba(255,255,255,.3); }
         .arx-skel { background: linear-gradient(90deg, #eef3f1, #e2ebe7, #eef3f1); background-size: 200% 100%; border-radius: 12px; animation: arxShimmer 1.4s ease infinite; }

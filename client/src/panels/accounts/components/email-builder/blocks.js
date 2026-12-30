@@ -36,7 +36,7 @@ export const DEFAULT_SETTINGS = {
   width: 600,
   fontFamily: "'Segoe UI', Arial, Helvetica, sans-serif",
   textColor: '#1f2937',
-  linkColor: '#0f766e',
+  linkColor: '#0284c7',
   footerColor: '#6b7280',
 };
 
@@ -58,7 +58,7 @@ export function createBlock(type) {
     case 'gallery':
       return { id, type, images: [{ src: '', alt: '', caption: '', href: '' }, { src: '', alt: '', caption: '', href: '' }] };
     case 'button':
-      return { id, type, label: 'Donate now', url: 'https://beingsevak.org/donate', align: 'center', backgroundColor: '#0f766e', textColor: '#ffffff', radius: 8, fullWidth: false };
+      return { id, type, label: 'Donate now', url: 'https://beingsevak.org/donate', align: 'center', backgroundColor: '#0284c7', textColor: '#ffffff', radius: 8, fullWidth: false };
     case 'social':
       return { id, type, items: [{ platform: 'facebook', label: 'Facebook', url: '' }, { platform: 'instagram', label: 'Instagram', url: '' }] };
     case 'attachments':

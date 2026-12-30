@@ -74,7 +74,7 @@ export function Score({ value }) {
   return <span className={`score ${cls}`}>\u2605 {value}</span>
 }
 
-const PILL = { Open:['pill-green','#5B6B4E'], Paused:['pill-gold','#C08A2E'], Closed:['pill-gray','#888'] }
+const PILL = { Open:['pill-green','#1d4ed8'], Paused:['pill-gold','#C08A2E'], Closed:['pill-gray','#888'] }
 export function Pill({ status }) {
   const [cls,dot] = PILL[status] || ['pill-gray','#888']
   return <span className={`pill ${cls}`}><span className="d" style={{background:dot}} />{status}</span>

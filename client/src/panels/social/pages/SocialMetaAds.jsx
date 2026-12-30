@@ -742,15 +742,15 @@ export default function SocialMetaAds() {
                 <div className="sma-chart">
                   <ResponsiveContainer>
                     <ComposedChart data={series} margin={{ top: 8, right: 4, left: -14, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#DCE2D8" vertical={false} />
-                      <XAxis dataKey="date" tick={{ fontSize: 9.5, fill: '#485244', fontFamily: 'DM Mono, monospace' }} axisLine={{ stroke: '#6C7668' }} tickLine={false} interval="preserveStartEnd" />
-                      <YAxis yAxisId="left" tick={{ fontSize: 9.5, fill: '#485244', fontFamily: 'DM Mono, monospace' }} axisLine={false} tickLine={false} />
-                      <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 9.5, fill: '#485244', fontFamily: 'DM Mono, monospace' }} axisLine={false} tickLine={false} allowDecimals={false} />
-                      <Tooltip contentStyle={{ fontSize: 12, borderRadius: 10, border: '1px solid #DCE2D8' }} />
-                      <Bar yAxisId="left" dataKey="spend" name="Spend" fill="#3E4F32" opacity={0.9} radius={[3, 3, 0, 0]} />
-                      <Line yAxisId="right" type="monotone" dataKey="leads" name="Leads" stroke="#526644" strokeWidth={2.2} dot={false} />
-                      <Line yAxisId="right" type="monotone" dataKey="hot" name="Hot" stroke="#904D00" strokeWidth={2} dot={false} />
-                      <Line yAxisId="right" type="monotone" dataKey="placed" name="Placed" stroke="#0369A1" strokeWidth={2} dot={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                      <XAxis dataKey="date" tick={{ fontSize: 9.5, fill: '#475569', fontFamily: 'DM Mono, monospace' }} axisLine={{ stroke: '#64748b' }} tickLine={false} interval="preserveStartEnd" />
+                      <YAxis yAxisId="left" tick={{ fontSize: 9.5, fill: '#475569', fontFamily: 'DM Mono, monospace' }} axisLine={false} tickLine={false} />
+                      <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 9.5, fill: '#475569', fontFamily: 'DM Mono, monospace' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                      <Tooltip contentStyle={{ fontSize: 12, borderRadius: 10, border: '1px solid #e2e8f0' }} />
+                      <Bar yAxisId="left" dataKey="spend" name="Spend" fill="#1d4ed8" opacity={0.9} radius={[3, 3, 0, 0]} />
+                      <Line yAxisId="right" type="monotone" dataKey="leads" name="Leads" stroke="#2563eb" strokeWidth={2.2} dot={false} />
+                      <Line yAxisId="right" type="monotone" dataKey="hot" name="Hot" stroke="#b45309" strokeWidth={2} dot={false} />
+                      <Line yAxisId="right" type="monotone" dataKey="placed" name="Placed" stroke="#0284c7" strokeWidth={2} dot={false} />
                     </ComposedChart>
                   </ResponsiveContainer>
                 </div>
@@ -774,7 +774,7 @@ export default function SocialMetaAds() {
                 {funnelSteps.map((step, index) => {
                   const width = Math.max(step.value > 0 ? 6 : 0, Math.round((step.value / funnelMax) * 100))
                   const opacity = [0.32, 0.5, 0.72, 1, 1][index] || 0.75
-                  const bg = index >= 3 ? 'var(--sma-primary)' : `rgba(62, 79, 50, ${opacity})`
+                  const bg = index >= 3 ? 'var(--sma-primary)' : `rgba(29, 78, 216, ${opacity})`
                   return (
                     <div className="sma-funnel-step" key={step.label}>
                       <div className="sma-funnel-head">

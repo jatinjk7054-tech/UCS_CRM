@@ -7,7 +7,7 @@ import { istMonthKey } from '../../../utils/istDate'
 const CATEGORY_META = {
   premium: { label: 'Premium', color: '#6d28d9', bg: '#f5f3ff', border: '#ddd6fe' },
   high: { label: 'High Value', color: '#1d4ed8', bg: '#eff6ff', border: '#bfdbfe' },
-  medium: { label: 'Medium', color: '#0f766e', bg: '#f0fdfa', border: '#99f6e4' },
+  medium: { label: 'Medium', color: '#0284c7', bg: '#f0fdfa', border: '#99f6e4' },
   low: { label: 'Low Value', color: '#b45309', bg: '#fffbeb', border: '#fde68a' },
   below: { label: 'Below Low', color: '#475569', bg: '#f8fafc', border: '#e2e8f0' },
 }
@@ -177,7 +177,7 @@ export default function MonthlyDonors() {
         <>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
             <StatCard label="Monthly book (root)" value={nf(data.totals?.monthly)} sub="2+ donations, avg gap ≤ 1.5 months (sub-monthly included)" />
-            <StatCard label="Active" value={nf(data.totals?.active)} sub={`Last donation on/after ${data.window?.from || ''}`} tone="#0369a1" />
+            <StatCard label="Active" value={nf(data.totals?.active)} sub={`Last donation on/after ${data.window?.from || ''}`} tone="#0284c7" />
             <StatCard label="Inactive" value={nf(data.totals?.inactive)} sub="No donation in the 12-month window — included for reactivation" tone="#b45309" />
             <StatCard label="Eligible for run" value={nf(data.totals?.eligible)} sub="All monthly + station + not DND/excluded (inactive included)" tone="#15803d" />
             <StatCard label={`In ${data.month} run`} value={nf(data.totals?.in_run)} sub={data.run ? `Snapshot: ${nf(data.totals?.run_snapshot_total)} · ${data.run.status}` : 'No run generated'} tone="#6d28d9" />

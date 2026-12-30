@@ -11,7 +11,7 @@
 }
 .panel-sa .sa-social-sidebar.social-sidebar-shell .social-sidebar {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  color: #141912;
+  color: #0f172a;
 }
 .panel-sa .sa-social-sidebar.social-sidebar-shell .ss-nav-item .chat-nav-badge {
   margin-left: auto;
@@ -22,8 +22,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: #e9efe4;
-  color: #3e4f32;
+  background: #eff6ff;
+  color: #1d4ed8;
   font-family: 'DM Mono', ui-monospace, monospace;
   font-size: 9.5px;
   font-weight: 500;
@@ -115,9 +115,9 @@
 /* Same background tokens as the Social Panel page surface */
 .panel-sa:has(.sa-vol-page),
 .panel-sa:has(.sa-vol-detail-page) {
-  --bg: #f8faf7;
-  --surface: #f8faf7;
-  background: #f8faf7 !important;
+  --bg: #f8fafc;
+  --surface: #f8fafc;
+  background: #f8fafc !important;
 }
 .panel-sa:has(.sa-vol-page) .app,
 .panel-sa:has(.sa-vol-page) > .main,
@@ -127,21 +127,21 @@
 .panel-sa:has(.sa-vol-detail-page) > .main,
 .panel-sa:has(.sa-vol-detail-page) .content-body,
 .panel-sa:has(.sa-vol-detail-page) .sa-vol-detail-page {
-  background: #f8faf7 !important;
+  background: #f8fafc !important;
 }
 
 /* Remove the blue right-side page container across Super Admin — use the
    same sage-white canvas as the floating sidebar shell. */
 .panel-sa {
-  --bg: #f8faf7 !important;
-  --surface: #f8faf7 !important;
-  background: #f8faf7 !important;
+  --bg: #f8fafc !important;
+  --surface: #f8fafc !important;
+  background: #f8fafc !important;
 }
 .panel-sa .app,
 .panel-sa .app > .main,
 .panel-sa .app > .main > .content-body,
 .panel-sa .content-body,
 .panel-sa .sa-content-body {
-  background: #f8faf7 !important;
+  background: #f8fafc !important;
   background-image: none !important;
 }

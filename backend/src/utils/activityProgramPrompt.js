@@ -43,6 +43,39 @@ export const beneficiaryGroupForNgo = (code) =>
   NGO_BENEFICIARY_GROUP[String(code || '').trim().toLowerCase()] || '';
 
 /**
+ * Per-NGO mission profile used to tailor festival programme ideas. Without
+ * this the prompt only carried a short code ("BSCT" / "MANN" / "AFLF"), so the
+ * model produced the same generic programmes for every NGO.
+ */
+export const NGO_PROGRAM_FOCUS = {
+  bsct: {
+    name: 'Being Sevak Charitable Trust',
+    focus: 'works for visually impaired and differently-abled people through accessibility, inclusive education, eye care, skill development and livelihood support',
+    audience: 'visually impaired and differently-abled beneficiaries',
+  },
+  mann: {
+    name: 'Mann Care Foundation',
+    focus: 'works for women and families through women empowerment, maternal and mental health, nutrition, safety and community welfare',
+    audience: 'women, adolescent girls and families',
+  },
+  aflf: {
+    name: 'Ashray For Life Foundation',
+    focus: 'works for underprivileged families and children through shelter, education, food and nutrition, health camps and livelihood support',
+    audience: 'underprivileged families and children',
+  },
+};
+
+export const ngoProgramProfile = (code, name = '') => {
+  const key = String(code || '').trim().toLowerCase();
+  if (NGO_PROGRAM_FOCUS[key]) return NGO_PROGRAM_FOCUS[key];
+  const n = String(name || '').trim().toLowerCase();
+  if (n.includes('sevak')) return NGO_PROGRAM_FOCUS.bsct;
+  if (n.includes('mann')) return NGO_PROGRAM_FOCUS.mann;
+  if (n.includes('ashray') || n.includes('aflf')) return NGO_PROGRAM_FOCUS.aflf;
+  return null;
+};
+
+/**
  * What a stored festival suggestion's Beneficiary should show, or null when
  * nothing was really picked.
  *
@@ -307,6 +340,8 @@ export function buildFestivalProgramPrompt({
     .map((t) => String(t).trim())
     .filter(Boolean)
     .slice(0, 40);
+  const profile = ngoProgramProfile(ngoCode, ngoName);
+  const ngoLabel = profile?.name || ngoName || 'this NGO';
 
   const sample = `  { "t": "Word1 Word2 Word3 Word4 Word5", "f": "${ACTIVITY_PROGRAM_FORMATS[0]}", "p": "Medium", "u": "Five words here now", "d": "Half day", "o": "Ten words of objective text at most here.", "r": "Ten words of rationale text at most here.", "m": ["Two words","Three words"] }`;
 
@@ -317,10 +352,14 @@ export function buildFestivalProgramPrompt({
     'Anchor every suggestion to this occasion — its meaning and its themes. Do NOT drift into generic routine programmes.',
     ngoName ? `The NGO is ${String(ngoName).slice(0, 120)}.` : '',
     ngoCode ? `Its code is ${String(ngoCode).slice(0, 24)}.` : '',
+    profile
+      ? `NGO mission (${ngoLabel}): ${profile.focus}. Every programme MUST be tailored to THIS NGO's mission and core audience (${profile.audience}) — use its specific activities, settings and beneficiaries. Never write generic ideas that could fit any NGO.`
+      : '',
     sectorName ? `Its sector of work is: "${String(sectorName).slice(0, 120)}".` : '',
     beneficiaryGroup
       ? `The beneficiary group is: "${String(beneficiaryGroup).slice(0, 120)}". Every programme must suit THIS group — its needs, its accessibility, and how this group is actually reached. Do not invent other beneficiary groups.`
       : 'No specific beneficiary group is configured — keep the programmes broadly accessible.',
+    `Different NGOs must receive different programme ideas for the same occasion: all ideas below must clearly belong to ${ngoLabel}.`,
     'Do NOT output any date, day, month, year or "when" field — the planner assigns dates itself.',
     '',
     `HARD REQUIREMENT: the "suggestions" array must contain EXACTLY ${limit} objects. Count as you write: 1, 2, 3, ${Array.from({ length: Math.max(0, limit - 3) }, (_, i) => i + 4).join(', ')}. Never stop early. Never return fewer.`,

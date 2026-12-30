@@ -62,19 +62,19 @@ export default function PaymentGateways() {
   return (
     <div>
       <div className="stats-grid" style={{ marginBottom: 16 }}>
-        <div className="stat-card" style={{ gridColumn: '1 / -1', border: '2px solid #5B6B4E', background: 'linear-gradient(135deg, #5B6B4E08 0%, #5B6B4E18 100%)', padding: '18px 22px' }}>
-          <div className="stat-icon" style={{ background: '#5B6B4E20', color: '#5B6B4E', width: 48, height: 48, borderRadius: 14 }}>
+        <div className="stat-card" style={{ gridColumn: '1 / -1', border: '2px solid #1d4ed8', background: 'linear-gradient(135deg, #1d4ed808 0%, #1d4ed818 100%)', padding: '18px 22px' }}>
+          <div className="stat-icon" style={{ background: '#1d4ed820', color: '#1d4ed8', width: 48, height: 48, borderRadius: 14 }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
           </div>
           <div className="stat-info">
-            <div className="stat-num" style={{ fontSize: 22, fontWeight: 800, color: '#5B6B4E' }}>Payment Gateways</div>
-            <div className="stat-lbl" style={{ fontSize: 13, fontWeight: 600, color: '#5B6B4E', opacity: 0.7 }}>
+            <div className="stat-num" style={{ fontSize: 22, fontWeight: 800, color: '#1d4ed8' }}>Payment Gateways</div>
+            <div className="stat-lbl" style={{ fontSize: 13, fontWeight: 600, color: '#1d4ed8', opacity: 0.7 }}>
               Auto-imported Razorpay &amp; Paytm payments into Bank Audit
             </div>
           </div>
         </div>
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: '#0d948818', color: '#0d9488' }}>
+          <div className="stat-icon" style={{ background: '#0284c718', color: '#0284c7' }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           </div>
           <div className="stat-info">
@@ -144,9 +144,9 @@ export default function PaymentGateways() {
                   style={{
                     fontSize: 12, padding: '4px 12px', borderRadius: 16, border: '1px solid', cursor: 'pointer', whiteSpace: 'nowrap',
                     display: 'flex', alignItems: 'center', gap: 5,
-                    background: active ? 'var(--sage)' : acc.is_active ? '#0d948808' : 'transparent',
+                    background: active ? 'var(--sage)' : acc.is_active ? '#0284c708' : 'transparent',
                     color: active ? '#fff' : '#374151',
-                    borderColor: active ? 'var(--sage)' : acc.is_active ? '#0d948840' : 'var(--line)',
+                    borderColor: active ? 'var(--sage)' : acc.is_active ? '#0284c740' : 'var(--line)',
                     fontWeight: active ? 600 : 500,
                     opacity: acc.is_active ? 1 : 0.55,
                   }}>
@@ -189,7 +189,7 @@ export default function PaymentGateways() {
                   return (
                   <tr key={e.id}>
                     <td style={{ whiteSpace: 'nowrap', fontSize: 12 }}>{e.created_at ? new Date(e.created_at).toLocaleDateString('en-IN') : '\u2014'}</td>
-                    <td><span className="pill" style={{ background: e.gateway === 'razorpay' ? '#0d948818' : '#2563eb18', color: e.gateway === 'razorpay' ? '#0d9488' : '#2563eb', fontSize: 11 }}>{e.gateway}</span></td>
+                    <td><span className="pill" style={{ background: e.gateway === 'razorpay' ? '#0284c718' : '#2563eb18', color: e.gateway === 'razorpay' ? '#0284c7' : '#2563eb', fontSize: 11 }}>{e.gateway}</span></td>
                     <td style={{ fontSize: 11 }}>{e.account_name || '\u2014'}</td>
                     <td style={{ fontSize: 11 }}>{e.event_type || '\u2014'}</td>
                     <td style={{ fontSize: 12, fontWeight: 600, color: isNegative ? '#dc2626' : 'var(--sage)' }}>{e.amount ? currency(e.amount) : '\u2014'}</td>

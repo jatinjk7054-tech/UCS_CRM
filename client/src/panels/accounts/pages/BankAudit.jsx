@@ -158,7 +158,7 @@ function LeadPicker({ value, locked, onPick, onClear }){
   },[]);
 
   if(value){
-    return <div style={{display:'flex',alignItems:'center',gap:8,padding:'9px 12px',borderRadius:8,border:'1.5px solid #cfe3cb',background:'#f0f7ef',fontSize:12,color:'#14532d',minWidth:0}}>
+    return <div style={{display:'flex',alignItems:'center',gap:8,padding:'9px 12px',borderRadius:8,border:'1.5px solid #bfdbfe',background:'#f8fafc',fontSize:12,color:'#14532d',minWidth:0}}>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
       <span style={{fontWeight:600,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{locked?`Linked to Lead #${value}`:`Lead #${value}`}</span>
       {locked?<span style={{color:'#6b7280',flexShrink:0}}>· locked</span>:<button type="button" onClick={onClear} style={{marginLeft:'auto',flexShrink:0,border:'1px solid #fecaca',background:'#fff',color:'#dc2626',borderRadius:6,padding:'2px 8px',cursor:'pointer',fontSize:11,fontWeight:600}}>Clear</button>}
@@ -178,7 +178,7 @@ function LeadPicker({ value, locked, onPick, onClear }){
         :leads.length===0?<div style={{padding:14,fontSize:12,color:'#9ca3af',textAlign:'center'}}>No pending leads found</div>
         :leads.map(l=><button key={l.log_id} type="button" onClick={()=>{onPick(l);setOpen(false);setQ('')}}
           style={{display:'block',width:'100%',textAlign:'left',padding:'10px 12px',border:'none',borderBottom:'1px solid #f3f4f6',background:'#fff',cursor:'pointer',fontSize:12,transition:'background .12s'}}
-          onMouseOver={e=>{e.currentTarget.style.background='#f0f7ef'}} onMouseOut={e=>{e.currentTarget.style.background='#fff'}}>
+          onMouseOver={e=>{e.currentTarget.style.background='#f8fafc'}} onMouseOut={e=>{e.currentTarget.style.background='#fff'}}>
           <div style={{display:'flex',justifyContent:'space-between',gap:8,alignItems:'center'}}>
             <span style={{fontWeight:600,color:'#111827',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{l.donor_name||'Unknown'}</span>
             <span style={{fontWeight:700,color:'var(--sage)',whiteSpace:'nowrap'}}>{curr(l.amount||0)}</span>
@@ -265,7 +265,7 @@ function FroSearchPicker({ value, fros = [], onChange }){
     return ()=>document.removeEventListener('mousedown',onDoc);
   },[]);
 
-  const selectedStyle={display:'flex',alignItems:'center',gap:8,padding:'9px 12px',borderRadius:8,border:'1.5px solid #cfe3cb',background:'#f0f7ef',fontSize:13,color:'#14532d',minWidth:0,cursor:'pointer'};
+  const selectedStyle={display:'flex',alignItems:'center',gap:8,padding:'9px 12px',borderRadius:8,border:'1.5px solid #bfdbfe',background:'#f8fafc',fontSize:13,color:'#14532d',minWidth:0,cursor:'pointer'};
 
   if(value&&selected){
     return <div style={selectedStyle} onClick={()=>{onChange('');setOpen(true);setQ('')}}>
@@ -288,7 +288,7 @@ function FroSearchPicker({ value, fros = [], onChange }){
       {list.length===0?<div style={{padding:14,fontSize:12,color:'#9ca3af',textAlign:'center'}}>{kw?'No FROs found':'No FRO workers available'}</div>
         :list.map(w=><button key={w.id} type="button" onClick={()=>{onChange(String(w.id));setOpen(false);setQ('')}}
           style={{display:'flex',justifyContent:'space-between',gap:8,alignItems:'center',width:'100%',textAlign:'left',padding:'9px 12px',border:'none',borderBottom:'1px solid #f3f4f6',background:'#fff',cursor:'pointer',fontSize:12}}
-          onMouseOver={e=>e.currentTarget.style.background='#f0f7ef'} onMouseOut={e=>e.currentTarget.style.background='#fff'}>
+          onMouseOver={e=>e.currentTarget.style.background='#f8fafc'} onMouseOut={e=>e.currentTarget.style.background='#fff'}>
           <span style={{fontWeight:600,color:'#111827',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{w.name}</span>
           <span style={{display:'flex',alignItems:'center',gap:6,flexShrink:0}}>
             <span style={{fontSize:9,fontWeight:700,letterSpacing:'.4px',padding:'2px 6px',borderRadius:4,background:'#dcfce7',color:'#166534'}}>FRO</span>
@@ -499,7 +499,7 @@ function EntrySection({loading,entries,sources,summary,error,statusTab,setStatus
                 <span className="ec-sub" style={{ marginTop: 0 }}>{e.transaction_date?fmtDate(e.transaction_date):'\u2014'}{e.payment_time?' \u00B7 '+fmtTime(e.payment_time):''}</span>
                 {e.claimed_by
                   ? <>
-                      <span className="pill" style={{ fontSize: 9, fontWeight: 700, background: '#e0f2fe', color: '#0369a1', whiteSpace: 'nowrap', flexShrink: 0 }} title="Claimed by FRO">Claimed by {e.claimed_by}</span>
+                      <span className="pill" style={{ fontSize: 9, fontWeight: 700, background: '#e0f2fe', color: '#0284c7', whiteSpace: 'nowrap', flexShrink: 0 }} title="Claimed by FRO">Claimed by {e.claimed_by}</span>
                       {e.claimed_donor_name&&<span className="pill" style={{ fontSize: 9, fontWeight: 700, background: '#dbeafe', color: '#1d4ed8', whiteSpace: 'nowrap', flexShrink: 0 }} title="Donor linked by the FRO on claim">Claimed for {e.claimed_donor_name}{e.claimed_donor_mobile?` \u00B7 ${e.claimed_donor_mobile}`:''}</span>}
                     </>
                   :(e.verify_type||e.verify_fro_worker_id)&&((ag)=>ag&&ag!=='Suspense'
@@ -518,7 +518,7 @@ function EntrySection({loading,entries,sources,summary,error,statusTab,setStatus
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 10px', minWidth: 0, flex: 1 }}>
               {e.suspense_claimed&&<span style={{display:'inline-flex',alignItems:'center',gap:5,fontSize:9,fontWeight:700,letterSpacing:'.4px',padding:'3px 8px',borderRadius:4,background:'#fef3c7',color:'#92400e',whiteSpace:'nowrap'}} title="Claimed from the Unclaimed suspense pool"><span className="pulse-dot"/>Suspense Claimed</span>}
               {e.match_status==='matched'&&<span style={{display:'inline-flex',alignItems:'center',gap:4,fontSize:9,fontWeight:700,letterSpacing:'.4px',padding:'3px 8px',borderRadius:4,background:'#ffedd5',color:'#c2410c',whiteSpace:'nowrap'}}>MATCHED</span>}
-              {e.match_status==='confirmed'&&<span style={{display:'inline-flex',alignItems:'center',gap:4,fontSize:9,fontWeight:700,letterSpacing:'.4px',padding:'3px 8px',borderRadius:4,background:'#e8f0e4',color:'#5B6B4E',whiteSpace:'nowrap'}}>CONFIRMED</span>}
+              {e.match_status==='confirmed'&&<span style={{display:'inline-flex',alignItems:'center',gap:4,fontSize:9,fontWeight:700,letterSpacing:'.4px',padding:'3px 8px',borderRadius:4,background:'#eff6ff',color:'#1d4ed8',whiteSpace:'nowrap'}}>CONFIRMED</span>}
               {!e.match_status&&<span className="pill pill-yellow">Pending</span>}
               <span className="pill pill-gray">{e.bank_audit_sources?.name||getSrcName(e.source_id)}</span>
               <span className="ec-ref">{e.payment_id||e.check_id||'\u2014'}</span>
@@ -802,7 +802,7 @@ export default function BankAudit({embedded,onSummary,selectedEntryId,onSelectEn
     {!embedded&&<div style={{marginBottom:16}}><AuditStatCards sources={sr} summary={su} loading={ld} suspenseNgo={snf} setSuspenseNgo={setSnf} combo={combo}/></div>}
 
     {leadFilter&&(
-      <div style={{display:'flex',alignItems:'center',gap:8,background:'#f0f7ef',border:'1px solid #cfe3cb',borderRadius:10,padding:'8px 12px',marginBottom:12,fontSize:12,color:'#5B6B4E',flexWrap:'wrap'}}>
+      <div style={{display:'flex',alignItems:'center',gap:8,background:'#f8fafc',border:'1px solid #bfdbfe',borderRadius:10,padding:'8px 12px',marginBottom:12,fontSize:12,color:'#1d4ed8',flexWrap:'wrap'}}>
         <span style={{fontWeight:700,textTransform:'uppercase',letterSpacing:'.4px'}}>Filter</span>
         <span style={{fontWeight:600,whiteSpace:'nowrap'}}>{'\u20B9'}{Number(leadFilter.amount||0).toLocaleString('en-IN')}</span>
         {leadFilter.ngo&&<span style={{whiteSpace:'nowrap'}}>{'\u00B7'} {({bsct:'Being Sevak',mann:'Mann Care',aflf:'Ashray'})[leadFilter.ngo]||leadFilter.ngo}</span>}
@@ -903,7 +903,7 @@ export default function BankAudit({embedded,onSummary,selectedEntryId,onSelectEn
 
       {renderEntryFields(true,se)}
 
-      {st==='unverified'&&(showMvForm||mv)&&(mv||showMvForm)&&<div ref={mvFormRef} style={{margin:'16px 0',padding:'16px',background:'#f8fdf8',border:'1.5px solid #cfe3cb',borderRadius:10}}>
+      {st==='unverified'&&(showMvForm||mv)&&(mv||showMvForm)&&<div ref={mvFormRef} style={{margin:'16px 0',padding:'16px',background:'#f8fdf8',border:'1.5px solid #bfdbfe',borderRadius:10}}>
         <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:14}}>
           <div style={{display:'flex',alignItems:'center',gap:8}}>
             <div style={{width:28,height:28,borderRadius:8,background:'#dcfce7',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>

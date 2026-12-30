@@ -81,7 +81,7 @@ const currency = (n) => {
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'NA'
 
 const NGO_TONES = [
-  { bg: '#E8EDE1', fg: '#44543a', dot: '#5B6B4E' },
+  { bg: '#eff6ff', fg: '#1e40af', dot: '#1d4ed8' },
   { bg: '#F6EAD0', fg: '#7a5a17', dot: '#C08A2E' },
   { bg: '#F4E4DA', fg: '#8a4626', dot: '#B5603A' },
   { bg: '#E3ECF3', fg: '#33566e', dot: '#48789b' },
@@ -300,7 +300,7 @@ function DonorDataModal({ row, onClose, onChanged }) {
       >
         <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-            <div style={{ width: 42, height: 42, borderRadius: '50%', background: 'var(--sage, #5B6B4E)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 700, flexShrink: 0 }}>
+            <div style={{ width: 42, height: 42, borderRadius: '50%', background: 'var(--sage, #1d4ed8)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 700, flexShrink: 0 }}>
               {initial}
             </div>
             <div style={{ minWidth: 0 }}>
@@ -343,7 +343,7 @@ function DonorDataModal({ row, onClose, onChanged }) {
             </div>
             <div>
               <div style={{ fontSize: 10, color: 'var(--ink-soft)', textTransform: 'uppercase', letterSpacing: .4 }}>Total Given</div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--sage, #5B6B4E)' }}>{currency(receiptTotal)}</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--sage, #1d4ed8)' }}>{currency(receiptTotal)}</div>
             </div>
             <div>
               <div style={{ fontSize: 10, color: 'var(--ink-soft)', textTransform: 'uppercase', letterSpacing: .4 }}>First Donation</div>
@@ -375,11 +375,11 @@ function DonorDataModal({ row, onClose, onChanged }) {
                         cursor: 'pointer',
                         minWidth: 190,
                         flex: '1 1 190px',
-                        border: `1px solid ${active ? 'var(--sage, #5B6B4E)' : 'var(--line)'}`,
-                        background: active ? 'var(--sage-soft, #E8EDE1)' : '#fff',
+                        border: `1px solid ${active ? 'var(--sage, #1d4ed8)' : 'var(--line)'}`,
+                        background: active ? 'var(--sage-soft, #eff6ff)' : '#fff',
                         borderRadius: 10,
                         padding: '9px 11px',
-                        boxShadow: active ? '0 0 0 1px var(--sage, #5B6B4E)' : 'none',
+                        boxShadow: active ? '0 0 0 1px var(--sage, #1d4ed8)' : 'none',
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
@@ -599,7 +599,7 @@ function DonorDataModal({ row, onClose, onChanged }) {
                           {panDisplay(r.pan_number) || 'No PAN'}
                         </div>
                       </td>
-                      <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--sage, #5B6B4E)', whiteSpace: 'nowrap' }}>{currency(r.amount)}</td>
+                      <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--sage, #1d4ed8)', whiteSpace: 'nowrap' }}>{currency(r.amount)}</td>
                       <td>{na(r.mode)}</td>
                       <td>{na(r.agent_name)}</td>
                       <td style={{ textAlign: 'right' }}>
@@ -625,7 +625,7 @@ function DonorDataModal({ row, onClose, onChanged }) {
           <span style={{ fontSize: 11.5, color: 'var(--ink-soft)' }}>
             Total {scope === 'all' ? '(all NGOs)' : `in ${ngoLabel(row.ngo) || 'this NGO'}`}
           </span>
-          <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--sage, #5B6B4E)' }}>
+          <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--sage, #1d4ed8)' }}>
             {currency(receiptTotal)} <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--ink-soft)' }}>({receiptCount})</span>
           </span>
         </div>
@@ -679,8 +679,8 @@ function DonorDataModal({ row, onClose, onChanged }) {
                       textAlign: 'left',
                       fontFamily: 'inherit',
                       cursor: saving ? 'wait' : 'pointer',
-                      border: `1px solid ${active ? 'var(--sage, #5B6B4E)' : 'var(--line)'}`,
-                      background: active ? 'var(--sage-soft, #E8EDE1)' : '#fff',
+                      border: `1px solid ${active ? 'var(--sage, #1d4ed8)' : 'var(--line)'}`,
+                      background: active ? 'var(--sage-soft, #eff6ff)' : '#fff',
                       borderRadius: 10,
                       padding: '11px 13px',
                       opacity: saving ? .65 : 1,
@@ -1040,7 +1040,7 @@ export default function AddressImport() {
                 onClick={() => fileRef.current?.click()}
                 style={{
                   border: `2px dashed ${dragOver ? 'var(--sage)' : 'var(--line)'}`, borderRadius: 'var(--radius)',
-                  padding: 36, textAlign: 'center', cursor: 'pointer', background: dragOver ? 'rgba(91,107,78,.06)' : 'transparent',
+                  padding: 36, textAlign: 'center', cursor: 'pointer', background: dragOver ? 'rgba(29, 78, 216,.06)' : 'transparent',
                   transition: 'all .15s ease',
                 }}
               >
@@ -1200,7 +1200,7 @@ export default function AddressImport() {
                   <td style={{ wordBreak: 'break-word' }}>{na(d.address_2)}</td>
                   <td style={{ fontFamily: 'monospace', whiteSpace: 'nowrap' }}>{na(d.pan_number)}</td>
                   <td style={{ wordBreak: 'break-word' }}>{na(d.email)}</td>
-                  <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--sage, #5B6B4E)', whiteSpace: 'nowrap' }}>{currency(d.total_amount)}</td>
+                  <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--sage, #1d4ed8)', whiteSpace: 'nowrap' }}>{currency(d.total_amount)}</td>
                   <td style={{ whiteSpace: 'nowrap' }}>{d.last_receipt_date ? fmtDate(d.last_receipt_date) : 'NA'}</td>
                 </tr>
               ))}

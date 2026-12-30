@@ -120,7 +120,7 @@ export default function MyTickets() {
           <p style={{ margin: '4px 0 0', fontSize: 13, ...sMuted }}>You have {high} high priority items requiring attention.</p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-          <div style={{ background: '#ffdad6', color: '#93000a', padding: '8px 16px', borderRadius: 8, display: 'flex', flexDirection: 'column', minWidth: 64, alignItems: 'center' }}>
+          <div style={{ background: '#fee2e2', color: '#991b1b', padding: '8px 16px', borderRadius: 8, display: 'flex', flexDirection: 'column', minWidth: 64, alignItems: 'center' }}>
             <span style={{ fontSize: 22, fontWeight: 700 }}>{crit}</span>
             <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5 }}>Critical</span>
           </div>
@@ -288,7 +288,7 @@ export default function MyTickets() {
             </div>
             <div style={{ padding: 20 }}>
               <p style={{ margin: '0 0 12px', fontSize: 13, ...sMuted }}>Please provide a resolution note before closing this ticket.</p>
-              <label style={{ fontSize: 11, fontWeight: 700, ...sMuted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 6 }}>Resolution Note <span style={{ color: '#ba1a1a' }}>*</span></label>
+              <label style={{ fontSize: 11, fontWeight: 700, ...sMuted, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', marginBottom: 6 }}>Resolution Note <span style={{ color: '#dc2626' }}>*</span></label>
               <textarea
                 value={note}
                 onChange={e => setNote(e.target.value)}

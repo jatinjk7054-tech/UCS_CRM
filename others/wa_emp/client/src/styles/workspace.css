@@ -518,6 +518,10 @@
 .attach-preview-doc { display: flex; align-items: center; gap: 12px; width: 100%; padding: 24px; color: #54656f; }
 .attach-preview-doc strong { display: block; font-size: 14px; font-weight: 750; color: var(--ink); overflow-wrap: anywhere; }
 .attach-preview-doc small { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }
+.attach-original-quality { display: flex; align-items: flex-start; gap: 9px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--wa-border); background: #f7f8fa; cursor: pointer; }
+.attach-original-quality input { width: 16px; height: 16px; margin: 1px 0 0; accent-color: #008069; flex: none; cursor: pointer; }
+.attach-original-quality strong { display: block; font-size: 13px; font-weight: 650; color: #111b21; }
+.attach-original-quality small { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.45; color: #667781; }
 .attach-caption-field textarea { min-height: 74px; }
 .attach-uploading { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: #008069; }
 

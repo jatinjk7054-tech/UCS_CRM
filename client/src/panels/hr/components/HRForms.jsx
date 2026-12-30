@@ -9,7 +9,7 @@ import { resolveNgoBranding } from './forms/ngoBranding';
 
 const titleCase = (s) => (s || '').replace(/\b\w/g, c => c.toUpperCase());
 
-const PALETTE = ['#5B6B4E', '#B5603A', '#C08A2E', '#4F6472', '#7A5C7E', '#88693D'];
+const PALETTE = ['#1d4ed8', '#B5603A', '#C08A2E', '#4F6472', '#7A5C7E', '#88693D'];
 const avatarColorLocal = (name) => {
   let h = 0;
   for (const c of name) h = c.charCodeAt(0) + ((h << 5) - h);
@@ -22,7 +22,7 @@ const tint = (hex) => hex + '22';
 // an unsigned volunteer must drop below 100% and appear in "Incomplete forms".
 import { isSignatureSigned, signatureStatusPill, safeImgSrc, signatureSourceLabel } from '../signatureUtils';
 
-function formCompletion(w) {
+export function formCompletion(w) {
   const val = (v) => v && typeof v === 'string' && v.trim() !== '';
   const edu = (w.education || [])[0] || {};
   const fam = (w.family || [])[0] || {};
@@ -267,6 +267,39 @@ function EditableField({ label, value, onChange, type = 'text', options, textare
   );
 }
 
+function HlfField({ label, value, onChange, type = 'text', options, textarea, placeholder, wide, mono }) {
+  const cls = `${wide ? 'is-wide' : ''}${mono ? ' is-mono' : ''}`.trim();
+  return (
+    <label className={`hlf-field hlf-d-field${wide ? ' is-wide' : ''}`}>
+      <span className="hlf-field-label">{label}</span>
+      {options ? (
+        <select className={cls} value={value || ''} onChange={(e) => onChange(e.target.value)}>
+          <option value="">—</option>
+          {options.map((o) => (
+            <option key={o} value={o}>{o}</option>
+          ))}
+        </select>
+      ) : textarea ? (
+        <textarea
+          rows={textarea}
+          className={cls}
+          value={value || ''}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+        />
+      ) : (
+        <input
+          type={type}
+          className={cls}
+          value={value || ''}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+        />
+      )}
+    </label>
+  );
+}
+
 const IconUser = () => (<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>);
 const IconEdu = () => (<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>);
 const IconOrg = () => (<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>);
@@ -288,18 +321,18 @@ function findNgo(ngos, ngoId) {
   return ngos.find(n => String(n.id) === String(ngoId)) || null;
 }
 
-export default function HRForms() {
+export default function HRForms({ initialWorkerId = null, onBack = null } = {}) {
   const { fetchWorkers, fetchWorkerById, updateWorker, fetchNGOs } = useHR();
   const [workers, setWorkers] = useState([]);
   const [ngos, setNgos] = useState([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [viewMode, setViewMode] = useState('grid');
-  const [selectedWorker, setSelectedWorker] = useState(null);
+  const [selectedWorker, setSelectedWorker] = useState(initialWorkerId ? { id: initialWorkerId } : null);
   const [previewData, setPreviewData] = useState(null);
-  const [loadingPreview, setLoadingPreview] = useState(false);
+  const [loadingPreview, setLoadingPreview] = useState(!!initialWorkerId);
   const [showPrint, setShowPrint] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialWorkerId);
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState('');
@@ -314,8 +347,22 @@ export default function HRForms() {
   const photoInputRef = useRef(null);
 
   useEffect(() => {
-    fetchWorkers().then(setWorkers).catch((err) => console.error('API error:', err.message)).finally(() => setLoading(false));
     fetchNGOs().then(setNgos).catch((err) => console.error('API error:', err.message));
+    if (initialWorkerId) {
+      // Opened directly from the HR Forms directory: load this volunteer's
+      // record straight away so the form opens without a loading-grid flash.
+      let cancelled = false;
+      fetchWorkerById(initialWorkerId)
+        .then((data) => {
+          if (cancelled) return;
+          setPreviewData(data || null);
+          setForm(data ? JSON.parse(JSON.stringify(data)) : null);
+        })
+        .catch((err) => console.error('API error:', err.message))
+        .finally(() => { if (!cancelled) setLoadingPreview(false); });
+      return () => { cancelled = true; };
+    }
+    fetchWorkers().then(setWorkers).catch((err) => console.error('API error:', err.message)).finally(() => setLoading(false));
   }, []);
 
   // A stored photo_url can point at a file that no longer exists; fall back to
@@ -360,6 +407,7 @@ export default function HRForms() {
     setPreviewData(null);
     setForm(null);
     setSaveMsg('');
+    if (typeof onBack === 'function') onBack();
   };
 
   const cancelEdit = () => {
@@ -758,327 +806,396 @@ export default function HRForms() {
         </div>
       )}
 
-      {/* â”€â”€ FORM DETAIL VIEW â”€â”€ */}
-      {selectedWorker && (
-        <div className="card hrf-detail">
-          <div className="hrf-detail-top">
-            <button className="btn btn-icon" onClick={handleBack} aria-label="Back">
-              <ArrowLeft size={18} />
-            </button>
-            <div className="hrf-detail-id">
-              {d?.photo_url ? (
-                <img src={d.photo_url} alt="" style={{ width: 44, height: 44, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }} />
-              ) : (
-                <span className="hrf-avatar" style={{ background: tint(avatarColorLocal((f?.name || '').trim() || '?')), color: avatarColorLocal((f?.name || '').trim() || '?') }}>
-                  {initialsFn(f?.name || '')}
-                </span>
-              )}
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--ink)' }}>{f?.name || 'â€”'}</div>
-                <div style={{ fontSize: 12, color: 'var(--ink-soft)' }}>{deptLabel(f?.department) || 'â€”'}</div>
-              </div>
-            </div>
-            <div className="hrf-detail-actions">
-              <button className="btn" onClick={cancelEdit} disabled={saving}>Cancel</button>
-              <button className="btn btn-primary" onClick={save} disabled={saving}>
-                {saving ? 'Saving...' : 'Save Changes'}
-              </button>
-              <button className="btn hrf-print-btn" onClick={() => setShowPrint(true)}>Print All Forms</button>
-            </div>
-          </div>
+            {/* ── FORM DETAIL VIEW (redesigned) ── */}
+      {selectedWorker && (() => {
+        const GENDERS = ['Male', 'Female', 'Other'];
+        const MARITAL = ['Single', 'Married', 'Divorced', 'Widowed'];
+        const personName = f?.name || d?.name || 'Volunteer';
+        const personInitials = initialsFn(personName) || '—';
+        const dept = f?.department ? deptLabel(f.department) : '';
+        const ngoRec = findNgo(ngos, f?.ngo_id || d?.ngo_id);
+        const ngoCode = ngoRec?.code || f?.ngo_code || d?.ngo_code || '';
+        const comp = f ? formCompletion(f) : { pct: 0, filled: 0, total: 0 };
+        const val = (v) => !!(v && typeof v === 'string' && v.trim() !== '');
+        const personalFilled = f
+          ? [f.name, f.father_husband_name, f.address, f.phone, f.dob, f.marital_status, f.email, f.gender, f.aadhar_number, f.pan_number].filter(val).length
+          : 0;
+        const eduOk = !!(f && (f.education || []).some(e => val(e.degree) && val(e.institution)));
+        const famOk = !!(f && (f.family || []).some(fm => val(fm.name)) && val(f.bank_name) && val(f.account_number));
+        const signedOk = !!(f && isSignatureSigned(f));
+        const sigStatus = signatureStatusPill(d || {});
+        const sigPillClass = sigStatus.label === 'Signed' ? 'is-sky' : sigStatus.label === 'Draft' ? 'is-amber' : 'is-amber';
+        const bankComplete = !!(f && val(f.bank_name) && val(f.account_number) && val(f.ifsc_code));
 
-          <div className="hrf-detail-nav">
-            {SECTIONS.map((s) => (
-              <button key={s.id} className={'hrf-nav-item' + (activeSection === s.id ? ' active' : '')} onClick={() => scrollToSection(s.id)}>
-                {s.icon}<span>{s.label}</span>
-              </button>
-            ))}
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 260px', gap: 16, alignItems: 'start' }}>
-            <div className="hrf-detail-body" ref={contentRef} onScroll={onContentScroll}>
-            {saveMsg && (
-              <div style={{ padding: '10px 14px', marginBottom: 18, borderRadius: 'var(--radius-sm)', fontSize: 13, fontWeight: 600, background: saveMsg.startsWith('Error') ? 'rgba(220,38,38,0.1)' : 'rgba(22,163,74,0.12)', color: saveMsg.startsWith('Error') ? '#b91c1c' : '#166534' }}>
-                {saveMsg}
-              </div>
-            )}
-            {loadingPreview ? (
-              <div style={{ textAlign: 'center', padding: 48, color: 'var(--ink-soft)' }}>Loading...</div>
-            ) : d && f ? (
-              <>
-                {/* Personal Details */}
-                <section className="hrf-section" id="hrf-personal" ref={(el) => (sectionRefs.current['personal'] = el)}>
-                  <div className="hrf-section-title">
-                    <span className="hrf-section-icon"><IconUser /></span>
-                    <h3>Personal Details</h3>
+        if (loadingPreview || !d || !f) {
+          return (
+            <div className="hlf-detail" aria-busy="true" aria-label="Loading joining form">
+              <div className="hlf-d-header">
+                <div className="hlf-d-header-id">
+                  <span className="hlf-sk" style={{ width: 36, height: 36, borderRadius: 8 }} />
+                  <span className="hlf-sk" style={{ width: 44, height: 44, borderRadius: 999 }} />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <span className="hlf-sk" style={{ width: 180, height: 16 }} />
+                    <span className="hlf-sk" style={{ width: 130, height: 10 }} />
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 16, padding: '10px 12px', border: '1px solid var(--line)', borderRadius: 'var(--radius-sm)', background: 'var(--sand)' }}>
-                    <div style={{ width: 72, height: 72, borderRadius: 16, overflow: 'hidden', border: '1px solid var(--line)', background: '#fff', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                </div>
+                <div className="hlf-d-header-actions">
+                  <span className="hlf-sk" style={{ width: 76, height: 32, borderRadius: 8 }} />
+                  <span className="hlf-sk" style={{ width: 124, height: 32, borderRadius: 8 }} />
+                  <span className="hlf-sk" style={{ width: 136, height: 32, borderRadius: 8 }} />
+                </div>
+              </div>
+              <div className="hlf-d-layout">
+                <div className="hlf-d-col">
+                  {[0, 1].map((i) => (
+                    <div key={i} className="hlf-d-section">
+                      <div className="hlf-d-sec-head">
+                        <div className="hlf-d-sec-title">
+                          <span className="hlf-sk" style={{ width: 32, height: 32, borderRadius: 8 }} />
+                          <span className="hlf-sk" style={{ width: 140, height: 14 }} />
+                        </div>
+                        <span className="hlf-sk" style={{ width: 92, height: 20, borderRadius: 999 }} />
+                      </div>
+                      <span className="hlf-sk" style={{ width: '100%', height: 72, borderRadius: 12 }} />
+                      <div className="hlf-d-grid2">
+                        {Array.from({ length: 6 }).map((_, j) => (
+                          <div key={j} className="hlf-field">
+                            <span className="hlf-sk" style={{ width: 80, height: 10 }} />
+                            <span className="hlf-sk" style={{ width: '100%', height: 34, borderRadius: 8 }} />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="hlf-d-col">
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className="hlf-d-section">
+                      <span className="hlf-sk" style={{ width: 120, height: 10 }} />
+                      <span className="hlf-sk" style={{ width: '100%', height: 10, borderRadius: 999 }} />
+                      <span className="hlf-sk" style={{ width: 160, height: 10 }} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        }
+
+        return (
+          <div className="hlf-detail">
+            {/* Contextual detail header */}
+            <header className="hlf-d-header">
+              <div className="hlf-d-header-id">
+                <button type="button" className="hlf-d-back" onClick={handleBack} aria-label="Back to Letters & Forms">
+                  <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                </button>
+                <span className="hlf-d-avatar">{personInitials}</span>
+                <div className="hlf-d-title">
+                  <div className="hlf-d-title-row">
+                    <h1>{personName}</h1>
+                    {dept && <span className="hlf-d-pill is-sky">{dept}</span>}
+                  </div>
+                  <span className="hlf-d-sub">Volunteer Joining Form{ngoCode ? ` · ${ngoCode}` : ''}</span>
+                </div>
+              </div>
+              <div className="hlf-d-header-actions">
+                <button type="button" className="hlf-d-btn is-primary" onClick={save} disabled={saving}>
+                  <span className="material-symbols-outlined" aria-hidden="true">save</span>
+                  <span>{saving ? 'Saving...' : 'Save Changes'}</span>
+                </button>
+                <button type="button" className="hlf-d-btn" onClick={() => setShowPrint(true)}>
+                  <span className="material-symbols-outlined" aria-hidden="true">print</span>
+                  <span>Print</span>
+                </button>
+              </div>
+            </header>
+
+            {saveMsg && (
+              <p className={`hlf-d-toast${saveMsg.startsWith('Error') ? ' is-error' : ''}`} role="status">{saveMsg}</p>
+            )}
+
+            {/* 7 / 5 asymmetric layout */}
+            <div className="hlf-d-layout">
+              {/* Left column: Personal, Education, Family */}
+              <div className="hlf-d-col">
+                {/* Personal Details */}
+                <section id="sec-personal" className="hlf-d-section" aria-labelledby="heading-personal">
+                  <div className="hlf-d-sec-head">
+                    <div className="hlf-d-sec-title">
+                      <span className="hlf-d-sec-ico"><span className="material-symbols-outlined" aria-hidden="true">person</span></span>
+                      <h2 id="heading-personal">Personal Details</h2>
+                    </div>
+                    <span className="hlf-d-pill is-sky">{personalFilled} of 10 filled</span>
+                  </div>
+
+                  <div className="hlf-d-photo-row">
+                    <div className="hlf-d-photo">
                       {d.photo_url && !photoErr ? (
-                        <img src={d.photo_url} alt={d.name || 'Volunteer'} onError={() => setPhotoErr(true)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        <img src={d.photo_url} alt={d.name || 'Volunteer'} onError={() => setPhotoErr(true)} />
                       ) : (
-                        <span style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink-soft)' }}>{initialsFn(d.name || '')}</span>
+                        <span className="hlf-d-photo-initials">{personInitials}</span>
                       )}
                     </div>
-                    <div>
+                    <div className="hlf-d-photo-copy">
                       <input ref={photoInputRef} type="file" accept="image/png,image/jpeg" style={{ display: 'none' }} onChange={handlePhotoSelect} />
-                      <button type="button" className="btn btn-sm" onClick={() => photoInputRef.current?.click()} disabled={photoUploading}>
-                        {photoUploading ? 'Uploading\u2026' : d.photo_url ? 'Replace photo' : 'Upload photo'}
+                      <button type="button" className="hlf-d-btn is-sm" onClick={() => photoInputRef.current?.click()} disabled={photoUploading}>
+                        <span className="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+                        <span>{photoUploading ? 'Uploading…' : d.photo_url ? 'Replace photo' : 'Upload photo'}</span>
                       </button>
-                      <div style={{ fontSize: 12, color: 'var(--ink-soft)', marginTop: 6 }}>
-                        PNG or JPG. This photo is printed on the joining form.
-                      </div>
+                      <span className="hlf-d-hint">PNG or JPG. This photo is printed on the joining form.</span>
                     </div>
                   </div>
-                  <div className="hrf-grid">
-                    <EditableField label="Full Name" value={f.name} onChange={setField('name')} />
-                    <EditableField label="Email" value={f.email} onChange={setField('email')} />
-                    <EditableField label="Phone" value={f.phone} onChange={setField('phone')} />
-                    <EditableField label="Alt. Phone" value={f.alternate_phone} onChange={setField('alternate_phone')} />
-                    <EditableField label="Father / Husband Name" value={f.father_husband_name} onChange={setField('father_husband_name')} />
-                    <EditableField label="Gender" value={f.gender} onChange={setField('gender')} options={GENDERS} />
-                    <EditableField label="Date of Birth" type="date" value={f.dob ? f.dob.slice(0, 10) : ''} onChange={setField('dob')} />
-                    <EditableField label="Marital Status" value={f.marital_status} onChange={setField('marital_status')} options={MARITAL} />
-                    <EditableField label="PAN Number" value={f.pan_number} onChange={setField('pan_number')} />
-                    <EditableField label="Aadhaar Number" value={f.aadhar_number} onChange={setField('aadhar_number')} />
-                    <EditableField label="Address" value={f.address} onChange={setField('address')} textarea={2} wide />
-                    <EditableField label="City" value={f.city} onChange={setField('city')} />
-                    <EditableField label="State" value={f.state} onChange={setField('state')} />
-                    <EditableField label="Pincode" value={f.pincode} onChange={setField('pincode')} />
-                    <EditableField label="Permanent Address" value={f.permanent_address} onChange={setField('permanent_address')} textarea={2} wide />
+
+                  <div className="hlf-d-grid2">
+                    <HlfField label="Full Name" value={f.name} onChange={setField('name')} />
+                    <HlfField label="Email" type="email" value={f.email} onChange={setField('email')} />
+                    <HlfField label="Phone" type="tel" value={f.phone} onChange={setField('phone')} />
+                    <HlfField label="Alt. Phone" type="tel" value={f.alternate_phone} onChange={setField('alternate_phone')} placeholder="Optional alternate number" />
+                    <HlfField label="Father / Husband Name" value={f.father_husband_name} onChange={setField('father_husband_name')} />
+                    <HlfField label="Gender" value={f.gender} onChange={setField('gender')} options={GENDERS} />
+                    <HlfField label="Date of Birth" type="date" value={f.dob ? String(f.dob).slice(0, 10) : ''} onChange={setField('dob')} />
+                    <HlfField label="Marital Status" value={f.marital_status} onChange={setField('marital_status')} options={MARITAL} />
+                    <HlfField label="PAN Number" mono value={f.pan_number} onChange={setField('pan_number')} wide />
+                    <HlfField label="Aadhaar Number" value={f.aadhar_number} onChange={setField('aadhar_number')} />
+                    <HlfField label="City" value={f.city} onChange={setField('city')} />
+                    <HlfField label="State" value={f.state} onChange={setField('state')} />
+                    <HlfField label="Pincode" value={f.pincode} onChange={setField('pincode')} />
+                    <HlfField label="Address" value={f.address} onChange={setField('address')} textarea={2} wide />
+                    <HlfField label="Permanent Address" value={f.permanent_address} onChange={setField('permanent_address')} textarea={2} wide />
+                    {d.correspondence && (
+                      <>
+                        <HlfField label="Correspondence Address" value={f.correspondence?.address} onChange={setCorrField('address')} textarea={2} wide />
+                        <HlfField label="Correspondence City" value={f.correspondence?.city} onChange={setCorrField('city')} />
+                        <HlfField label="Correspondence State" value={f.correspondence?.state} onChange={setCorrField('state')} />
+                        <HlfField label="Correspondence Pincode" value={f.correspondence?.pincode} onChange={setCorrField('pincode')} />
+                      </>
+                    )}
                   </div>
-                  {d.correspondence && (
-                    <>
-                      <div className="hrf-section-title" style={{ marginTop: 20 }}>
-                        <span className="hrf-section-icon" style={{ background: 'var(--clay-soft)', color: 'var(--clay)' }}><IconOrg /></span>
-                        <h3>Correspondence Address</h3>
-                      </div>
-                      <div className="hrf-grid">
-                        <EditableField label="Address" value={f.correspondence?.address} onChange={setCorrField('address')} textarea={2} wide />
-                        <EditableField label="City" value={f.correspondence?.city} onChange={setCorrField('city')} />
-                        <EditableField label="State" value={f.correspondence?.state} onChange={setCorrField('state')} />
-                        <EditableField label="Pincode" value={f.correspondence?.pincode} onChange={setCorrField('pincode')} />
-                      </div>
-                    </>
-                  )}
                 </section>
 
                 {/* Education */}
-                <section className="hrf-section" id="hrf-education" ref={(el) => (sectionRefs.current['education'] = el)}>
-                  <div className="hrf-section-title">
-                    <span className="hrf-section-icon"><IconEdu /></span>
-                    <h3>Education</h3>
-                    <span className="hrf-section-count">{f.education?.length || 0}</span>
-                    <button className="hrf-add" onClick={addArrayItem('education')}><Plus size={13} /> Add</button>
-                  </div>
-                  {!f.education || f.education.length === 0 ? (
-                    <div className="hrf-empty">No education entries yet. Click â€œAddâ€ to include qualification details.</div>
-                  ) : f.education.map((e, i) => (
-                    <div key={i} className="hrf-entry">
-                      <div className="hrf-entry-head">
-                        <span className="hrf-entry-title"><IconEdu /> Entry {i + 1}</span>
-                        <button className="btn btn-icon" onClick={() => removeArrayItem('education')(i)} aria-label="Remove entry" style={{ color: '#dc2626' }}><Trash size={15} /></button>
-                      </div>
-                      <div className="hrf-grid">
-                        <EditableField label="Degree" value={e.degree} onChange={(v) => setArrayItem('education')(i, 'degree', v)} />
-                        <EditableField label="Institution" value={e.institution} onChange={(v) => setArrayItem('education')(i, 'institution', v)} />
-                        <EditableField label="University" value={e.university} onChange={(v) => setArrayItem('education')(i, 'university', v)} />
-                        <EditableField label="Year of Passing" value={e.year_of_passing || e.year || ''} onChange={(v) => setArrayItem('education')(i, 'year_of_passing', v)} />
-                        <EditableField label="From Year" value={e.from_year} onChange={(v) => setArrayItem('education')(i, 'from_year', v)} />
-                        <EditableField label="To Year" value={e.to_year} onChange={(v) => setArrayItem('education')(i, 'to_year', v)} />
-                        <EditableField label="Percentage / Grade" value={e.percentage} onChange={(v) => setArrayItem('education')(i, 'percentage', v)} wide />
-                      </div>
+                <section id="sec-education" className="hlf-d-section" aria-labelledby="heading-education">
+                  <div className="hlf-d-sec-head">
+                    <div className="hlf-d-sec-title">
+                      <span className="hlf-d-sec-ico"><span className="material-symbols-outlined" aria-hidden="true">school</span></span>
+                      <h2 id="heading-education">Education</h2>
+                      <span className="hlf-d-count">{(f.education || []).length}</span>
                     </div>
-                  ))}
+                    <button type="button" className="hlf-d-add" onClick={addArrayItem('education')}>
+                      <span className="material-symbols-outlined" aria-hidden="true">add</span>
+                      <span>Add</span>
+                    </button>
+                  </div>
+                  <div className="hlf-d-entries">
+                    {!f.education || f.education.length === 0 ? (
+                      <div className="hlf-d-empty">No education entries yet. Click “Add” to include qualification details.</div>
+                    ) : f.education.map((e, i) => (
+                      <div key={i} className="hlf-d-entry">
+                        <div className="hlf-d-entry-head">
+                          <span className="hlf-d-entry-title">
+                            <span className="material-symbols-outlined" aria-hidden="true">school</span>
+                            <span>Entry {i + 1}</span>
+                          </span>
+                          <button type="button" className="hlf-d-remove" aria-label="Remove education entry" onClick={() => removeArrayItem('education')(i)}>
+                            <span className="material-symbols-outlined" aria-hidden="true">delete</span>
+                          </button>
+                        </div>
+                        <div className="hlf-d-grid2">
+                          <HlfField label="Degree" value={e.degree} onChange={(v) => setArrayItem('education')(i, 'degree', v)} />
+                          <HlfField label="Institution" value={e.institution} onChange={(v) => setArrayItem('education')(i, 'institution', v)} />
+                          <HlfField label="University" value={e.university} onChange={(v) => setArrayItem('education')(i, 'university', v)} />
+                          <HlfField label="Year of Passing" value={e.year_of_passing || e.year || ''} onChange={(v) => setArrayItem('education')(i, 'year_of_passing', v)} />
+                          <HlfField label="From Year" value={e.from_year} onChange={(v) => setArrayItem('education')(i, 'from_year', v)} />
+                          <HlfField label="To Year" value={e.to_year} onChange={(v) => setArrayItem('education')(i, 'to_year', v)} />
+                          <HlfField label="Percentage / Grade" value={e.percentage} onChange={(v) => setArrayItem('education')(i, 'percentage', v)} wide />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+
+              {/* Right column: Progress, Quick actions, Signature, Organizations, Bank, Family */}
+              <aside className="hlf-d-col hlf-d-aside" aria-label="Form progress, quick actions, signature, organizations, and bank">
+                {/* Form Progress */}
+                <section className="hlf-d-section is-progress" aria-label="Form progress">
+                  <div className="hlf-d-progress-top">
+                    <span className="hlf-d-kicker">FORM PROGRESS</span>
+                    <span className="hlf-d-pct">{comp.pct}%</span>
+                  </div>
+                  <div className="hlf-d-progress-track"><span style={{ width: `${comp.pct}%` }} /></div>
+                  <span className="hlf-d-progress-count">{comp.filled} of {comp.total} fields completed</span>
+                  <div className="hlf-d-checklist">
+                    {[
+                      { label: 'Personal Details', done: personalFilled === 10 },
+                      { label: 'Education & Experience', done: eduOk },
+                      { label: 'Family & Bank', done: famOk },
+                      { label: 'Signed Declaration', done: signedOk },
+                    ].map((item) => (
+                      <div key={item.label} className="hlf-d-check">
+                        <span>{item.label}</span>
+                        <span className={`material-symbols-outlined ${item.done ? 'is-done' : 'is-pending'}`} aria-hidden="true">
+                          {item.done ? 'check_circle' : 'pending'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Declaration & Signature */}
+                <section id="sec-signature" className="hlf-d-section is-signature" aria-labelledby="heading-signature">
+                  <div className="hlf-d-sec-head is-tight">
+                    <div className="hlf-d-sec-title">
+                      <span className="material-symbols-outlined is-primary-ico" aria-hidden="true">draw</span>
+                      <h2 id="heading-signature">Declaration &amp; Signature</h2>
+                    </div>
+                    <span className={`hlf-d-pill ${sigPillClass}`}>{sigStatus.label}</span>
+                  </div>
+                  <div className="hlf-d-sig-box">
+                    {d.signature_url ? (
+                      <img src={safeImgSrc(d.signature_url)} alt="Volunteer signature" />
+                    ) : (
+                      <>
+                        <span className="material-symbols-outlined" aria-hidden="true">ink_pen</span>
+                        <p>No signature captured yet. Upload a signed image below.</p>
+                      </>
+                    )}
+                  </div>
+                  {d.signature_url && (
+                    <div className="hlf-d-sig-meta">
+                      {d.signature_signed_at && (
+                        <span>Signed: {new Date(d.signature_signed_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                      )}
+                      {d.signature_source && <span>Via: {signatureSourceLabel(d.signature_source) || d.signature_source}</span>}
+                    </div>
+                  )}
+                  {sigStatus.label === 'Draft' && (
+                    <p className="hlf-d-sig-note">Captured but not yet submitted, so it is kept out of printed forms.</p>
+                  )}
+                  <input ref={sigInputRef} type="file" accept="image/png,image/jpeg" style={{ display: 'none' }} onChange={handleSigSelect} />
+                  <button
+                    type="button" className="hlf-d-upload-btn"
+                    onClick={() => sigInputRef.current?.click()}
+                    disabled={sigUploading || sigDeleting}
+                  >
+                    <span className="material-symbols-outlined" aria-hidden="true">upload</span>
+                    <span>{sigUploading ? 'Uploading…' : d.signature_url ? 'Replace signature' : 'Upload signature'}</span>
+                  </button>
+                  {d.signature_url && (
+                    <button
+                      type="button" className="hlf-d-delete-btn"
+                      onClick={deleteSignature}
+                      disabled={sigUploading || sigDeleting}
+                    >
+                      {sigDeleting ? 'Deleting…' : 'Delete signature'}
+                    </button>
+                  )}
                 </section>
 
                 {/* Previous Organizations */}
-                <section className="hrf-section" id="hrf-organizations" ref={(el) => (sectionRefs.current['organizations'] = el)}>
-                  <div className="hrf-section-title">
-                    <span className="hrf-section-icon"><IconOrg /></span>
-                    <h3>Previous Organizations</h3>
-                    <span className="hrf-section-count">{f.previous_organizations?.length || 0}</span>
-                    <button className="hrf-add" onClick={addArrayItem('previous_organizations')}><Plus size={13} /> Add</button>
-                  </div>
-                  {!f.previous_organizations || f.previous_organizations.length === 0 ? (
-                    <div className="hrf-empty">No previous organizations recorded.</div>
-                  ) : f.previous_organizations.map((o, i) => (
-                    <div key={i} className="hrf-entry">
-                      <div className="hrf-entry-head">
-                        <span className="hrf-entry-title"><IconOrg /> Organization {i + 1}</span>
-                        <button className="btn btn-icon" onClick={() => removeArrayItem('previous_organizations')(i)} aria-label="Remove entry" style={{ color: '#dc2626' }}><Trash size={15} /></button>
-                      </div>
-                      <div className="hrf-grid">
-                        <EditableField label="Organization Name" value={o.organization_name || o.name} onChange={(v) => setArrayItem('previous_organizations')(i, 'organization_name', v)} />
-                        <EditableField label="Role / Designation" value={o.role || o.designation} onChange={(v) => setArrayItem('previous_organizations')(i, 'role', v)} />
-                        <EditableField label="From Year" value={o.from_year} onChange={(v) => setArrayItem('previous_organizations')(i, 'from_year', v)} />
-                        <EditableField label="To Year" value={o.to_year} onChange={(v) => setArrayItem('previous_organizations')(i, 'to_year', v)} />
-                      </div>
+                <section id="sec-organizations" className="hlf-d-section" aria-labelledby="heading-organizations">
+                  <div className="hlf-d-sec-head">
+                    <div className="hlf-d-sec-title">
+                      <span className="hlf-d-sec-ico"><span className="material-symbols-outlined" aria-hidden="true">work</span></span>
+                      <h2 id="heading-organizations">Previous Organizations</h2>
+                      <span className="hlf-d-count">{(f.previous_organizations || []).length}</span>
                     </div>
-                  ))}
-                </section>
-
-                {/* Family */}
-                <section className="hrf-section" id="hrf-family" ref={(el) => (sectionRefs.current['family'] = el)}>
-                  <div className="hrf-section-title">
-                    <span className="hrf-section-icon"><IconFam /></span>
-                    <h3>Family</h3>
-                    <span className="hrf-section-count">{f.family?.length || 0}</span>
-                    <button className="hrf-add" onClick={addArrayItem('family')}><Plus size={13} /> Add</button>
+                    <button type="button" className="hlf-d-add" onClick={addArrayItem('previous_organizations')}>
+                      <span className="material-symbols-outlined" aria-hidden="true">add</span>
+                      <span>Add</span>
+                    </button>
                   </div>
-                  {!f.family || f.family.length === 0 ? (
-                    <div className="hrf-empty">No family members recorded.</div>
-                  ) : f.family.map((fm, i) => (
-                    <div key={i} className="hrf-entry">
-                      <div className="hrf-entry-head">
-                        <span className="hrf-entry-title"><IconFam /> Member {i + 1}</span>
-                        <button className="btn btn-icon" onClick={() => removeArrayItem('family')(i)} aria-label="Remove entry" style={{ color: '#dc2626' }}><Trash size={15} /></button>
+                  <div className="hlf-d-entries">
+                    {!f.previous_organizations || f.previous_organizations.length === 0 ? (
+                      <div className="hlf-d-empty">No previous organizations recorded.</div>
+                    ) : f.previous_organizations.map((o, i) => (
+                      <div key={i} className="hlf-d-entry">
+                        <div className="hlf-d-entry-head">
+                          <span className="hlf-d-entry-title">
+                            <span className="material-symbols-outlined" aria-hidden="true">business_center</span>
+                            <span>Organization {i + 1}</span>
+                          </span>
+                          <button type="button" className="hlf-d-remove" aria-label="Remove organization entry" onClick={() => removeArrayItem('previous_organizations')(i)}>
+                            <span className="material-symbols-outlined" aria-hidden="true">delete</span>
+                          </button>
+                        </div>
+                        <div className="hlf-d-grid2">
+                          <HlfField label="Organization Name" value={o.organization_name || o.name} onChange={(v) => setArrayItem('previous_organizations')(i, 'organization_name', v)} wide />
+                          <HlfField label="Role / Designation" value={o.role || o.designation} onChange={(v) => setArrayItem('previous_organizations')(i, 'role', v)} wide />
+                          <HlfField label="From Year" value={o.from_year} onChange={(v) => setArrayItem('previous_organizations')(i, 'from_year', v)} />
+                          <HlfField label="To Year" value={o.to_year} onChange={(v) => setArrayItem('previous_organizations')(i, 'to_year', v)} />
+                        </div>
                       </div>
-                      <div className="hrf-grid">
-                        <EditableField label="Name" value={fm.name} onChange={(v) => setArrayItem('family')(i, 'name', v)} />
-                        <EditableField label="Relationship" value={fm.relationship} onChange={(v) => setArrayItem('family')(i, 'relationship', v)} />
-                        <EditableField label="Occupation" value={fm.occupation} onChange={(v) => setArrayItem('family')(i, 'occupation', v)} />
-                        <EditableField label="Phone" value={fm.phone} onChange={(v) => setArrayItem('family')(i, 'phone', v)} />
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </section>
 
                 {/* Bank Details */}
-                <section className="hrf-section" id="hrf-bank" ref={(el) => (sectionRefs.current['bank'] = el)}>
-                  <div className="hrf-section-title">
-                    <span className="hrf-section-icon"><IconBank /></span>
-                    <h3>Bank Details</h3>
+                <section id="sec-bank" className="hlf-d-section" aria-labelledby="heading-bank">
+                  <div className="hlf-d-sec-head">
+                    <div className="hlf-d-sec-title">
+                      <span className="hlf-d-sec-ico"><span className="material-symbols-outlined" aria-hidden="true">account_balance</span></span>
+                      <h2 id="heading-bank">Bank Details</h2>
+                    </div>
+                    <span className={`hlf-d-pill ${bankComplete ? 'is-sky' : 'is-amber'}`}>{bankComplete ? 'Verified' : 'Pending'}</span>
                   </div>
-                  <div className="hrf-grid">
-                    <EditableField label="Bank Name" value={f.bank_name} onChange={setField('bank_name')} />
-                    <EditableField label="Account Holder" value={f.account_holder_name} onChange={setField('account_holder_name')} />
-                    <EditableField label="IFSC Code" value={f.ifsc_code} onChange={setField('ifsc_code')} />
-                    <EditableField label="Account Number" value={f.account_number} onChange={setField('account_number')} />
+                  <div className="hlf-d-grid2">
+                    <HlfField label="Bank Name" value={f.bank_name} onChange={setField('bank_name')} />
+                    <HlfField label="IFSC Code" mono value={f.ifsc_code} onChange={setField('ifsc_code')} />
+                    <HlfField label="Account Holder" value={f.account_holder_name} onChange={setField('account_holder_name')} wide />
+                    <HlfField label="Account Number" mono value={f.account_number} onChange={setField('account_number')} wide />
                   </div>
                 </section>
 
-                {/* HR used to have to open a print preview to discover whether a
-                    volunteer had signed at all. The image itself stays captured
-                    by the volunteer; HR can only upload a replacement here on
-                    the volunteer's behalf (the admin endpoint records the
-                    "HR (on behalf)" source in the audit trail). */}
-                <section className="hrf-section" id="hrf-signature" ref={(el) => (sectionRefs.current['signature'] = el)}>
-                  <div className="hrf-section-title">
-                    <span className="hrf-section-icon"><Pencil /></span>
-                    <h3>Declaration &amp; Signature</h3>
-                    <span className="hrf-section-count" style={{ background: formSigStatus.chipBg, color: formSigStatus.chipFg }}>{formSigStatus.label}</span>
-                  </div>
-                  {d.signature_url ? (
-                    <>
-                      <div
-                        style={{
-                          border: '1px solid var(--line)', borderRadius: 'var(--radius-sm)',
-                          background: 'var(--sand)', padding: 16, minHeight: 84,
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        }}
-                      >
-                        <img
-                          src={safeImgSrc(d.signature_url)}
-                          alt="Volunteer signature"
-                          style={{ maxHeight: 64, maxWidth: '100%', objectFit: 'contain' }}
-                        />
-                      </div>
-                      <div className="hrf-grid" style={{ marginTop: 12 }}>
-                        <div className="detail-field">
-                          <span className="detail-label">Status</span>
-                          <span className="detail-value">{formSigStatus.label}</span>
-                        </div>
-                        <div className="detail-field">
-                          <span className="detail-label">Captured via</span>
-                          <span className="detail-value">{signatureSourceLabel(d.signature_source) || 'Not recorded'}</span>
-                        </div>
-                        <div className="detail-field">
-                          <span className="detail-label">Signed on</span>
-                          <span className="detail-value">
-                            {d.signature_signed_at
-                              ? new Date(d.signature_signed_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-                              : 'Not recorded'}
-                          </span>
-                        </div>
-                      </div>
-                      {formSigStatus.label === 'Draft' && (
-                        <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--ink-soft)' }}>
-                          Captured but not yet submitted, so it is kept out of printed forms.
-                        </p>
-                      )}
-                    </>
-                  ) : (
-                    <div className="hrf-empty">No signature captured yet. Upload a signed image below.</div>
-                  )}
-                  <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <input
-                      ref={sigInputRef}
-                      type="file"
-                      accept="image/png,image/jpeg"
-                      style={{ display: 'none' }}
-                      onChange={handleSigSelect}
-                    />
-                    <button
-                      type="button"
-                      className="btn btn-sm"
-                      onClick={() => sigInputRef.current?.click()}
-                      disabled={sigUploading || sigDeleting}
-                    >
-                      {sigUploading ? 'Uploading\u2026' : d.signature_url ? 'Replace signature' : 'Upload signature'}
+                {/* Family */}
+                <section id="sec-family" className="hlf-d-section" aria-labelledby="heading-family">
+                  <div className="hlf-d-sec-head">
+                    <div className="hlf-d-sec-title">
+                      <span className="hlf-d-sec-ico"><span className="material-symbols-outlined" aria-hidden="true">diversity_3</span></span>
+                      <h2 id="heading-family">Family</h2>
+                      <span className="hlf-d-count">{(f.family || []).length}</span>
+                    </div>
+                    <button type="button" className="hlf-d-add" onClick={addArrayItem('family')}>
+                      <span className="material-symbols-outlined" aria-hidden="true">add</span>
+                      <span>Add</span>
                     </button>
-                    {d.signature_url && (
-                      <button
-                        type="button"
-                        className="btn btn-sm"
-                        onClick={deleteSignature}
-                        disabled={sigUploading || sigDeleting}
-                        style={{ color: '#b91c1c', borderColor: '#fecaca' }}
-                      >
-                        {sigDeleting ? 'Deleting\u2026' : 'Delete signature'}
-                      </button>
-                    )}
-                    <span style={{ fontSize: 12, color: 'var(--ink-soft)' }}>
-                      PNG or JPG image of the signed signature
-                    </span>
+                  </div>
+                  <div className="hlf-d-entries">
+                    {!f.family || f.family.length === 0 ? (
+                      <div className="hlf-d-empty">No family members recorded.</div>
+                    ) : f.family.map((fm, i) => (
+                      <div key={i} className="hlf-d-entry">
+                        <div className="hlf-d-entry-head">
+                          <span className="hlf-d-entry-title">
+                            <span className="material-symbols-outlined" aria-hidden="true">group</span>
+                            <span>Member {i + 1}</span>
+                          </span>
+                          <button type="button" className="hlf-d-remove" aria-label="Remove family member" onClick={() => removeArrayItem('family')(i)}>
+                            <span className="material-symbols-outlined" aria-hidden="true">delete</span>
+                          </button>
+                        </div>
+                        <div className="hlf-d-grid2">
+                          <HlfField label="Name" value={fm.name} onChange={(v) => setArrayItem('family')(i, 'name', v)} />
+                          <HlfField label="Relationship" value={fm.relationship} onChange={(v) => setArrayItem('family')(i, 'relationship', v)} />
+                          <HlfField label="Occupation" value={fm.occupation} onChange={(v) => setArrayItem('family')(i, 'occupation', v)} />
+                          <HlfField label="Phone" type="tel" value={fm.phone} onChange={(v) => setArrayItem('family')(i, 'phone', v)} />
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </section>
-              </>
-            ) : null}
-          </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, position: 'sticky', top: 0 }}>
-              <div className="card" style={{ padding: 16 }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-soft)', textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 8 }}>Form Progress</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                  <span style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)' }}>{f ? formCompletion(f).pct + '%' : '\u2014'}</span>
-                </div>
-                <div style={{ height: 6, borderRadius: 99, background: 'var(--line)', overflow: 'hidden', marginBottom: 8 }}>
-                  <div style={{ width: (f ? formCompletion(f).pct : 0) + '%', height: '100%', borderRadius: 99, background: (f && formCompletion(f).pct === 100) ? '#166534' : (f && formCompletion(f).pct >= 60) ? '#2385f5' : '#c08a2e' }} />
-                </div>
-                <div style={{ fontSize: 11, color: 'var(--ink-soft)' }}>{f ? formCompletion(f).filled + ' of ' + formCompletion(f).total + ' fields completed' : ''}</div>
-              </div>
-              <div className="card" style={{ padding: 12 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-soft)', textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 8 }}>Quick Actions</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>
-                  <button className="btn btn-sm" onClick={() => contentRef.current && contentRef.current.scrollTo({ top: 0, behavior: 'smooth' })} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '8px 4px', fontSize: 11, fontWeight: 600 }}>
-                    <span>View</span>
-                  </button>
-                  <button className="btn btn-sm" onClick={() => setShowPrint(true)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '8px 4px', fontSize: 11, fontWeight: 600 }}>
-                    <span>Print</span>
-                  </button>
-                  <button className="btn btn-sm" onClick={cancelEdit} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '8px 4px', fontSize: 11, fontWeight: 600 }}>
-                    <span>Reset</span>
-                  </button>
-                </div>
-              </div>
+              </aside>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* â”€â”€ PRINT OVERLAY â”€â”€ */}
       {showPrint && previewData && (
         <PrintForms
+          autoPrint
+          printOnly
           data={{
             personal: {
               fullName: previewData.name || '',

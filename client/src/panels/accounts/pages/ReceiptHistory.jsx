@@ -788,7 +788,7 @@ export default function ReceiptHistory() {
               onClick={handleDownloadReceipts}
               disabled={todayDownloading}
               title="Download the receipt PDFs for this filter"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 34, padding: '0 12px', borderRadius: 10, border: '1px solid var(--line)', background: '#fff', color: '#5B6B4E', fontSize: 12, fontWeight: 700, cursor: todayDownloading ? 'wait' : 'pointer', whiteSpace: 'nowrap', opacity: todayDownloading ? 0.6 : 1 }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 34, padding: '0 12px', borderRadius: 10, border: '1px solid var(--line)', background: '#fff', color: '#1d4ed8', fontSize: 12, fontWeight: 700, cursor: todayDownloading ? 'wait' : 'pointer', whiteSpace: 'nowrap', opacity: todayDownloading ? 0.6 : 1 }}
             >
               <Download size={14} /> {todayDownloading ? 'Zipping…' : 'Download Receipts'}
             </button>
@@ -818,7 +818,7 @@ export default function ReceiptHistory() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--ink-soft)' }}>Type</span>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {[{ k: 'suspense', l: 'Suspense', c: '#dc2626' }, { k: 'pg', l: 'PG', c: '#2563eb' }, { k: 'library', l: 'Library', c: '#0f766e' }].map(tab => {
+              {[{ k: 'suspense', l: 'Suspense', c: '#dc2626' }, { k: 'pg', l: 'PG', c: '#2563eb' }, { k: 'library', l: 'Library', c: '#0284c7' }].map(tab => {
                 const active = tab.k === 'suspense' ? suspenseMode : tab.k === 'pg' ? pgMode : libraryMode
                 return (
                   <button key={tab.k} type="button" onClick={() => {

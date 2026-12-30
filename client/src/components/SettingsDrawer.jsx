@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUcs } from '../store';
 import ChangePasswordModal from './ChangePasswordModal';
@@ -8,6 +8,15 @@ export default function SettingsDrawer({ open, onClose, themes, themeName, onThe
   const [showChangePassword, setShowChangePassword] = useState(false);
   const navigate = useNavigate();
   const { user } = useUcs();
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') { onClose?.(); setView(null); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -22,13 +31,13 @@ export default function SettingsDrawer({ open, onClose, themes, themeName, onThe
       <div className="modal-overlay" onClick={() => { onClose(); setView(null); }} style={{ zIndex: 200 }} />
       <div style={{
         position: 'fixed', top: 0, right: 0, bottom: 0, width: drawerWidth,
-        background: 'var(--card-bg)', zIndex: 201,
+        background: 'var(--card-bg, #ffffff)', color: 'var(--ink, #0f172a)', zIndex: 201,
         boxShadow: '-4px 0 24px rgba(0,0,0,.1)',
         display: 'flex', flexDirection: 'column',
         transition: 'width .2s ease',
         animation: 'slideInRight .2s ease'
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '16px 18px', borderBottom: '1px solid var(--line)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '16px 18px', borderBottom: '1px solid var(--line, #e2e8f0)' }}>
           {isSubView && (
             <button className="btn btn-sm btn-icon" onClick={() => setView(null)} style={{ padding: 4 }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>

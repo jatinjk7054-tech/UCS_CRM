@@ -711,7 +711,7 @@ export default function PgRenters() {
       </div>
 
       <div className="stat-grid" style={{ marginBottom: 16 }}>
-        <StatCard icon={<Users size={20} />} label="Active renters" value={stats.active} color="#0f766e" />
+        <StatCard icon={<Users size={20} />} label="Active renters" value={stats.active} color="#0284c7" />
         <StatCard icon={<Wallet size={20} />} label="Deposit held" value={formatMoney(stats.depositHeld)} sub="Refundable when they leave" color="#1d4ed8" />
         <StatCard icon={<ArrowDownLeft size={20} />} label="Rent collected this month" value={formatMoney(stats.rentThisMonth)} color="#15803d" />
         <StatCard icon={<BedDouble size={20} />} label="Rent pending this month" value={stats.pending} sub="Active renters not paid yet" color="#b45309" />

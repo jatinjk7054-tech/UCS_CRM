@@ -286,7 +286,7 @@ function DispositionTimer() {
   else if (urgent) tone = 'urgent';
   else if (warn) tone = 'warn';
 
-  const color = tone === 'urgent' ? '#DC2626' : tone === 'warn' ? '#B45309' : tone === 'live' ? '#0369A1' : '#64748B';
+  const color = tone === 'urgent' ? '#DC2626' : tone === 'warn' ? '#B45309' : tone === 'live' ? '#0284c7' : '#64748B';
   const border = tone === 'urgent' ? '#FCA5A5' : tone === 'warn' ? '#FCD34D' : tone === 'live' ? '#BAE6FD' : 'var(--line, #e2e8f0)';
 
   const label = isIdle ? 'Idle'
@@ -1320,7 +1320,7 @@ useEffect(() => onFroAction((action) => {
                               { label: 'Connected (D)', value: statsData.dash.daily_connected, color: '#8b5cf6' },
                               { label: 'Verified', value: '₹' + Number(statsData.dash.verified_month_amount || 0).toLocaleString('en-IN'), color: '#16a34a' },
                               { label: 'Unverified', value: '₹' + Number(statsData.dash.unverified_month_amount || 0).toLocaleString('en-IN'), color: '#ef4444' },
-                              { label: 'Active Donors', value: statsData.dash.active_donors || 0, color: '#5B6B4E' },
+                              { label: 'Active Donors', value: statsData.dash.active_donors || 0, color: '#1d4ed8' },
                               { label: 'Total', value: '₹' + Number(statsData.dash.total_donations || 0).toLocaleString('en-IN'), color: '#B5603A' },
                             ].map(s => (
                               <div key={s.label} style={{ background: 'var(--card-bg)', borderRadius: 'var(--radius-sm)', padding: '12px 14px', boxShadow: 'var(--shadow)' }}>

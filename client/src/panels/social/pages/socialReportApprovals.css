@@ -8,8 +8,8 @@
   display: flex; align-items: flex-end; justify-content: space-between;
   flex-wrap: wrap; gap: 12px; margin-bottom: 14px;
 }
-.sra-title { margin: 0; font-size: 20px; font-weight: 700; color: var(--ink, #1a1a2e); }
-.sra-sub { margin: 4px 0 0; font-size: 13px; color: var(--ink-soft, #64748b); }
+.sra-title { margin: 0; font-size: clamp(16px, 14.711px + 0.331vw, 20px); font-weight: 700; color: var(--ink, #1a1a2e); }
+.sra-sub { margin: 4px 0 0; font-size: clamp(12px, 11.678px + 0.083vw, 13px); color: var(--ink-soft, #64748b); }
 .sra-live {
   display: inline-block; margin-left: 8px; font-size: 10px; font-weight: 700;
   text-transform: uppercase; letter-spacing: .4px; color: #fff; background: #22c55e;
@@ -21,7 +21,7 @@
 .sra-btn {
   min-height: 34px; padding: 6px 12px; border: 1px solid var(--line, #e5e7eb);
   border-radius: 8px; background: #fff; color: var(--ink, #1a1a2e); font-family: inherit;
-  font-size: 13px; font-weight: 500; cursor: pointer; transition: all .12s;
+  font-size: clamp(12px, 11.678px + 0.083vw, 13px); font-weight: 500; cursor: pointer; transition: all .12s;
 }
 .sra-btn:hover:not(:disabled) { background: #f3f4f6; }
 .sra-btn:disabled { opacity: .45; cursor: not-allowed; }
@@ -36,17 +36,17 @@
 }
 .sra-stat:hover { border-color: #cbd5e1; }
 .sra-stat.on { border-color: var(--primary, #6366f1); box-shadow: 0 0 0 2px rgba(99, 102, 241, .14); }
-.sra-stat-num { font-size: 22px; font-weight: 700; color: var(--ink, #1a1a2e); line-height: 1.1; }
+.sra-stat-num { font-size: clamp(18px, 16.711px + 0.331vw, 22px); font-weight: 700; color: var(--ink, #1a1a2e); line-height: 1.1; }
 .sra-stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: .4px; font-weight: 600; color: var(--ink-soft, #64748b); }
 
 .sra-alert {
   display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
   padding: 10px 12px; border: 1px solid #fde68a; background: #fffbeb; border-radius: 10px;
 }
-.sra-alert-text { font-size: 12px; font-weight: 600; color: #92400e; }
+.sra-alert-text { font-size: clamp(11px, 10.678px + 0.083vw, 12px); font-weight: 600; color: #92400e; }
 .sra-alert-btn {
   padding: 4px 10px; border: 1px solid #fcd34d; background: #fff; border-radius: 999px;
-  font-family: inherit; font-size: 12px; font-weight: 600; color: #92400e; cursor: pointer;
+  font-family: inherit; font-size: clamp(11px, 10.678px + 0.083vw, 12px); font-weight: 600; color: #92400e; cursor: pointer;
 }
 .sra-alert-btn:hover { background: #fef3c7; }
 
@@ -61,9 +61,9 @@
   border: none; background: transparent; cursor: pointer; font-family: inherit; text-align: left;
 }
 .sra-report-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-.sra-report-name { font-size: 14px; font-weight: 700; color: var(--ink, #1a1a2e); }
+.sra-report-name { font-size: clamp(11px, 10.033px + 0.248vw, 14px); font-weight: 700; color: var(--ink, #1a1a2e); }
 .sra-report-meta { font-size: 11px; color: var(--ink-soft, #64748b); }
-.sra-chev { flex-shrink: 0; font-size: 16px; color: var(--ink-soft, #94a3b8); font-weight: 700; }
+.sra-chev { flex-shrink: 0; font-size: clamp(13px, 12.033px + 0.248vw, 16px); color: var(--ink-soft, #94a3b8); font-weight: 700; }
 
 .sra-status {
   flex-shrink: 0; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
@@ -87,10 +87,10 @@
 .sra-reject:hover:not(:disabled) { background: #b91c1c; color: #fff; }
 .sra-reject.on { box-shadow: 0 0 0 2px rgba(220, 38, 38, .25); }
 
-.sra-saving { font-size: 12px; color: var(--ink-soft, #64748b); }
-.sra-muted { font-size: 13px; color: var(--ink-soft, #64748b); }
+.sra-saving { font-size: clamp(11px, 10.678px + 0.083vw, 12px); color: var(--ink-soft, #64748b); }
+.sra-muted { font-size: clamp(12px, 11.678px + 0.083vw, 13px); color: var(--ink-soft, #64748b); }
 .sra-empty {
-  padding: 28px 16px; text-align: center; font-size: 13px; color: var(--ink-soft, #6b7280);
+  padding: 28px 16px; text-align: center; font-size: clamp(12px, 11.678px + 0.083vw, 13px); color: var(--ink-soft, #6b7280);
   margin: 0; background: var(--card-bg, #fff); border: 1px solid var(--line, #e5e7eb); border-radius: 12px;
 }
 
@@ -102,7 +102,7 @@
 .sra-note-label {
   font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: #991b1b;
 }
-.sra-note-text { font-size: 13px; color: #7f1d1d; white-space: pre-wrap; word-break: break-word; }
+.sra-note-text { font-size: clamp(12px, 11.678px + 0.083vw, 13px); color: #7f1d1d; white-space: pre-wrap; word-break: break-word; }
 
 /* Reject modal — the reviewer types a query / suggestion before rejecting. */
 .sra-modal-overlay {
@@ -113,15 +113,15 @@
   width: 100%; max-width: 480px; background: #fff; border-radius: 14px; padding: 20px;
   box-shadow: 0 20px 40px rgba(15, 23, 42, .25);
 }
-.sra-modal-title { margin: 0 0 6px; font-size: 17px; font-weight: 700; color: var(--ink, #1a1a2e); }
-.sra-modal-sub { margin: 0 0 14px; font-size: 13px; color: var(--ink-soft, #64748b); line-height: 1.5; }
+.sra-modal-title { margin: 0 0 6px; font-size: clamp(14px, 13.033px + 0.248vw, 17px); font-weight: 700; color: var(--ink, #1a1a2e); }
+.sra-modal-sub { margin: 0 0 14px; font-size: clamp(12px, 11.678px + 0.083vw, 13px); color: var(--ink-soft, #64748b); line-height: 1.5; }
 .sra-modal-label {
-  display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; color: var(--ink, #1a1a2e);
+  display: block; margin-bottom: 6px; font-size: clamp(11px, 10.678px + 0.083vw, 12px); font-weight: 600; color: var(--ink, #1a1a2e);
 }
 .sra-modal-optional { font-weight: 500; color: var(--ink-soft, #94a3b8); }
 .sra-modal-input {
   width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line, #e5e7eb);
-  border-radius: 10px; font-family: inherit; font-size: 13px; color: var(--ink, #1a1a2e);
+  border-radius: 10px; font-family: inherit; font-size: clamp(12px, 11.678px + 0.083vw, 13px); color: var(--ink, #1a1a2e);
   resize: vertical; min-height: 90px;
 }
 .sra-modal-input:focus { outline: none; border-color: var(--primary, #6366f1); box-shadow: 0 0 0 2px rgba(99, 102, 241, .14); }

@@ -1,192 +1,36 @@
-import { useState, useEffect, useLayoutEffect, useRef } from 'react'
-import { createPortal } from 'react-dom'
+import { useState, useEffect, useRef } from 'react'
 import { api } from '../api/auth'
-import { ChevronLeft, ChevronRight, CalendarCheck, Clock } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 
-// Status -> colour mapping (UFS sage mockup)
+// Status -> colour mapping (UFS super-admin blue mockup)
 const STATUS_STYLES = {
-  present:  { bg: '#ECFDF5', border: '#6EE7B7', text: '#065F46', label: 'Present' },
-  absent:   { bg: '#FFF1F2', border: '#FDA4AF', text: '#9F1239', label: 'Absent' },
-  leave:    { bg: '#F0F9FF', border: '#7DD3FC', text: '#075985', label: 'Leave' },
-  late:     { bg: '#FFFBEB', border: '#FCD34D', text: '#78350F', label: 'Late' },
-  'half-day': { bg: '#E9EFE4', border: '#94A3B8', text: '#334155', label: 'Half-day' },
-  holiday:  { bg: '#F1F4EE', border: '#DCE2D8', text: '#6C7668', label: 'Holiday' },
+  present:    { bg: 'rgba(224, 242, 254, 0.55)', border: 'rgba(2, 132, 199, 0.3)', text: '#075985', label: 'Present' },
+  absent:     { bg: '#fee2e2', border: '#fca5a5', text: '#991b1b', label: 'Absent' },
+  leave:      { bg: '#eff6ff', border: '#bfdbfe', text: '#1d4ed8', label: 'Leave' },
+  late:       { bg: 'rgba(254, 243, 199, 0.5)', border: 'rgba(180, 83, 9, 0.35)', text: '#78350f', label: 'Late' },
+  'half-day': { bg: '#f1f5f9', border: '#cbd5e1', text: '#475569', label: 'Half-day' },
+  holiday:    { bg: '#f8fafc', border: '#e2e8f0', text: '#64748b', label: 'Holiday' },
 }
 
-// Single source for the legend, so the swatches can never drift from the
-// colours actually painted on the day cells.
-const LEGEND = Object.keys(STATUS_STYLES).map(k => ({ key: k, ...STATUS_STYLES[k] }))
+// Single source for the legend, in the mockup order.
+const LEGEND = ['present', 'absent', 'leave', 'late', 'half-day', 'holiday']
+  .map(k => ({ key: k, ...STATUS_STYLES[k] }))
 
-const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December']
-const DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 const STATUS_OPTIONS = [
   { value: 'present', label: 'Present' },
   { value: 'late', label: 'Late' },
   { value: 'half-day', label: 'Half-day' },
-  { value: 'absent', label: 'Absent' },
   { value: 'leave', label: 'Leave' },
+  { value: 'absent', label: 'Absent' },
 ]
 
 const IST_OFFSET = 5.5 * 60 * 60 * 1000
-
-// Analog-style clock picker for punch in/out. Chrome/Windows renders
-// <input type="time"> as spin steppers, which read as a slider; this gives an
-// actual clock face: click the hour hand, then the minute hand, AM/PM toggle.
-function ClockPicker({ value, onChange }) {
-  const [open, setOpen] = useState(false)
-  const [step, setStep] = useState('hour')
-  const [pos, setPos] = useState({ left: 0, top: 0, width: 244 })
-  const triggerRef = useRef(null)
-  const panelRef = useRef(null)
-
-  const parse = () => {
-    const [h, m] = (value || '').split(':').map(Number)
-    const hh = Number.isFinite(h) && value ? h : null
-    return { hh24: hh, mm: Number.isFinite(m) && value ? m : 0 }
-  }
-  const { hh24, mm } = parse()
-  const ampm = hh24 != null && hh24 >= 12 ? 'PM' : 'AM'
-  const hh12 = hh24 != null ? (hh24 % 12 || 12) : null
-
-  const commit = (h24, minutes) => {
-    onChange(`${String(h24).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`)
-  }
-  const pickHour = (n12) => {
-    let h24 = n12 % 12
-    if (ampm === 'PM') h24 += 12
-    commit(h24, mm)
-    setStep('minute')
-  }
-  const pickMinute = (m5) => {
-    const h24 = hh24 != null ? hh24 : 0
-    commit(h24, m5)
-    setOpen(false)
-    setStep('hour')
-  }
-  const toggleAmPm = () => {
-    if (hh24 == null) return
-    commit(hh24 < 12 ? hh24 + 12 : hh24 - 12, mm)
-  }
-
-  // Keep the clock panel inside the viewport instead of letting the modal's
-  // overflow clip it. It renders through a portal because the modal header
-  // animation/transform makes a fixed child behave like an absolute one.
-  useLayoutEffect(() => {
-    if (!open) return undefined
-    const place = () => {
-      const trigger = triggerRef.current
-      const panel = panelRef.current
-      if (!trigger || !panel) return
-      const rect = trigger.getBoundingClientRect()
-      const width = Math.min(248, Math.max(232, rect.width))
-      const height = panel.offsetHeight || 300
-      const gap = 8
-      const below = rect.bottom + gap
-      const above = rect.top - gap - height
-      const fitsBelow = below + height <= window.innerHeight - 8
-      const fitsAbove = above >= 8
-      const top = fitsBelow || !fitsAbove ? below : above
-      setPos({
-        left: Math.max(8, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 8)),
-        top: Math.max(8, Math.min(top, window.innerHeight - height - 8)),
-        width,
-      })
-    }
-    place()
-    const raf = window.requestAnimationFrame(place)
-    window.addEventListener('resize', place)
-    window.addEventListener('scroll', place, true)
-    return () => {
-      window.cancelAnimationFrame(raf)
-      window.removeEventListener('resize', place)
-      window.removeEventListener('scroll', place, true)
-    }
-  }, [open, step])
-
-  useEffect(() => {
-    if (!open) return undefined
-    const onDown = (e) => {
-      if (panelRef.current?.contains(e.target)) return
-      if (triggerRef.current?.contains(e.target)) return
-      setOpen(false)
-    }
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        e.stopImmediatePropagation()
-        setOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('touchstart', onDown, { passive: true })
-    window.addEventListener('keydown', onKey, true)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('touchstart', onDown)
-      window.removeEventListener('keydown', onKey, true)
-    }
-  }, [open])
-
-  const marks = step === 'hour'
-    ? [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
-    : [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]
-  const selectedMark = step === 'hour' ? hh12 : mm
-
-  const panel = open ? createPortal(
-    <div ref={panelRef} className="vd-clock-pop" role="dialog" aria-label="Choose time"
-      style={{ left: pos.left, top: pos.top, width: pos.width }}>
-      <div className="vd-clock-pop-head">
-        <div className="vd-clock-display">
-          <button type="button" className={step === 'hour' ? 'is-active' : ''} onClick={() => setStep('hour')} aria-label="Edit hours">
-            {hh12 != null ? String(hh12).padStart(2, '0') : '--'}
-          </button>
-          <span>:</span>
-          <button type="button" className={step === 'minute' ? 'is-active' : ''} onClick={() => setStep('minute')} aria-label="Edit minutes">
-            {String(mm).padStart(2, '0')}
-          </button>
-        </div>
-        <button type="button" className="vd-clock-ampm" onClick={toggleAmPm} disabled={hh24 == null} aria-label="Toggle AM or PM">
-          {ampm}
-        </button>
-      </div>
-      <div className="vd-clock-face">
-        {marks.map((n, i) => {
-          const angle = (i / 12) * 2 * Math.PI - Math.PI / 2
-          const x = 88 + 70 * Math.cos(angle)
-          const y = 88 + 70 * Math.sin(angle)
-          const active = selectedMark === n
-          return (
-            <button key={n} type="button"
-              className={`vd-clock-mark${active ? ' is-active' : ''}`}
-              style={{ left: x - 15, top: y - 15 }}
-              onClick={() => (step === 'hour' ? pickHour(n) : pickMinute(n))}>
-              {step === 'minute' ? String(n).padStart(2, '0') : n}
-            </button>
-          )
-        })}
-        <span className="vd-clock-center" aria-hidden="true" />
-      </div>
-      <div className="vd-clock-pop-foot">
-        <span className="vd-clock-hint">{step === 'hour' ? 'Pick an hour' : 'Pick minutes'}</span>
-        <button type="button" className="vd-clock-clear" onClick={() => { onChange(''); setOpen(false); setStep('hour') }}>Clear</button>
-      </div>
-    </div>,
-    document.body,
-  ) : null
-
-  return (
-    <div className="vd-clock-wrap">
-      <button ref={triggerRef} type="button" className={`vd-clock-trigger${open ? ' is-open' : ''}`}
-        onClick={() => { setOpen((o) => !o); setStep('hour') }}
-        aria-haspopup="dialog" aria-expanded={open}>
-        <span>{value || '--:--'}</span>
-        <Clock size={14} aria-hidden="true" />
-      </button>
-      {panel}
-    </div>
-  )
-}
+const pad2 = (n) => String(n).padStart(2, '0')
 
 // ISO timestamp -> HH:mm in IST (backend stores IST wall-clock time in UTC fields)
 const toTimeInput = (iso) => {
@@ -194,7 +38,7 @@ const toTimeInput = (iso) => {
   const d = new Date(iso)
   if (isNaN(d.getTime())) return ''
   const ist = new Date(d.getTime() + IST_OFFSET)
-  return `${String(ist.getUTCHours()).padStart(2, '0')}:${String(ist.getUTCMinutes()).padStart(2, '0')}`
+  return `${pad2(ist.getUTCHours())}:${pad2(ist.getUTCMinutes())}`
 }
 
 // Date (YYYY-MM-DD) + "HH:mm" (IST) -> ISO timestamp (inverse of toTimeInput)
@@ -206,6 +50,64 @@ const toIsoTimestamp = (dateStr, time) => {
   return new Date(ms).toISOString()
 }
 
+// "HH:mm" -> "09:54 AM" (used by the wheel picker readouts)
+const toTime12 = (t) => {
+  if (!t) return '--:--'
+  const [h, m] = t.split(':').map(Number)
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return '--:--'
+  const ampm = h >= 12 ? 'PM' : 'AM'
+  const h12 = h % 12 || 12
+  return `${pad2(h12)}:${pad2(m)} ${ampm}`
+}
+
+const shiftDate = (dateStr, delta) => {
+  const [y, m, d] = dateStr.split('-').map(Number)
+  const dt = new Date(Date.UTC(y, m - 1, d + delta))
+  return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`
+}
+const shortDateLabel = (dateStr) => {
+  const [y, m, d] = dateStr.split('-').map(Number)
+  const dt = new Date(y, m - 1, d)
+  return `${DAY_SHORT[dt.getDay()]} ${pad2(d)} ${MONTHS_SHORT[m - 1]}`
+}
+const longDateLabel = (dateStr) => {
+  const [y, m, d] = dateStr.split('-').map(Number)
+  const dt = new Date(y, m - 1, d)
+  return `${d} ${MONTHS[m - 1]} ${y} · ${DAY_NAMES[dt.getDay()]}`
+}
+
+const HOUR_OPTIONS = Array.from({ length: 12 }, (_, i) => pad2(i + 1))
+const MIN_OPTIONS = Array.from({ length: 60 }, (_, i) => pad2(i))
+const AMPM_OPTIONS = ['AM', 'PM']
+
+function WheelColumn({ label, options, value, onChange, render, className = '' }) {
+  const colRef = useRef(null)
+  useEffect(() => {
+    const col = colRef.current
+    const el = col?.querySelector('.vd-wheel-opt.is-active')
+    if (col && el) {
+      // Centre the active option inside the wheel without scrolling the page.
+      col.scrollTop = (el.offsetTop - col.offsetTop) - (col.clientHeight - el.offsetHeight) / 2
+    }
+  }, [value, options.length])
+  return (
+    <div className={`vd-wheel-col ${className}`} role="listbox" aria-label={label} ref={colRef}>
+      {options.map(opt => (
+        <button
+          type="button"
+          key={opt}
+          role="option"
+          aria-selected={opt === value}
+          className={`vd-wheel-opt${opt === value ? ' is-active' : ''}`}
+          onClick={() => onChange(opt)}
+        >
+          {render ? render(opt) : opt}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export default function AttendanceCalendar({ workerId, worker }) {
   const today = new Date()
   const [month, setMonth] = useState(today.getMonth())
@@ -213,11 +115,13 @@ export default function AttendanceCalendar({ workerId, worker }) {
   const [records, setRecords] = useState({}) // { 'YYYY-MM-DD': { status } }
   const [selectedDate, setSelectedDate] = useState(null)
   const [draft, setDraft] = useState(null)
+  const [activeField, setActiveField] = useState('in') // 'in' | 'out' — wheel target
   const [saving, setSaving] = useState(false)
   const [panelErr, setPanelErr] = useState('')
   const [officeStart, setOfficeStart] = useState(null) // { hour, minute }
 
-  const dateKey = (d) => `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+  const dateKey = (d) => `${year}-${pad2(month + 1)}-${pad2(d)}`
+  const todayKey = `${today.getFullYear()}-${pad2(today.getMonth() + 1)}-${pad2(today.getDate())}`
 
   // Effective office start for this worker: personal shift overrides global setting.
   const getEffectiveOfficeStart = () => {
@@ -250,7 +154,7 @@ export default function AttendanceCalendar({ workerId, worker }) {
   }, [])
 
   const load = () => {
-    const mm = String(month + 1).padStart(2, '0')
+    const mm = pad2(month + 1)
     const monthKey = `${year}-${mm}`
     Promise.all([
       api(`/attendance/worker/${workerId}?month=${monthKey}`).catch(() => []),
@@ -271,21 +175,10 @@ export default function AttendanceCalendar({ workerId, worker }) {
       setRecords(map)
     }).catch(() => { setRecords({}) })
   }
-  useEffect(load, [workerId, month, year])
+  useEffect(load, [workerId, month, year]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const daysInMonth = new Date(year, month + 1, 0).getDate()
   const firstDay = new Date(year, month, 1).getDay() // 0 = Sunday
-
-  // Monthly consistency = present (+ late + half-day counted) / marked working days
-  let presentCount = 0, markedCount = 0
-  for (let d = 1; d <= daysInMonth; d++) {
-    const rec = records[dateKey(d)]
-    if (!rec) continue
-    if (rec.status === 'holiday') continue
-    markedCount++
-    if (['present', 'late', 'half-day'].includes(rec.status)) presentCount++
-  }
-  const consistency = markedCount > 0 ? Math.round((presentCount / markedCount) * 100) : 0
 
   const prevMonth = () => {
     if (month === 0) { setMonth(11); setYear(y => y - 1) } else setMonth(m => m - 1)
@@ -294,17 +187,20 @@ export default function AttendanceCalendar({ workerId, worker }) {
     if (month === 11) { setMonth(0); setYear(y => y + 1) } else setMonth(m => m + 1)
   }
 
-  const openDay = (dateStr) => {
+  const draftFromRecord = (rec) => ({
+    status: rec && rec.status && rec.status !== 'holiday' ? rec.status : 'present',
+    punchIn: toTimeInput(rec && rec.punch_in_time),
+    punchOut: toTimeInput(rec && rec.punch_out_time),
+    lateMinutes: rec && rec.late_minutes != null ? String(rec.late_minutes) : '0',
+    id: rec && rec.id ? rec.id : null,
+  })
+
+  const openDay = (dateStr, active = 'in') => {
     const rec = records[dateStr]
     setSelectedDate(dateStr)
+    setActiveField(active)
     setPanelErr('')
-    setDraft({
-      status: rec && rec.status && rec.status !== 'holiday' ? rec.status : 'present',
-      punchIn: toTimeInput(rec && rec.punch_in_time),
-      punchOut: toTimeInput(rec && rec.punch_out_time),
-      lateMinutes: rec && rec.late_minutes != null ? String(rec.late_minutes) : '0',
-      id: rec && rec.id ? rec.id : null,
-    })
+    setDraft(draftFromRecord(rec))
   }
 
   const closePanel = () => {
@@ -313,11 +209,31 @@ export default function AttendanceCalendar({ workerId, worker }) {
     setPanelErr('')
   }
 
+  // Edit Today: jump the view to the current month (fetching its records when
+  // needed) and open today's cell straight away.
+  const editToday = async () => {
+    const now = new Date()
+    const y = now.getFullYear()
+    const m = now.getMonth()
+    const key = `${y}-${pad2(m + 1)}-${pad2(now.getDate())}`
+    setMonth(m)
+    setYear(y)
+    let rec = null
+    try {
+      const attList = await api(`/attendance/worker/${workerId}?month=${y}-${pad2(m + 1)}`)
+      rec = (attList || []).find(r => r.date === key) || null
+    } catch { /* keep empty record — the day can still be created */ }
+    setSelectedDate(key)
+    setActiveField('in')
+    setPanelErr('')
+    setDraft(draftFromRecord(rec))
+  }
+
   // The editor opens as a modal, so Escape dismisses it like the app's other
   // dialogs. Blocked while a save is in flight so a stray keypress can't drop
   // the user's edits mid-request.
   useEffect(() => {
-    if (!selectedDate) return
+    if (!selectedDate) return undefined
     const onKey = (e) => { if (e.key === 'Escape' && !saving) closePanel() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -349,80 +265,73 @@ export default function AttendanceCalendar({ workerId, worker }) {
     }
   }
 
-  const handleNullify = async () => {
-    if (!selectedDate || !draft) return
-    if (!draft.id) { closePanel(); return }
-    if (!window.confirm(`Delete the attendance record for ${selectedDate}?`)) return
-    setSaving(true)
-    setPanelErr('')
-    try {
-      await api(`/attendance/${draft.id}`, { method: 'DELETE' })
-      closePanel()
-      load()
-    } catch (e) {
-      setPanelErr(e.message)
-    } finally {
-      setSaving(false)
+  // ── Wheel picker handlers ────────────────────────────────────────────────
+  const activeTime = draft ? (activeField === 'in' ? draft.punchIn : draft.punchOut) : ''
+  const parsed = (() => {
+    if (!activeTime) return { h24: 10, m: 0 }
+    const [h, m] = activeTime.split(':').map(Number)
+    if (!Number.isFinite(h) || !Number.isFinite(m)) return { h24: 10, m: 0 }
+    return { h24: h, m }
+  })()
+  const wheelAmpm = parsed.h24 >= 12 ? 'PM' : 'AM'
+  const wheelHour = pad2(parsed.h24 % 12 || 12)
+  const wheelMin = pad2(parsed.m)
+
+  const setActiveTime = (h24, minute) => {
+    if (!draft) return
+    const v = `${pad2(h24)}:${pad2(minute)}`
+    if (activeField === 'in') {
+      setDraft(d => ({ ...d, punchIn: v, lateMinutes: String(calcLateMin(v)) }))
+    } else {
+      setDraft(d => ({ ...d, punchOut: v }))
     }
   }
-
-  const formatDateLabel = (dateStr) => {
-    const [y, m, d] = dateStr.split('-').map(Number)
-    const dt = new Date(y, m - 1, d)
-    return `${d} ${MONTHS[m - 1]} ${y} · ${DAY_NAMES[dt.getDay()]}`
+  const pickHour = (h12Str) => {
+    const h12 = Number(h12Str) || 12
+    const h24 = (h12 % 12) + (wheelAmpm === 'PM' ? 12 : 0)
+    setActiveTime(h24, parsed.m)
   }
+  const pickMinute = (minStr) => setActiveTime(parsed.h24, Number(minStr) || 0)
+  const pickAmpm = (ap) => {
+    let h24 = parsed.h24 % 12
+    if (ap === 'PM') h24 += 12
+    setActiveTime(h24, parsed.m)
+  }
+
+  const dateOptions = draft
+    ? Array.from({ length: 7 }, (_, i) => shiftDate(selectedDate, i - 3))
+    : []
 
   const cells = []
   for (let i = 0; i < firstDay; i++) cells.push(null)
   for (let d = 1; d <= daysInMonth; d++) cells.push(d)
 
-  // Real per-status counts for the selected month, from the same `records`
-  // map the grid paints from. Hidden entirely when the month has no records,
-  // since an all-zero block would be noise.
-  const statusCounts = {}
-  for (let d = 1; d <= daysInMonth; d++) {
-    const status = records[dateKey(d)]?.status
-    if (!status) continue
-    statusCounts[status] = (statusCounts[status] || 0) + 1
-  }
-  const countRows = Object.keys(STATUS_STYLES)
-    .map(k => ({ key: k, ...STATUS_STYLES[k], n: statusCounts[k] || 0 }))
-    .filter(r => r.n > 0)
-
   return (
     <article className="vd-card vd-cal-card">
       <div className="vd-cal-head">
         <div className="vd-cal-title">
-          <CalendarCheck size={18} />
-          <h2>Attendance Calendar</h2>
-        </div>
-        <div className="vd-cal-nav">
-          <button type="button" className="vd-cal-navbtn" onClick={prevMonth} aria-label="Previous month">
-            <ChevronLeft size={16} />
-          </button>
-          <span className="vd-cal-month">{MONTHS[month]} {year}</span>
-          <button type="button" className="vd-cal-navbtn" onClick={nextMonth} aria-label="Next month">
-            <ChevronRight size={16} />
-          </button>
-        </div>
-      </div>
-
-      <div className="vd-cal-summary">
-        <div className="vd-cal-consistency">
-          <div className="vd-cal-consistency-row">
-            <span className="vd-cal-consistency-lbl">Monthly Consistency</span>
-            <span className="vd-cal-consistency-val">{consistency}%</span>
-          </div>
-          <div className="vd-cal-track" role="progressbar" aria-valuenow={consistency} aria-valuemin={0} aria-valuemax={100} aria-label="Monthly consistency">
-            <div className="vd-cal-fill" style={{ width: `${consistency}%` }} />
-          </div>
-        </div>
-        <div className="vd-cal-summary-right">
-          <span className="vd-cal-late-pill">
-            <span className="vd-cal-late-swatch" aria-hidden="true" />
-            <span>Late: {statusCounts.late || 0}</span>
+          <span className="vd-icon-tile">
+            <span className="material-symbols-outlined" aria-hidden="true">calendar_month</span>
           </span>
-          <span className="vd-cal-hint">Click a day to edit</span>
+          <div className="vd-cal-title-copy">
+            <h2>Attendance Calendar</h2>
+            <span className="vd-cal-sub">Click any day to adjust punch times</span>
+          </div>
+        </div>
+        <div className="vd-cal-tools">
+          <button type="button" className="vd-edit-today-btn" onClick={editToday}>
+            <span className="material-symbols-outlined" aria-hidden="true">schedule</span>
+            <span>Edit Today</span>
+          </button>
+          <div className="vd-cal-nav">
+            <button type="button" className="vd-cal-navbtn" onClick={prevMonth} aria-label="Previous month">
+              <ChevronLeft size={16} />
+            </button>
+            <span className="vd-cal-month">{MONTHS[month]} {year}</span>
+            <button type="button" className="vd-cal-navbtn" onClick={nextMonth} aria-label="Next month">
+              <ChevronRight size={16} />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -434,13 +343,17 @@ export default function AttendanceCalendar({ workerId, worker }) {
         </div>
         <div className="vd-cal-grid">
           {cells.map((d, i) => {
-            if (d === null) return <div key={`e${i}`} />;
-            const dateStr = dateKey(d);
-            const rec = records[dateStr];
-            const style = rec ? STATUS_STYLES[rec.status] : null;
-            const selected = selectedDate === dateStr;
-            const a11yLabel = `${d} ${MONTHS[month]} ${year}, ${style ? style.label : 'no record'}`;
-            const cls = `vd-cal-day${selected ? ' is-selected' : ''}${style ? ' is-marked' : ''}`;
+            if (d === null) return <div key={`e${i}`} className="vd-cal-empty" />
+            const dateStr = dateKey(d)
+            const rec = records[dateStr]
+            const style = rec ? STATUS_STYLES[rec.status] : null
+            const selected = selectedDate === dateStr
+            const isToday = dateStr === todayKey
+            const a11yLabel = `${d} ${MONTHS[month]} ${year}, ${style ? style.label : 'no record'}`
+            const cls = `vd-cal-day${selected ? ' is-selected' : ''}${style ? ' is-marked' : ''}${isToday ? ' is-today' : ''}`
+            const inTime = rec?.punch_in_time ? toTimeInput(rec.punch_in_time) : ''
+            const outTime = rec?.punch_out_time ? toTimeInput(rec.punch_out_time) : ''
+            const timeText = inTime && outTime ? `${inTime}–${outTime}` : (inTime || outTime)
             return (
               <button
                 type="button"
@@ -448,19 +361,13 @@ export default function AttendanceCalendar({ workerId, worker }) {
                 className={cls}
                 title={a11yLabel}
                 aria-label={a11yLabel}
-                style={style ? { background: style.bg, borderColor: style.border, color: style.text } : undefined}
+                style={style ? { '--cal-bg': style.bg, '--cal-border': style.border, '--cal-text': style.text } : undefined}
                 onClick={() => openDay(dateStr)}
               >
                 <span className="vd-cal-day-num">{d}</span>
-                {(rec?.punch_in_time || rec?.punch_out_time) && (
-                  <span className="vd-cal-day-times">
-                    {rec.punch_in_time ? toTimeInput(rec.punch_in_time) : ''}
-                    {rec.punch_in_time && rec.punch_out_time ? '–' : ''}
-                    {rec.punch_out_time ? toTimeInput(rec.punch_out_time) : ''}
-                  </span>
-                )}
+                {timeText && <span className="vd-cal-day-times">{timeText}</span>}
               </button>
-            );
+            )
           })}
         </div>
       </div>
@@ -480,51 +387,96 @@ export default function AttendanceCalendar({ workerId, worker }) {
             className="vd-modal"
             role="dialog"
             aria-modal="true"
-            aria-label={`Edit attendance for ${formatDateLabel(selectedDate)}`}
+            aria-label={`Edit attendance for ${longDateLabel(selectedDate)}`}
             onClick={e => e.stopPropagation()}
           >
             <div className="vd-modal-head">
-              <span className="vd-modal-title">{formatDateLabel(selectedDate)}</span>
-              <button type="button" className="vd-modal-close" onClick={closePanel} disabled={saving} aria-label="Close">&times;</button>
+              <div className="vd-modal-head-copy">
+                <span className="vd-modal-eyebrow">Edit Attendance</span>
+                <h2 className="vd-modal-title">{longDateLabel(selectedDate)}</h2>
+              </div>
+              <button type="button" className="vd-modal-close" onClick={closePanel} disabled={saving} aria-label="Close">
+                <span className="material-symbols-outlined" aria-hidden="true">close</span>
+              </button>
             </div>
+
             <div className="vd-modal-body">
               {panelErr && <div className="vd-modal-err">{panelErr}</div>}
-              <div className="vd-field-grid">
+
+              <div className="vd-edit-row">
                 <label className="vd-field">
                   <span className="vd-field-label">Status</span>
                   <select value={draft.status} onChange={e => setDraft({ ...draft, status: e.target.value })}>
                     {STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                   </select>
                 </label>
-                <label className="vd-field">
-                  <span className="vd-field-label">Punch In</span>
-                  <ClockPicker value={draft.punchIn} onChange={(v) => setDraft({ ...draft, punchIn: v, lateMinutes: String(calcLateMin(v)) })} />
-                </label>
-                <label className="vd-field">
-                  <span className="vd-field-label">Punch Out</span>
-                  <ClockPicker value={draft.punchOut} onChange={(v) => setDraft({ ...draft, punchOut: v })} />
-                </label>
-                <label className="vd-field">
-                  <span className="vd-field-label">Late Minutes</span>
-                  <input type="number" min="0" value={draft.lateMinutes} onChange={e => setDraft({ ...draft, lateMinutes: e.target.value })} />
-                </label>
+                <button
+                  type="button"
+                  className={`vd-time-target${activeField === 'in' ? ' is-active' : ''}`}
+                  onClick={() => setActiveField('in')}
+                  aria-pressed={activeField === 'in'}
+                >
+                  <span className="vd-time-target-lbl">Punch In</span>
+                  <span className="vd-time-target-val">{toTime12(draft.punchIn)}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`vd-time-target${activeField === 'out' ? ' is-active' : ''}`}
+                  onClick={() => setActiveField('out')}
+                  aria-pressed={activeField === 'out'}
+                >
+                  <span className="vd-time-target-lbl">Punch Out</span>
+                  <span className="vd-time-target-val">{toTime12(draft.punchOut)}</span>
+                </button>
               </div>
+
+              <div className="vd-wheel-panel">
+                <div className="vd-wheel-panel-head">
+                  <span className="vd-wheel-panel-lbl">iPhone date &amp; time wheel</span>
+                  <span className="vd-wheel-readout">{shortDateLabel(selectedDate)} · {toTime12(activeTime)}</span>
+                </div>
+                <div className="vd-wheel-wrap">
+                  <div className="vd-wheel-band" aria-hidden="true" />
+                  <div className="vd-wheel-grid">
+                    <WheelColumn
+                      className="is-date"
+                      label="Date"
+                      options={dateOptions}
+                      value={selectedDate}
+                      onChange={(d) => { if (d !== selectedDate) openDay(d, activeField) }}
+                      render={shortDateLabel}
+                    />
+                    <WheelColumn className="is-hour" label="Hour" options={HOUR_OPTIONS} value={wheelHour} onChange={pickHour} />
+                    <WheelColumn className="is-min" label="Minute" options={MIN_OPTIONS} value={wheelMin} onChange={pickMinute} />
+                    <WheelColumn className="is-ampm" label="AM or PM" options={AMPM_OPTIONS} value={wheelAmpm} onChange={pickAmpm} />
+                  </div>
+                </div>
+              </div>
+
               <div className="vd-quick-row">
-                <button type="button" className="vd-quick-btn" onClick={() => setDraft({ ...draft, status: 'half-day' })}>
-                  Set Half-day
-                </button>
-                <button type="button" className="vd-quick-btn is-green" onClick={() => setDraft({ ...draft, status: 'present' })}>
-                  Remove Half-day
+                <div className="vd-quick-left">
+                  <button type="button" className="vd-quick-btn" onClick={() => setDraft({ ...draft, status: 'half-day' })}>
+                    Set Half-day
+                  </button>
+                  <button type="button" className="vd-quick-btn is-blue" onClick={() => setDraft({ ...draft, status: 'present' })}>
+                    Remove Half-day
+                  </button>
+                </div>
+                <button type="button" className="vd-quick-clear" onClick={() => setDraft({ ...draft, punchIn: '', punchOut: '', lateMinutes: '0' })}>
+                  Clear
                 </button>
               </div>
+
               <div className="vd-modal-foot">
-                <button type="button" className="vd-btn is-danger" onClick={handleNullify} disabled={saving}>Null</button>
-                <button type="button" className="vd-btn is-primary" onClick={handleSave} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
+                <button type="button" className="vd-btn" onClick={closePanel} disabled={saving}>Cancel</button>
+                <button type="button" className="vd-btn is-primary" onClick={handleSave} disabled={saving}>
+                  {saving ? 'Saving...' : 'Save Changes'}
+                </button>
               </div>
             </div>
           </div>
         </div>
       )}
     </article>
-  );
+  )
 }

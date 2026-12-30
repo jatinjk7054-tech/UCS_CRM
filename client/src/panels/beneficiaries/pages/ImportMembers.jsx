@@ -459,7 +459,7 @@ export default function ImportMembers() {
           style={{
             ...styles.drop,
             borderColor: dragOver ? 'var(--sage)' : 'var(--line)',
-            background: dragOver ? 'rgba(91,107,78,.06)' : 'transparent',
+            background: dragOver ? 'rgba(29, 78, 216,.06)' : 'transparent',
           }}
         >
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" style={{ color: 'var(--ink-soft)', marginBottom: 8 }}>

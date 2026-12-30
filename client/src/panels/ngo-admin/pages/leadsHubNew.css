@@ -2,7 +2,7 @@
 .panel-ngo-admin .nga-lh-page {
   padding: 8px 8px 32px !important;
   margin: 0 !important;
-  background: #f8faf7 !important;
+  background: #f8fafc !important;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -33,7 +33,7 @@
   text-transform: uppercase;
   color: var(--ufs-primary);
 }
-.panel-ngo-admin .nga-lh-eyebrow-dot { color: rgba(72, 82, 68, 0.4); }
+.panel-ngo-admin .nga-lh-eyebrow-dot { color: rgba(71, 85, 105, 0.4); }
 .panel-ngo-admin .nga-lh-eyebrow-soft {
   font-family: var(--ufs-mono);
   font-size: 11px;
@@ -249,7 +249,7 @@
   padding: 4px;
   border-radius: 12px;
   background: var(--ufs-low);
-  border: 1px solid rgba(220, 226, 216, 0.6);
+  border: 1px solid rgba(226, 232, 240, 0.6);
 }
 .panel-ngo-admin .nga-lh-ngo-pill {
   display: inline-flex;
@@ -390,8 +390,8 @@
   font-family: var(--ufs-font);
   transition: background 120ms ease-out, border-color 120ms ease-out;
 }
-.panel-ngo-admin .nga-lh-row + .nga-lh-row { border-top: 1px solid rgba(220, 226, 216, 0.6); }
-.panel-ngo-admin .nga-lh-row:hover { background: rgba(248, 250, 247, 0.6); }
+.panel-ngo-admin .nga-lh-row + .nga-lh-row { border-top: 1px solid rgba(226, 232, 240, 0.6); }
+.panel-ngo-admin .nga-lh-row:hover { background: rgba(248, 250, 252, 0.6); }
 .panel-ngo-admin .nga-lh-row.is-selected {
   border-left-color: var(--ufs-primary);
   background: var(--ufs-low);
@@ -474,7 +474,7 @@
   align-items: center;
   padding: 0 4px;
   border-radius: 4px;
-  background: rgba(20, 25, 18, 0.1);
+  background: rgba(15, 23, 42, 0.1);
   font-family: var(--ufs-mono);
   font-size: 9px;
   line-height: 14px;
@@ -482,7 +482,7 @@
   letter-spacing: 0.03em;
 }
 .panel-ngo-admin .nga-lh-ai.is-interested .nga-lh-ai-tag,
-.panel-ngo-admin .nga-lh-ai.is-review .nga-lh-ai-tag { background: rgba(20, 25, 18, 0.08); }
+.panel-ngo-admin .nga-lh-ai.is-review .nga-lh-ai-tag { background: rgba(15, 23, 42, 0.08); }
 
 /* Inspector */
 .panel-ngo-admin .nga-lh-inspector {
@@ -547,14 +547,14 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid rgba(186, 26, 26, 0.3);
+  border: 1px solid rgba(220, 38, 38, 0.3);
   border-radius: 8px;
-  background: rgba(255, 218, 214, 0.2);
+  background: rgba(254, 226, 226, 0.2);
   color: var(--ufs-error);
   cursor: pointer;
   transition: background 120ms ease-out;
 }
-.panel-ngo-admin .nga-lh-del:hover:not(:disabled) { background: rgba(255, 218, 214, 0.5); }
+.panel-ngo-admin .nga-lh-del:hover:not(:disabled) { background: rgba(254, 226, 226, 0.5); }
 .panel-ngo-admin .nga-lh-del:disabled { opacity: 0.55; cursor: not-allowed; }
 .panel-ngo-admin .nga-lh-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .panel-ngo-admin .nga-lh-chip {
@@ -585,7 +585,7 @@
 .panel-ngo-admin .nga-lh-box {
   padding: 14px;
   border-radius: 12px;
-  border: 1px solid rgba(220, 226, 216, 0.6);
+  border: 1px solid rgba(226, 232, 240, 0.6);
   background: var(--ufs-low);
   display: flex;
   flex-direction: column;
@@ -626,7 +626,7 @@
   background: var(--ufs-low);
   overflow: hidden;
 }
-.panel-ngo-admin .nga-lh-ai-fill { height: 100%; border-radius: inherit; background: rgba(72, 82, 68, 0.4); }
+.panel-ngo-admin .nga-lh-ai-fill { height: 100%; border-radius: inherit; background: rgba(71, 85, 105, 0.4); }
 .panel-ngo-admin .nga-lh-ai-fill.is-interested { background: #059669; }
 .panel-ngo-admin .nga-lh-ai-fill.is-review { background: #f59e0b; }
 .panel-ngo-admin .nga-lh-target-name { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--ufs-ink); margin-top: 2px; overflow-wrap: anywhere; }
@@ -637,9 +637,9 @@
   align-items: center;
   gap: 8px;
   padding: 12px;
-  border: 1px solid rgba(186, 26, 26, 0.3);
+  border: 1px solid rgba(220, 38, 38, 0.3);
   border-radius: 12px;
-  background: rgba(255, 218, 214, 0.2);
+  background: rgba(254, 226, 226, 0.2);
   color: var(--ufs-error);
   font-size: 12px;
   line-height: 18px;
@@ -705,7 +705,7 @@
   flex-direction: column;
   gap: 4px;
   padding: 14px 16px;
-  border-top: 1px solid rgba(220, 226, 216, 0.6);
+  border-top: 1px solid rgba(226, 232, 240, 0.6);
 }
 .panel-ngo-admin .nga-lh-email-row:first-child { border-top: none; }
 .panel-ngo-admin .nga-lh-email-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }

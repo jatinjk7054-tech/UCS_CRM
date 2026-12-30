@@ -107,7 +107,7 @@ function EmailImportTab() {
           <input type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} style={{ fontSize:12, padding:'4px 6px', borderRadius:4, border:'1px solid var(--line)', width:140 }} />
         </label>
         <button className="btn btn-sm" onClick={async () => { if (!fromDate) { alert('Select a date'); return }; setImportingFromDate(true); try { const r = await apiPost('/accounts/email-import/trigger?fromDate=' + fromDate); showToast(r.message || 'Import complete', r.success === false ? 'error' : 'success'); await loadData() } catch (e) { showToast(e.message, 'error') }; setImportingFromDate(false) }} disabled={importingFromDate || !fromDate}
-          style={{ background:'#5B6B4E', color:'#fff', border:'none', display:'flex', alignItems:'center', gap:4 }}>
+          style={{ background:'#1d4ed8', color:'#fff', border:'none', display:'flex', alignItems:'center', gap:4 }}>
           {importingFromDate ? 'Importing...' : 'Import from Date'}
         </button>
         <button className="btn btn-sm" onClick={async () => { setTriggering(true); try { const r = await apiPost('/accounts/email-import/trigger'); const errMsg = r.details?.find(d => d.result?.error)?.result?.error; showToast(errMsg || r.message || 'Import complete', r.success === false ? 'error' : 'success'); await loadData() } catch (e) { showToast(e.message, 'error') }; setTriggering(false) }} disabled={triggering}
@@ -207,7 +207,7 @@ function PaymentGatewaysTab() {
     <div>
       <div className="stats-grid" style={{ marginBottom: 12 }}>
         {[
-          { label: 'Razorpay', value: razorpayCount, color: '#0d9488', icon: <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/> },
+          { label: 'Razorpay', value: razorpayCount, color: '#0284c7', icon: <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/> },
           { label: 'Paytm', value: paytmCount, color: '#2563eb', icon: <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/> },
           { label: 'Failed', value: (counts['razorpay_failed'] || 0) + (counts['paytm_failed'] || 0), color: '#dc2626', icon: <><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></> },
         ].map((s, i) => (
@@ -243,7 +243,7 @@ function PaymentGatewaysTab() {
             ) : log.map(e => (
               <tr key={e.id}>
                 <td style={{ whiteSpace:'nowrap', fontSize:12 }}>{e.created_at ? new Date(e.created_at).toLocaleDateString('en-IN') : '\u2014'}</td>
-                <td><span className="pill" style={{ background: e.gateway === 'razorpay' ? '#0d948818' : '#2563eb18', color: e.gateway === 'razorpay' ? '#0d9488' : '#2563eb', fontSize:11 }}>{e.gateway}</span></td>
+                <td><span className="pill" style={{ background: e.gateway === 'razorpay' ? '#0284c718' : '#2563eb18', color: e.gateway === 'razorpay' ? '#0284c7' : '#2563eb', fontSize:11 }}>{e.gateway}</span></td>
                 <td style={{ fontSize:11 }}>{e.account_name || '\u2014'}</td>
                 <td style={{ fontSize:11 }}>{e.event_type || '\u2014'}</td>
                 <td style={{ fontSize:12, fontWeight:600, color: e.amount != null && Number(e.amount) < 0 ? '#dc2626' : 'var(--sage)' }}>{e.amount ? currency(e.amount) : '\u2014'}</td>
@@ -316,7 +316,7 @@ function BankStatementTab() {
           <div className="card-pad" style={{ paddingBottom: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
               <span style={{ fontSize: 13, fontWeight: 600 }}>Bank: <span className="pill pill-gray">{preview.bank}</span></span>
-              <span style={{ fontSize: 13, fontWeight: 600 }}>Source: <span className="pill" style={{ background: '#5B6B4E20', color: '#5B6B4E' }}>{preview.source_name}</span></span>
+              <span style={{ fontSize: 13, fontWeight: 600 }}>Source: <span className="pill" style={{ background: '#1d4ed820', color: '#1d4ed8' }}>{preview.source_name}</span></span>
               <span style={{ fontSize: 13, color: '#6b7280' }}>{preview.parsed_rows} of {preview.total_rows} rows</span>
               <button className="btn btn-sm" onClick={handleImport} disabled={importing}
                 style={{ marginLeft:'auto', background:'#059669', color:'#fff', border:'none' }}>

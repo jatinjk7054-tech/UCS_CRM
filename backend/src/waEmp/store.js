@@ -802,8 +802,18 @@ export async function saveHistoryBatch(accountId, { chats = [], contacts = [], m
 
 export async function updateMessageStatus(accountId, id, chatJid, status) {
   if (!id || !status) return null;
-  const existing = await getMessageRow(accountId, id, chatJid);
-  if (!existing) return null;
+  let existing = await getMessageRow(accountId, id, chatJid);
+  if (!existing) {
+    // Receipts can arrive with the LID (or PN) form of the chat JID while the
+    // message was stored under the other form — fall back to the message id.
+    const { rows } = await q(
+      'SELECT * FROM wa_emp_messages WHERE account_id = $1 AND id = $2 LIMIT 1',
+      [accountId, id],
+    );
+    existing = rows[0] || null;
+    if (!existing) return null;
+    chatJid = existing.chat_jid;
+  }
   if ((STATUS_RANK[status] || 0) < (STATUS_RANK[existing.status] || 0)) return existing;
   const { rows } = await q(
     'UPDATE wa_emp_messages SET status = $4 WHERE account_id = $1 AND id = $2 AND chat_jid = $3 RETURNING *',

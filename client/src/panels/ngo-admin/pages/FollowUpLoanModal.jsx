@@ -28,7 +28,7 @@ const labelStyle = {
   fontFamily: 'var(--ufs-mono, "DM Mono", monospace)',
   fontSize: 11, lineHeight: '16px', fontWeight: 500,
   letterSpacing: '0.04em', textTransform: 'uppercase',
-  color: 'var(--ufs-soft, #485244)',
+  color: 'var(--ufs-soft, #475569)',
 };
 
 const ngoBadgeStyle = {
@@ -251,7 +251,7 @@ export default function FollowUpLoanModal({ source, stations = [], onClose, onCr
         <div className="modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 520, width: '100%', borderRadius: 16, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           <div className="modal-head" style={{ padding: '16px 20px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-              <span style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--ufs-variant, #e9efe4)', color: 'var(--ufs-primary, #3e4f32)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <span style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--ufs-variant, #eff6ff)', color: 'var(--ufs-primary, #1d4ed8)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <CheckCircle2 size={18} />
               </span>
               <div style={{ minWidth: 0 }}>
@@ -298,7 +298,7 @@ export default function FollowUpLoanModal({ source, stations = [], onClose, onCr
                 </div>
                 <div style={{ fontSize: 10.5, color: 'var(--ink-soft)', marginTop: 1 }}>Owner: {source.permanentFroName || 'source FRO'}</div>
               </div>
-              <ArrowRightLeft size={15} color="#0f766e" style={{ flexShrink: 0 }} />
+              <ArrowRightLeft size={15} color="#0284c7" style={{ flexShrink: 0 }} />
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ fontSize: 9.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--ink-soft)' }}>To</div>
                 <div style={{ fontSize: 13.5, fontWeight: 800, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{froName}</div>
@@ -312,7 +312,7 @@ export default function FollowUpLoanModal({ source, stations = [], onClose, onCr
             </div>
           </div>
 
-          <div className="modal-foot" style={{ flexShrink: 0, display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '14px 20px', borderTop: '1px solid var(--ufs-line, #dce2d8)', background: '#fff' }}>
+          <div className="modal-foot" style={{ flexShrink: 0, display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '14px 20px', borderTop: '1px solid var(--ufs-line, #e2e8f0)', background: '#fff' }}>
             <button type="button" className="nga-btn nga-btn-primary" onClick={onClose}>Done</button>
           </div>
         </div>
@@ -325,7 +325,7 @@ export default function FollowUpLoanModal({ source, stations = [], onClose, onCr
       <div className="modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 672, width: '100%', maxHeight: 'calc(100dvh - 40px)', display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: 16 }}>
         <div className="modal-head" style={{ padding: '16px 20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-            <span style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--ufs-variant, #e9efe4)', color: 'var(--ufs-primary, #3e4f32)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <span style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--ufs-variant, #eff6ff)', color: 'var(--ufs-primary, #1d4ed8)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <ArrowRightLeft size={18} />
             </span>
             <div style={{ minWidth: 0 }}>
@@ -347,14 +347,14 @@ export default function FollowUpLoanModal({ source, stations = [], onClose, onCr
             sees which station's follow-ups are being lent out. */}
         <div style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', flexShrink: 0,
-          padding: '10px 20px', background: 'var(--ufs-low, #f8faf7)', borderBottom: '1px solid var(--ufs-line, #dce2d8)',
+          padding: '10px 20px', background: 'var(--ufs-low, #f8fafc)', borderBottom: '1px solid var(--ufs-line, #e2e8f0)',
           fontSize: 12, lineHeight: '18px',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', minWidth: 0 }}>
             <span style={{ ...labelStyle }}>
               Source Station
             </span>
-            <span style={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: 'var(--ufs-ink, #141912)' }}>{source.station}</span>
+            <span style={{ fontSize: 13, lineHeight: '18px', fontWeight: 600, color: 'var(--ufs-ink, #0f172a)' }}>{source.station}</span>
             {source.ngoName && (
               <span style={ngoBadgeStyle}>
                 {source.ngoName}
@@ -362,8 +362,8 @@ export default function FollowUpLoanModal({ source, stations = [], onClose, onCr
             )}
           </div>
           {source.permanentFroName && (
-            <span style={{ fontSize: 12, lineHeight: '18px', color: 'var(--ufs-soft, #485244)' }}>
-              Owner: <strong style={{ color: 'var(--ufs-ink, #141912)', fontWeight: 700 }}>{source.permanentFroName}</strong>
+            <span style={{ fontSize: 12, lineHeight: '18px', color: 'var(--ufs-soft, #475569)' }}>
+              Owner: <strong style={{ color: 'var(--ufs-ink, #0f172a)', fontWeight: 700 }}>{source.permanentFroName}</strong>
             </span>
           )}
         </div>
@@ -389,16 +389,16 @@ export default function FollowUpLoanModal({ source, stations = [], onClose, onCr
                         display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minWidth: 0,
                         padding: '8px 12px', borderRadius: 12, cursor: 'pointer',
                         fontFamily: 'var(--ufs-font, "Plus Jakarta Sans", sans-serif)',
-                        border: `1px solid ${on ? 'rgba(62, 79, 50, 0.4)' : 'var(--ufs-line, #dce2d8)'}`,
-                        background: on ? 'rgba(233, 239, 228, 0.6)' : '#ffffff',
-                        color: on ? 'var(--ufs-primary, #3e4f32)' : 'var(--ufs-ink, #141912)', textAlign: 'left',
+                        border: `1px solid ${on ? 'rgba(29, 78, 216, 0.4)' : 'var(--ufs-line, #e2e8f0)'}`,
+                        background: on ? 'rgba(239, 246, 255, 0.6)' : '#ffffff',
+                        color: on ? 'var(--ufs-primary, #1d4ed8)' : 'var(--ufs-ink, #0f172a)', textAlign: 'left',
                       }}
                     >
                       <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                         <span style={{
                           width: 15, height: 15, borderRadius: 4, flexShrink: 0,
-                          border: `1.5px solid ${on ? '#3e4f32' : '#cbd5e1'}`,
-                          background: on ? '#3e4f32' : '#ffffff', color: '#ffffff',
+                          border: `1.5px solid ${on ? '#1d4ed8' : '#cbd5e1'}`,
+                          background: on ? '#1d4ed8' : '#ffffff', color: '#ffffff',
                           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                         }}>
                           {on && <Check size={10} strokeWidth={3.5} />}
@@ -408,7 +408,7 @@ export default function FollowUpLoanModal({ source, stations = [], onClose, onCr
                       {count !== null && (
                         <span style={{
                           fontFamily: 'var(--ufs-mono, "DM Mono", monospace)', fontSize: 11, lineHeight: '16px', fontWeight: 500,
-                          color: on ? '#3e4f32' : '#485244', fontVariantNumeric: 'tabular-nums', flexShrink: 0,
+                          color: on ? '#1d4ed8' : '#475569', fontVariantNumeric: 'tabular-nums', flexShrink: 0,
                         }}>{count}</span>
                       )}
                     </button>
@@ -430,7 +430,7 @@ export default function FollowUpLoanModal({ source, stations = [], onClose, onCr
                 disabled={froOptions.length === 0}
               />
               {froOptions.length > 0 && (
-                <span style={{ fontSize: 12, lineHeight: '18px', color: 'var(--ufs-soft, #485244)' }}>
+                <span style={{ fontSize: 12, lineHeight: '18px', color: 'var(--ufs-soft, #475569)' }}>
                   Target station is taken from the FRO.
                 </span>
               )}
@@ -452,21 +452,21 @@ export default function FollowUpLoanModal({ source, stations = [], onClose, onCr
           </div>
 
           {windowError && startsLocal && expiresLocal && (
-            <div style={{ fontSize: 12, lineHeight: '18px', color: '#ba1a1a' }}>{windowError}</div>
+            <div style={{ fontSize: 12, lineHeight: '18px', color: '#dc2626' }}>{windowError}</div>
           )}
 
           {preview?.already_loaned > 0 && !blockers.length && !warnings.length && (
-            <div style={{ fontSize: 11.5, color: 'var(--ufs-soft, #485244)' }}>
+            <div style={{ fontSize: 11.5, color: 'var(--ufs-soft, #475569)' }}>
               {preview.already_loaned} lead(s) from this station are already on loan and are skipped.
             </div>
           )}
 
           {previewError && (
-            <div style={{ fontSize: 12, lineHeight: '18px', color: '#ba1a1a' }}>{previewError}</div>
+            <div style={{ fontSize: 12, lineHeight: '18px', color: '#dc2626' }}>{previewError}</div>
           )}
 
           {blockers.map((c, i) => (
-            <div key={`b-${i}`} style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 12, lineHeight: '18px', color: '#ba1a1a' }}>
+            <div key={`b-${i}`} style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 12, lineHeight: '18px', color: '#dc2626' }}>
               <AlertTriangle size={13} /> {c.message}
             </div>
           ))}
@@ -483,7 +483,7 @@ export default function FollowUpLoanModal({ source, stations = [], onClose, onCr
           )}
         </div>
 
-        <div className="modal-foot" style={{ flexShrink: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '14px 20px', borderTop: '1px solid var(--ufs-line, #dce2d8)', background: '#fff' }}>
+        <div className="modal-foot" style={{ flexShrink: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '14px 20px', borderTop: '1px solid var(--ufs-line, #e2e8f0)', background: '#fff' }}>
           <button
             type="button"
             className="nga-btn"

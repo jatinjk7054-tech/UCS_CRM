@@ -162,7 +162,7 @@ export default function EmojiPicker({ textareaRef, onInsert, disabled }) {
             background: '#fff',
             border: '1px solid #e9edef',
             borderRadius: 10,
-            boxShadow: '0 8px 24px rgba(11,20,26,.16)',
+            boxShadow: '0 8px 24px rgba(15, 23, 42,.16)',
             zIndex: 40,
             overflow: 'hidden',
             fontSize: 13,

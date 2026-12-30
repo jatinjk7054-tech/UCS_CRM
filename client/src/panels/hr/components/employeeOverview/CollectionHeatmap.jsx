@@ -9,7 +9,7 @@ const LEVELS = [
   { min: 1, color: '#dfe6d8' },
   { min: 500, color: '#b9c8ad' },
   { min: 2000, color: '#8fa67f' },
-  { min: 10000, color: '#5B6B4E' },
+  { min: 10000, color: '#1d4ed8' },
   { min: 25000, color: '#3d4a34' },
 ]
 const ZERO_COLOR = '#f2f4f0'
@@ -142,7 +142,7 @@ export default function CollectionHeatmap({ data, loading, onDaySelect }) {
                             background: bg,
                             border: isSel ? '2px solid #1a1a2e' : (inR && !pre && tint ? `1px solid ${tint}` : '1px solid rgba(0,0,0,.05)'),
                             boxSizing: 'border-box',
-                            outline: hover === day ? '1px solid var(--sage, #5B6B4E)' : 'none',
+                            outline: hover === day ? '1px solid var(--sage, #1d4ed8)' : 'none',
                             opacity: !inR ? 0 : 1,
                           }}
                         />
@@ -166,7 +166,7 @@ export default function CollectionHeatmap({ data, loading, onDaySelect }) {
               <span style={{ color: 'var(--ink-soft, #64748b)' }}>Outside selected range</span>
             ) : (
               <>
-                <span style={{ fontWeight: 700, color: 'var(--sage, #5B6B4E)' }}>{inr(detail.amount)}</span>
+                <span style={{ fontWeight: 700, color: 'var(--sage, #1d4ed8)' }}>{inr(detail.amount)}</span>
                 <span style={{ color: 'var(--ink-soft, #64748b)' }}>{detail.count} receipt{detail.count === 1 ? '' : 's'}</span>
                 <span style={{ color: 'var(--ink-soft, #64748b)' }}>
                   {detail.target != null ? `Month target ${inr(detail.target)} (${detail.targetSource})` : 'No target set'}

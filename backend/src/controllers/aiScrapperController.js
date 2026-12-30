@@ -264,7 +264,6 @@ export const createAiScrapperJob = async (req, res) => {
     const targetCount = Math.min(100, Math.max(1, Math.trunc(Number(body.targetCount) || 10)));
     const folderId = cleanStr(body.folderId, 64);
     if (!businessType) return res.status(400).json({ message: 'Enter a business type to search for.' });
-    if (!city) return res.status(400).json({ message: 'Select a city or area.' });
     if (!UUID_RE.test(folderId)) return res.status(400).json({ message: 'Select a folder to save the leads.' });
 
     const ownerScope = await extractorOwnerScope(req.user);

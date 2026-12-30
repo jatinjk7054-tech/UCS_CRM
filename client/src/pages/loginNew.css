@@ -1,21 +1,26 @@
 /* ==========================================================================
-   UCS CRM — Login page (airy centered hero + floating card mockup)
+   UCS CRM — Login page (vibrant blue split hero + elevated sign-in card)
    Scoped under .ucs-login so it never touches host panel styles.
    ========================================================================== */
 .ucs-login {
-  --ul-primary: #3e4f32;
-  --ul-primary-container: #526644;
-  --ul-surface: #f8faf7;
+  --ul-primary: #1d4ed8;
+  --ul-primary-container: #2563eb;
+  --ul-on-primary: #ffffff;
+  --ul-secondary: #b45309;
+  --ul-tertiary: #0284c7;
+  --ul-surface: #f8fafc;
   --ul-card: #ffffff;
-  --ul-container: #f1f4ee;
-  --ul-high: #eaefe6;
-  --ul-highest: #e2e8dd;
-  --ul-variant: #e9efe4;
-  --ul-line: #dce2d8;
-  --ul-ink: #141912;
-  --ul-soft: #485244;
-  --ul-muted: #6c7668;
-  --ul-error: #ba1a1a;
+  --ul-container: #f1f5f9;
+  --ul-high: #e2e8f0;
+  --ul-highest: #cbd5e1;
+  --ul-variant: #eff6ff;
+  --ul-line: #e2e8f0;
+  --ul-ink: #0f172a;
+  --ul-soft: #475569;
+  --ul-muted: #64748b;
+  --ul-error: #dc2626;
+  --ul-error-container: #fee2e2;
+  --ul-on-error-container: #991b1b;
   --ul-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --ul-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -41,6 +46,7 @@
   line-height: 1;
   overflow: hidden;
   flex-shrink: 0;
+  vertical-align: middle;
 }
 
 .ucs-login-shell {
@@ -56,27 +62,8 @@
   overflow: hidden;
 }
 
-/* Ambient watermark */
-.ucs-login-echo {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--ul-font);
-  font-size: clamp(150px, 32vw, 260px);
-  line-height: 1;
-  font-weight: 700;
-  letter-spacing: -0.05em;
-  color: var(--ul-high);
-  opacity: 0.45;
-  user-select: none;
-  pointer-events: none;
-  will-change: transform;
-}
-
-/* Top bar */
-.ucs-login-topbar {
+/* Top header */
+.ucs-login-header {
   position: relative;
   z-index: 10;
   width: 100%;
@@ -87,34 +74,47 @@
   justify-content: space-between;
   gap: 16px;
 }
-.ucs-login-topbar-brand {
+.ucs-login-brand { display: flex; align-items: center; gap: 12px; }
+.ucs-login-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--ul-primary);
+  color: var(--ul-on-primary);
+  font-family: var(--ul-font);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  flex-shrink: 0;
+}
+.ucs-login-brand-name {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--ul-ink);
+}
+.ucs-login-brand-sub {
   font-family: var(--ul-mono);
   font-size: 11px;
   line-height: 16px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ul-soft);
-}
-.ucs-login-topbar-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--ul-primary);
-  flex-shrink: 0;
 }
 .ucs-login-status-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 12px;
+  padding: 6px 12px;
   border-radius: 999px;
   background: var(--ul-card);
   border: 1px solid var(--ul-line);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   font-family: var(--ul-mono);
   font-size: 11px;
   line-height: 16px;
@@ -127,157 +127,221 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #059669;
+  background: var(--ul-primary);
   flex-shrink: 0;
 }
 
-/* Center main */
+/* Main split layout */
 .ucs-login-main {
   position: relative;
   z-index: 10;
   flex: 1;
-  width: 100%;
-  max-width: 448px;
-  margin: 0 auto;
-  padding: 32px 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 32px;
+  padding: 32px 0;
+}
+.ucs-login-grid {
+  width: 100%;
+  max-width: 1024px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 40px;
+  align-items: center;
 }
 
-/* Hero */
+/* Left editorial hero */
 .ucs-login-hero {
+  grid-column: span 7;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 16px;
+  align-items: flex-start;
+  gap: 24px;
+  min-width: 0;
 }
-.ucs-login-brand-tiles {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-.ucs-login-char {
+.ucs-login-eyebrow {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  color: #ffffff;
-  font-family: var(--ul-font);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  will-change: transform;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--ul-variant);
+  border: 1px solid rgba(29, 78, 216, 0.2);
+  color: var(--ul-primary);
+  font-family: var(--ul-mono);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
-.ucs-login-char.is-primary { background: var(--ul-primary); }
-.ucs-login-char.is-soft { background: var(--ul-primary-container); }
-
-.ucs-login-heading-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
+.ucs-login-eyebrow .material-symbols-outlined { font-size: 15px; }
+.ucs-login-hero-copy { display: flex; flex-direction: column; gap: 12px; }
 .ucs-login-heading {
   margin: 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
   font-family: var(--ul-font);
-  font-size: 24px;
-  line-height: 32px;
-  letter-spacing: -0.02em;
+  font-size: 32px;
+  line-height: 40px;
+  letter-spacing: -0.025em;
   font-weight: 700;
   color: var(--ul-ink);
 }
+.ucs-login-heading-line {
+  display: block;
+  height: 40px;
+  line-height: 40px;
+  white-space: nowrap;
+}
 .ucs-login-word-slot {
-  display: inline-block;
+  display: inline-grid;
   position: relative;
-  height: 32px;
-  overflow: hidden;
-  vertical-align: bottom;
+  height: 44px;
+  align-items: center;
   color: var(--ul-primary);
-  text-align: center;
+  border-bottom: 2px solid rgba(29, 78, 216, 0.3);
+  box-sizing: content-box;
 }
-.ucs-login-word-track {
-  display: flex;
-  flex-direction: column;
-  will-change: transform;
-}
-.ucs-login-word {
-  height: 32px;
-  line-height: 32px;
+.ucs-login-word-item {
+  grid-area: 1 / 1;
+  height: 44px;
+  line-height: 44px;
   display: flex;
   align-items: center;
-  justify-content: center;
   white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+}
+.ucs-login-word-typed {
+  grid-area: 1 / 1;
+  height: 44px;
+  line-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  min-width: 0;
+}
+.ucs-login-caret {
+  display: inline-block;
+  width: 3px;
+  height: 30px;
+  margin-left: 3px;
+  border-radius: 2px;
+  background: var(--ul-primary);
+  animation: ucsLoginCaret 0.85s steps(1) infinite;
+  flex-shrink: 0;
 }
 .ucs-login-sub {
   margin: 0;
-  font-size: 13px;
-  line-height: 20px;
+  max-width: 32rem;
+  font-size: 14px;
+  line-height: 22px;
   font-weight: 500;
   color: var(--ul-soft);
   text-wrap: pretty;
 }
 
-/* Sign-in card */
-.ucs-login-card {
+/* Highlights */
+.ucs-login-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
   width: 100%;
+  max-width: 32rem;
+  padding-top: 8px;
+}
+.ucs-login-stat {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--ul-card);
+  border: 1px solid var(--ul-line);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  min-width: 0;
+}
+.ucs-login-stat-label {
+  font-family: var(--ul-mono);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ul-soft);
+}
+.ucs-login-stat-value {
+  margin-top: 2px;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+  color: var(--ul-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ucs-login-stat-value.is-primary { color: var(--ul-primary); }
+.ucs-login-stat-value.is-tertiary { color: var(--ul-tertiary); }
+
+/* Right sign-in card */
+.ucs-login-card-col { grid-column: span 5; width: 100%; min-width: 0; }
+.ucs-login-card {
   background: var(--ul-card);
   border: 1px solid var(--ul-line);
   border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.06);
   padding: 28px;
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
+.ucs-login-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ul-line);
+}
+.ucs-login-card-head h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+  color: var(--ul-ink);
+}
+.ucs-login-card-head p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ul-soft);
+}
 
-.ucs-login-banner {
+.ucs-login-notice {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(29, 78, 216, 0.2);
+  background: var(--ul-variant);
+  color: var(--ul-primary);
   font-size: 12px;
   line-height: 18px;
-  border: 1px solid transparent;
   animation: ucsLoginFadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.ucs-login-banner.is-success {
-  background: #ecfdf5;
-  border-color: #a7f3d0;
-  color: #064e3b;
+.ucs-login-notice .material-symbols-outlined { color: var(--ul-primary); }
+.ucs-login-notice.is-error {
+  border-color: rgba(220, 38, 38, 0.22);
+  background: var(--ul-error-container);
+  color: var(--ul-on-error-container);
 }
-.ucs-login-banner.is-success .material-symbols-outlined { color: #047857; }
-.ucs-login-banner.is-error {
-  background: #fff1f2;
-  border-color: #fecdd3;
-  color: #93000a;
-}
-.ucs-login-banner.is-error .material-symbols-outlined { color: var(--ul-error); }
+.ucs-login-notice.is-error .material-symbols-outlined { color: var(--ul-error); }
 
-.ucs-login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.ucs-login-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+.ucs-login-form { display: flex; flex-direction: column; gap: 16px; }
+.ucs-login-field { display: flex; flex-direction: column; gap: 6px; }
 .ucs-login-field label {
   font-size: 13px;
   line-height: 18px;
@@ -302,11 +366,7 @@
 }
 .ucs-login-forgot:hover { text-decoration: underline; }
 
-.ucs-login-input-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
+.ucs-login-input-wrap { position: relative; display: flex; align-items: center; }
 .ucs-login-input-ico {
   position: absolute;
   left: 14px;
@@ -319,21 +379,21 @@
   height: 44px;
   padding: 0 16px 0 40px;
   border: 1px solid var(--ul-line);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--ul-surface);
   font-family: var(--ul-font);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: 14px;
+  line-height: 22px;
   font-weight: 500;
   color: var(--ul-ink);
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
-.ucs-login-input-wrap input::placeholder { color: var(--ul-soft); opacity: 0.78; }
+.ucs-login-input-wrap input::placeholder { color: var(--ul-soft); opacity: 0.72; }
 .ucs-login-input-wrap input:focus {
   background: var(--ul-card);
   border-color: var(--ul-primary);
-  box-shadow: 0 0 0 3px rgba(62, 79, 50, 0.12);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
 }
 .ucs-login-input-wrap input:disabled { background: var(--ul-container); }
 .ucs-login-input-wrap:has(.ucs-login-eye) input { padding-right: 46px; }
@@ -341,13 +401,13 @@
 .ucs-login-eye {
   position: absolute;
   right: 6px;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
   color: var(--ul-soft);
   cursor: pointer;
@@ -384,15 +444,15 @@
   justify-content: center;
   gap: 8px;
   border: 1px solid var(--ul-primary);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--ul-primary);
-  color: #ffffff;
+  color: var(--ul-on-primary);
   font-family: var(--ul-font);
   font-size: 13px;
   line-height: 18px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
   transition: background 120ms ease-out, border-color 120ms ease-out, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .ucs-login-submit:hover:not(:disabled) {
@@ -404,6 +464,19 @@
 .ucs-login-submit .material-symbols-outlined { font-size: 18px; transition: transform 0.2s ease; }
 .ucs-login-submit:hover:not(:disabled) .material-symbols-outlined { transform: translateX(2px); }
 .ucs-login-submit:disabled .material-symbols-outlined { animation: ucsLoginSpin 0.9s linear infinite; }
+
+.ucs-login-auth-note {
+  padding-top: 12px;
+  border-top: 1px solid var(--ul-line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ul-soft);
+}
+.ucs-login-auth-note .material-symbols-outlined { font-size: 15px; color: var(--ul-primary); }
 
 /* Footer */
 .ucs-login-footer {
@@ -436,41 +509,34 @@
   to { transform: translateY(0); }
 }
 @keyframes ucsLoginSpin { to { transform: rotate(360deg); } }
+@keyframes ucsLoginCaret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
-/* Staggered entrance */
-.ucs-login-topbar-brand,
-.ucs-login-status-pill,
-.ucs-login-brand-tiles,
-.ucs-login-heading-wrap,
-.ucs-login-card,
-.ucs-login-footer-ver,
-.ucs-login-footer-help {
-  animation: ucsLoginFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+@media (max-width: 1024px) {
+  .ucs-login-shell { padding: 32px 24px; }
+  .ucs-login-grid { grid-template-columns: 1fr; gap: 32px; }
+  .ucs-login-hero,
+  .ucs-login-card-col { grid-column: 1 / -1; }
+  .ucs-login-card-col { max-width: 480px; }
 }
-.ucs-login-topbar-brand { animation-delay: 20ms; }
-.ucs-login-status-pill { animation-delay: 60ms; }
-.ucs-login-brand-tiles { animation-delay: 90ms; }
-.ucs-login-heading-wrap { animation-delay: 150ms; }
-.ucs-login-card { animation-delay: 210ms; }
-.ucs-login-footer-ver { animation-delay: 260ms; }
-.ucs-login-footer-help { animation-delay: 290ms; }
-.ucs-login-form > * { animation: ucsLoginFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.ucs-login-form > *:nth-child(1) { animation-delay: 250ms; }
-.ucs-login-form > *:nth-child(2) { animation-delay: 290ms; }
-.ucs-login-form > *:nth-child(3) { animation-delay: 330ms; }
-.ucs-login-form > *:nth-child(4) { animation-delay: 370ms; }
 
 @media (max-width: 640px) {
   .ucs-login-shell { padding: 24px 16px; }
-  .ucs-login-main { padding: 20px 0; gap: 24px; }
+  .ucs-login-main { padding: 20px 0; }
   .ucs-login-card { padding: 20px; border-radius: 14px; }
-  .ucs-login-heading { font-size: 21px; line-height: 28px; }
-  .ucs-login-word-slot { height: 28px; }
-  .ucs-login-word { height: 28px; line-height: 28px; }
+  .ucs-login-heading { font-size: 26px; line-height: 34px; }
+  .ucs-login-heading-line { height: 34px; line-height: 34px; }
+  .ucs-login-word-slot { height: 38px; }
+  .ucs-login-word-item,
+  .ucs-login-word-typed { height: 38px; line-height: 38px; }
+  .ucs-login-caret { height: 26px; }
+  .ucs-login-highlights { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ucs-login-stat { padding: 10px; }
+  .ucs-login-stat-value { font-size: 16px; line-height: 22px; }
   .ucs-login-status-pill { padding: 4px 10px; font-size: 10px; }
-  .ucs-login-topbar-brand { font-size: 10px; letter-spacing: 0.1em; }
+  .ucs-login-brand-sub { display: none; }
   .ucs-login-footer { flex-direction: column; align-items: flex-start; gap: 6px; }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .ucs-login *,
   .ucs-login *::before,
@@ -478,4 +544,5 @@
     animation: none !important;
     transition: none !important;
   }
+  .ucs-login-caret { opacity: 1; }
 }

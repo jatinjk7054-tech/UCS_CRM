@@ -54,7 +54,7 @@
 }
 
 .panel-sevak .pay-badge-btn:focus-visible {
-  outline: 2px solid #0369a1;
+  outline: 2px solid #0284c7;
   outline-offset: 2px;
 }
 
@@ -313,13 +313,13 @@
 }
 
 .panel-sevak .sevak-settings-tab:hover {
-  color: #0369a1;
+  color: #0284c7;
   background: #fff;
 }
 
 .panel-sevak .sevak-settings-tab.active {
   background: #fff;
-  color: #0369a1;
+  color: #0284c7;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 

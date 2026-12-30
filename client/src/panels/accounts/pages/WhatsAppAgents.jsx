@@ -120,7 +120,7 @@ export default function WhatsAppAgents() {
                         const initials = agentName.split(' ').map(s => s[0]).slice(0, 2).join('').toUpperCase();
                         return (
                           <div key={agent.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: '1px solid #f3f4f6' }}>
-                            <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#5B6B4E20', color: '#5B6B4E', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>
+                            <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#1d4ed820', color: '#1d4ed8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>
                               {initials || '?'}
                             </div>
                             <div style={{ flex: 1 }}>

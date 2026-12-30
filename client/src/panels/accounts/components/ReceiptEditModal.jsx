@@ -250,7 +250,7 @@ export default function ReceiptEditModal({ receipt, focusField = '', onClose, on
         // The portal lives outside .panel-accounts, so carry the accounts
         // panel tokens with it instead of inheriting whatever the body has.
         '--ink': '#1a1a2e', '--ink-soft': '#6b7280',
-        '--line': '#e5e7eb', '--sage': '#5B6B4E',
+        '--line': '#e5e7eb', '--sage': '#1d4ed8',
       }}
     >
       <div

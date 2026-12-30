@@ -90,7 +90,7 @@ const CATEGORY_TILE_COLORS = {
   VI_BILL: { bg: '#eef2ff', border: '#a5b4fc', iconBg: '#e0e7ff', color: '#4f46e5' },
   WEBSITE_DOMAIN: { bg: '#fff7ed', border: '#fdba74', iconBg: '#ffedd5', color: '#ea580c' },
   VEHICLE_INSURANCE: { bg: '#fefce8', border: '#fde047', iconBg: '#fef9c3', color: '#ca8a04' },
-  ELECTRICITY: { bg: '#f0fdfa', border: '#5eead4', iconBg: '#ccfbf1', color: '#0d9488' },
+  ELECTRICITY: { bg: '#f0fdfa', border: '#5eead4', iconBg: '#ccfbf1', color: '#0284c7' },
   OTHER_BILL: { bg: '#f8fafc', border: '#e2e8f0', iconBg: '#e2e8f0', color: '#475569' },
   MOBILE_RECHARGE: { bg: '#ecfeff', border: '#67e8f9', iconBg: '#cffafe', color: '#0891b2' },
   FASTAG_RECHARGE: { bg: '#fefce8', border: '#fde047', iconBg: '#fef9c3', color: '#ca8a04' },

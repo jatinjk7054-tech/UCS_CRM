@@ -542,7 +542,7 @@ export default function Candidates() {
               }}>Cancel</button>
               <button onClick={handleMoveStage} disabled={moving || !moveStage || moveStage === moveTarget.stage} style={{
                 padding: '10px 24px', borderRadius: '10px', fontSize: '14px', fontWeight: 600,
-                background: '#5B6B4E', color: '#FFFFFF', border: 'none',
+                background: '#1d4ed8', color: '#FFFFFF', border: 'none',
                 cursor: 'pointer', flex: 1
               }}>{moving ? 'Saving...' : 'Save'}</button>
             </div>

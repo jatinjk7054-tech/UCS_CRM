@@ -539,7 +539,7 @@ export default function Leads() {
       <div className="tabs" style={{marginBottom:0}}>
         {TABS.map(t => {
           const counts = { leads: leads.length, scheduled: scheduledLeads.length };
-          const dots = { leads: '#5B6B4E', scheduled: '#3b82f6' };
+          const dots = { leads: '#1d4ed8', scheduled: '#3b82f6' };
           return (
             <button key={t.key} className={`tab ${tab === t.key ? 'active' : ''}`} onClick={() => setTab(t.key)}>
               {t.label}

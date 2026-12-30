@@ -662,7 +662,7 @@ export default function DonorStacksModal({ target, froWorkers = [], onClose, onG
                           Tick 2+ stacks on the right to split evenly
                         </span>
                         <button type="button" onClick={() => setSplitStackIds(orderedStacks.map(st => st.id))} disabled={busy}
-                          style={{ border:'none', background:'transparent', color:'#0f766e', fontSize:10.5, fontWeight:600, cursor:busy ? 'not-allowed' : 'pointer', padding:0 }}>
+                          style={{ border:'none', background:'transparent', color:'#0284c7', fontSize:10.5, fontWeight:600, cursor:busy ? 'not-allowed' : 'pointer', padding:0 }}>
                           Select all
                         </button>
                         {splitTargetStacks.length > 0 && (
@@ -673,7 +673,7 @@ export default function DonorStacksModal({ target, froWorkers = [], onClose, onG
                         )}
                         <button type="button" onClick={splitMatchingAcrossStacks} disabled={busy || matchingDonors.length === 0 || splitTargetStacks.length < 2}
                           title={splitTargetStacks.map(st => st.name).join(' + ')}
-                          style={{ padding:'6px 10px', borderRadius:6, border:`1px solid ${busy || matchingDonors.length === 0 || splitTargetStacks.length < 2 ? '#cbd5e1' : '#0f766e'}`, background:busy || matchingDonors.length === 0 || splitTargetStacks.length < 2 ? '#e2e8f0' : '#0f766e', color:busy || matchingDonors.length === 0 || splitTargetStacks.length < 2 ? '#475569' : '#fff', fontSize:11, fontWeight:600, cursor:busy || matchingDonors.length === 0 || splitTargetStacks.length < 2 ? 'not-allowed' : 'pointer', whiteSpace:'nowrap' }}>
+                          style={{ padding:'6px 10px', borderRadius:6, border:`1px solid ${busy || matchingDonors.length === 0 || splitTargetStacks.length < 2 ? '#cbd5e1' : '#0284c7'}`, background:busy || matchingDonors.length === 0 || splitTargetStacks.length < 2 ? '#e2e8f0' : '#0284c7', color:busy || matchingDonors.length === 0 || splitTargetStacks.length < 2 ? '#475569' : '#fff', fontSize:11, fontWeight:600, cursor:busy || matchingDonors.length === 0 || splitTargetStacks.length < 2 ? 'not-allowed' : 'pointer', whiteSpace:'nowrap' }}>
                           Split {matchingDonors.length} into {splitTargetStacks.length || 0} stacks
                         </button>
                         {splitTargetStacks.length > 0 && (
@@ -748,7 +748,7 @@ export default function DonorStacksModal({ target, froWorkers = [], onClose, onG
                             onChange={() => toggleSplitStack(st.id)}
                             aria-label={`Include ${st.name} in even split`}
                             title="Tick to include this stack in an even split"
-                            style={{ width:14, height:14, accentColor:'#0f766e', flexShrink:0 }}
+                            style={{ width:14, height:14, accentColor:'#0284c7', flexShrink:0 }}
                           />
                         )}
                         <div style={{ fontWeight:700, fontSize:12, color:'#0f172a', minWidth:58, whiteSpace:'nowrap' }}>{st.name}</div>

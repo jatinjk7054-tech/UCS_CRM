@@ -10,7 +10,7 @@ export const useRec = () => useContext(RecContext)
 // the API will accept ?scope=all from.
 export const CAN_VIEW_ALL_LEADS = ['super_admin', 'admin', 'hr', 'master']
 
-const PALETTE = ['#5B6B4E','#B5603A','#C08A2E','#4F6472','#7A5C7E','#88693D']
+const PALETTE = ['#1d4ed8','#B5603A','#C08A2E','#4F6472','#7A5C7E','#88693D']
 export const avatarColor = (name) => { let h=0; for(const c of name) h=c.charCodeAt(0)+((h<<5)-h); return PALETTE[Math.abs(h)%PALETTE.length] }
 export const initials = (n) => n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()
 export const avatarTint = (hex) => hex + '22'

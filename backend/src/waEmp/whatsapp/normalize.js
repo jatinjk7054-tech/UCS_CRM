@@ -66,8 +66,27 @@ export function timestampToMs(value, fallback = Date.now()) {
   return num < 100_000_000_000 ? Math.round(num * 1000) : Math.round(num);
 }
 
+const STATUS_NAME_MAP = {
+  ERROR: 'error',
+  FAILED: 'error',
+  PENDING: 'pending',
+  SERVER_ACK: 'sent',
+  SENT: 'sent',
+  DELIVERY_ACK: 'delivered',
+  DELIVERED: 'delivered',
+  READ: 'read',
+  PLAYED: 'played',
+};
+
 export function statusToLabel(value) {
-  switch (Number(value)) {
+  if (value == null || value === '') return null;
+  if (typeof value === 'string') {
+    const named = STATUS_NAME_MAP[value.trim().toUpperCase()];
+    if (named) return named;
+  }
+  const num = Number(value);
+  if (!Number.isFinite(num)) return null;
+  switch (num) {
     case WAMessageStatus.ERROR:
       return 'error';
     case WAMessageStatus.PENDING:

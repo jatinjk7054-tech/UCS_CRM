@@ -9,23 +9,23 @@
 
 .chat-scope {
   /* UFS Admin / global mockup tokens */
-  --chat-navy: #3E4F32;
-  --chat-navy-hover: #526644;
-  --chat-primary: #3E4F32;
-  --chat-primary-hover: #526644;
-  --chat-canvas: #F8FAF7;
+  --chat-navy: #1d4ed8;
+  --chat-navy-hover: #2563eb;
+  --chat-primary: #1d4ed8;
+  --chat-primary-hover: #2563eb;
+  --chat-canvas: #f8fafc;
   --chat-surface: #FFFFFF;
-  --chat-container: #F1F4EE;
-  --chat-high: #EAEFE6;
-  --chat-highest: #E2E8DD;
-  --chat-text: #141912;
-  --chat-muted: #485244;
-  --chat-border: #DCE2D8;
-  --chat-own-bubble: #E9EFE4;
+  --chat-container: #f1f5f9;
+  --chat-high: #e2e8f0;
+  --chat-highest: #e2e8f0;
+  --chat-text: #0f172a;
+  --chat-muted: #475569;
+  --chat-border: #e2e8f0;
+  --chat-own-bubble: #eff6ff;
   --chat-other-bubble: #FFFFFF;
   --chat-success: #047857;
-  --chat-danger: #BA1A1A;
-  --chat-focus: #3E4F32;
+  --chat-danger: #dc2626;
+  --chat-focus: #1d4ed8;
 
   --chat-r-sm: 8px;
   --chat-r-md: 12px;
@@ -1366,7 +1366,7 @@
   text-transform: uppercase;
   color: var(--chat-primary);
 }
-.chat-scope .chat-eyebrow-dot { color: rgba(72, 82, 68, 0.4); }
+.chat-scope .chat-eyebrow-dot { color: rgba(71, 85, 105, 0.4); }
 .chat-scope .chat-head-live {
   display: inline-flex;
   align-items: center;
@@ -1442,7 +1442,7 @@
 }
 .chat-scope .chat-btn-ghost:hover { background: var(--chat-canvas); color: var(--chat-text); }
 .chat-scope .chat-btn-danger { background: var(--chat-danger); border-color: var(--chat-danger); color: #fff; }
-.chat-scope .chat-btn-danger:hover { background: #93000a; border-color: #93000a; }
+.chat-scope .chat-btn-danger:hover { background: #991b1b; border-color: #991b1b; }
 .chat-scope .chat-iconbtn {
   width: 34px;
   height: 34px;
@@ -1489,7 +1489,7 @@
 .chat-scope .chat-search-results,
 .chat-scope .chat-dialog-body {
   scrollbar-width: thin;
-  scrollbar-color: #b3c0aa transparent;
+  scrollbar-color: #bfdbfe transparent;
 }
 .chat-scope .chat-list::-webkit-scrollbar,
 .chat-scope .chat-messages::-webkit-scrollbar,
@@ -1503,7 +1503,7 @@
 .chat-scope .chat-messages::-webkit-scrollbar-thumb,
 .chat-scope .chat-search-results::-webkit-scrollbar-thumb,
 .chat-scope .chat-dialog-body::-webkit-scrollbar-thumb {
-  background: #b3c0aa;
+  background: #bfdbfe;
   border: none;
   border-radius: 999px;
 }
@@ -1526,7 +1526,7 @@
 .chat-scope .chat-rail-search:focus-within {
   background: #ffffff;
   border-color: var(--chat-primary);
-  box-shadow: 0 0 0 3px rgba(62, 79, 50, 0.12);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
 }
 .chat-scope .chat-field input { font-family: var(--chat-font); font-size: 12px; line-height: 18px; padding: 8px 0; color: var(--chat-text); }
 .chat-scope .chat-field input::placeholder { color: var(--chat-muted); }
@@ -1594,8 +1594,8 @@
 }
 .chat-scope .chat-convo.chat-rail-item:hover { background: var(--chat-canvas); }
 .chat-scope .chat-convo.chat-rail-item[aria-current='true'] {
-  background: rgba(233, 239, 228, 0.65);
-  border-color: rgba(62, 79, 50, 0.25);
+  background: rgba(239, 246, 255, 0.65);
+  border-color: rgba(29, 78, 216, 0.25);
 }
 .chat-scope .chat-convo-avatar { flex-shrink: 0; grid-area: auto; width: 40px; }
 .chat-scope .chat-convo-tile {
@@ -1855,7 +1855,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 18px 20px 14px;
-  background: rgba(248, 250, 247, 0.5);
+  background: rgba(248, 250, 252, 0.5);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -2079,7 +2079,7 @@
   background: #ffffff;
   border-color: var(--chat-border);
   color: var(--chat-primary);
-  box-shadow: 0 6px 18px rgba(20, 25, 18, 0.14);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
 }
 
 /* Composer */
@@ -2187,12 +2187,12 @@
 }
 
 /* Dialogs */
-.chat-scope .chat-overlay { background: rgba(20, 25, 18, 0.45); backdrop-filter: blur(2px); }
+.chat-scope .chat-overlay { background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px); }
 .chat-scope .chat-dialog {
   background: #ffffff;
   border: 1px solid var(--chat-border);
   border-radius: 16px;
-  box-shadow: 0 18px 48px rgba(20, 25, 18, 0.18);
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.18);
 }
 .chat-scope .chat-dialog-head {
   padding: 14px 20px;
@@ -2209,7 +2209,7 @@
 }
 .chat-scope .chat-field:focus-within {
   border-color: var(--chat-primary);
-  box-shadow: 0 0 0 3px rgba(62, 79, 50, 0.12);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
 }
 .chat-scope .chat-person::selection,
 .chat-scope .chat-pickrow:hover { background: var(--chat-canvas); }

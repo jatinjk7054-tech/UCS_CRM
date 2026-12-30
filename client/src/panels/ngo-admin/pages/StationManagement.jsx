@@ -1252,7 +1252,7 @@ function TempGrantChip({ name, title, onRevoke }) {
         padding: '2px 6px', borderRadius: 8, border: 'none',
         fontFamily: 'var(--ufs-mono, "DM Mono", monospace)',
         background: armed ? '#fef2f2' : '#eff6ff',
-        color: armed ? '#ba1a1a' : '#1d4ed8',
+        color: armed ? '#dc2626' : '#1d4ed8',
         cursor: 'pointer', overflow: 'hidden',
         transition: 'background .12s, color .12s',
       }}
@@ -1297,7 +1297,7 @@ function LoanChip({ loan, onRevoke }) {
         marginTop: 0, maxWidth: '100%', minWidth: 0, flexShrink: 0, fontSize: 9.5, fontWeight: 700, padding: '0px 6px', borderRadius: 999,
         fontFamily: 'inherit', cursor: busy ? 'wait' : 'pointer', overflow: 'hidden',
         background: armed ? '#fef2f2' : '#f0fdfa',
-        color: armed ? '#b91c1c' : '#0f766e',
+        color: armed ? '#b91c1c' : '#0284c7',
         border: `1px solid ${armed ? '#fecaca' : '#99f6e4'}`,
         display: 'inline-flex', alignItems: 'center', lineHeight: 1.5,
         transition: 'background .12s, color .12s, border-color .12s',
@@ -2393,15 +2393,15 @@ function StationDonorsModal({ station, ngoList, defaultNgoId, onClose, onChanged
     fontWeight: 500, letterSpacing: '0.04em', whiteSpace: 'nowrap',
   };
   const ngoBadgeStyle = { ...modalBadgeStyle, background: '#eff6ff', color: '#1d4ed8' };
-  const unionBadgeStyle = { ...modalBadgeStyle, background: '#fef3c7', color: '#663500' };
+  const unionBadgeStyle = { ...modalBadgeStyle, background: '#fef3c7', color: '#78350f' };
   const countBadgeStyle = {
-    ...modalBadgeStyle, padding: '2px 10px', background: 'var(--ufs-variant, #e9efe4)',
-    color: 'var(--ufs-primary, #3e4f32)', fontVariantNumeric: 'tabular-nums',
+    ...modalBadgeStyle, padding: '2px 10px', background: 'var(--ufs-variant, #eff6ff)',
+    color: 'var(--ufs-primary, #1d4ed8)', fontVariantNumeric: 'tabular-nums',
   };
   const sectionLabelStyle = {
     fontFamily: 'var(--ufs-mono, "DM Mono", monospace)', fontSize: 11, lineHeight: '16px',
     fontWeight: 500, letterSpacing: '0.04em', textTransform: 'uppercase',
-    color: 'var(--ufs-soft, #485244)',
+    color: 'var(--ufs-soft, #475569)',
   };
 
   return (
@@ -2421,7 +2421,7 @@ function StationDonorsModal({ station, ngoList, defaultNgoId, onClose, onChanged
           {/* Search + export actions */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <label style={{ position: 'relative', display: 'flex', alignItems: 'center', flex: 1, minWidth: 0 }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ufs-soft, #485244)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', left: 12, pointerEvents: 'none' }} aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ufs-soft, #475569)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', left: 12, pointerEvents: 'none' }} aria-hidden="true">
                 <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
               <input
@@ -2432,8 +2432,8 @@ function StationDonorsModal({ station, ngoList, defaultNgoId, onClose, onChanged
                 aria-label="Search donors"
                 style={{
                   width: '100%', height: 40, boxSizing: 'border-box', padding: '0 12px 0 36px',
-                  borderRadius: 12, border: '1px solid var(--ufs-line, #dce2d8)',
-                  background: 'var(--ufs-low, #f8faf7)', color: 'var(--ufs-ink, #141912)',
+                  borderRadius: 12, border: '1px solid var(--ufs-line, #e2e8f0)',
+                  background: 'var(--ufs-low, #f8fafc)', color: 'var(--ufs-ink, #0f172a)',
                   fontFamily: 'var(--ufs-font, inherit)', fontSize: 12, lineHeight: '18px', outline: 'none',
                 }}
               />
@@ -2460,7 +2460,7 @@ function StationDonorsModal({ station, ngoList, defaultNgoId, onClose, onChanged
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
                 <span style={sectionLabelStyle}>Donation Category</span>
-                <span style={{ fontSize: 12, lineHeight: '18px', color: 'var(--ufs-soft, #485244)' }}>(average per donation)</span>
+                <span style={{ fontSize: 12, lineHeight: '18px', color: 'var(--ufs-soft, #475569)' }}>(average per donation)</span>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
                 <button
@@ -2614,27 +2614,27 @@ function StationDonorsModal({ station, ngoList, defaultNgoId, onClose, onChanged
 
           {/* Donor list */}
           {loading ? (
-            <div style={{ padding: 24, textAlign: 'center', color: 'var(--ufs-soft, #485244)', fontSize: 12 }}>
+            <div style={{ padding: 24, textAlign: 'center', color: 'var(--ufs-soft, #475569)', fontSize: 12 }}>
               Loading donors…
             </div>
           ) : donors.length === 0 ? (
-            <div style={{ padding: 20, textAlign: 'center', color: 'var(--ufs-soft, #485244)', fontSize: 12 }}>
+            <div style={{ padding: 20, textAlign: 'center', color: 'var(--ufs-soft, #475569)', fontSize: 12 }}>
               No donors are assigned to {station}{activeNgoName ? ` for ${activeNgoName}` : ''}.
             </div>
           ) : filtered.length === 0 ? (
-            <div style={{ padding: 20, textAlign: 'center', color: 'var(--ufs-soft, #485244)', fontSize: 12 }}>
+            <div style={{ padding: 20, textAlign: 'center', color: 'var(--ufs-soft, #475569)', fontSize: 12 }}>
               No donors match the current filters.
             </div>
           ) : (
-            <div style={{ border: '1px solid var(--ufs-line, #dce2d8)', borderRadius: 12, overflow: 'hidden', background: '#fff' }}>
+            <div style={{ border: '1px solid var(--ufs-line, #e2e8f0)', borderRadius: 12, overflow: 'hidden', background: '#fff' }}>
               <div
                 style={{
                   display: 'grid', gridTemplateColumns: '7fr 5fr', columnGap: 12,
-                  padding: '10px 16px', background: 'var(--ufs-low, #f8faf7)',
-                  borderBottom: '1px solid var(--ufs-line, #dce2d8)',
+                  padding: '10px 16px', background: 'var(--ufs-low, #f8fafc)',
+                  borderBottom: '1px solid var(--ufs-line, #e2e8f0)',
                   fontFamily: 'var(--ufs-mono, "DM Mono", monospace)', fontSize: 11, lineHeight: '16px',
                   fontWeight: 500, letterSpacing: '0.04em', textTransform: 'uppercase',
-                  color: 'var(--ufs-soft, #485244)',
+                  color: 'var(--ufs-soft, #475569)',
                 }}
               >
                 <span>Donor</span>
@@ -2658,7 +2658,7 @@ function StationDonorsModal({ station, ngoList, defaultNgoId, onClose, onChanged
                           title={d.donor_name || ''}
                           style={{
                             fontSize: 13, lineHeight: '20px', fontWeight: 500,
-                            color: 'var(--ufs-ink, #141912)',
+                            color: 'var(--ufs-ink, #0f172a)',
                             overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                           }}
                         >
@@ -2692,7 +2692,7 @@ function StationDonorsModal({ station, ngoList, defaultNgoId, onClose, onChanged
                             <span
                               style={{
                                 fontSize: 12, lineHeight: '18px', fontWeight: 400,
-                                color: 'var(--ufs-soft, #485244)', fontVariantNumeric: 'tabular-nums',
+                                color: 'var(--ufs-soft, #475569)', fontVariantNumeric: 'tabular-nums',
                                 whiteSpace: 'nowrap',
                               }}
                             >
@@ -2706,7 +2706,7 @@ function StationDonorsModal({ station, ngoList, defaultNgoId, onClose, onChanged
                         <div
                           style={{
                             display: 'flex', flexDirection: 'column', minWidth: 0,
-                            fontSize: 12, lineHeight: '18px', color: 'var(--ufs-ink, #141912)',
+                            fontSize: 12, lineHeight: '18px', color: 'var(--ufs-ink, #0f172a)',
                             fontVariantNumeric: 'tabular-nums',
                           }}
                         >
@@ -2714,7 +2714,7 @@ function StationDonorsModal({ station, ngoList, defaultNgoId, onClose, onChanged
                             {d.donor_mobile || '—'}
                           </span>
                           {d.donor_mobile_2 ? (
-                            <span style={{ color: 'var(--ufs-soft, #485244)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            <span style={{ color: 'var(--ufs-soft, #475569)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                               {d.donor_mobile_2}
                             </span>
                           ) : null}
@@ -4360,7 +4360,7 @@ export default function StationManagement() {
                 <button role="menuitem" onClick={() => { setToolsOpen(false); setAutoScheduleOpen(true); }} style={PAGE_MENU_ITEM}>
                   <Clock size={14} /> Auto-hide schedule
                 </button>
-                <div style={{ height: 1, background: 'var(--ufs-line, #dce2d8)', margin: '4px 0' }} />
+                <div style={{ height: 1, background: 'var(--ufs-line, #e2e8f0)', margin: '4px 0' }} />
                 <button
                   role="menuitem"
                   onClick={() => { setToolsOpen(false); toggleHideOldDonors(); }}

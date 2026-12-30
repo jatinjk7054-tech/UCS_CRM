@@ -49,15 +49,15 @@ export default function TicketGate({ title = 'Section', lead = 'This section is 
   if (locked) {
     return (
       <div style={{ position: 'relative', minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 16px', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(120% 90% at 50% 0%, var(--sage-soft, rgba(91,107,78,.16)), transparent 60%), radial-gradient(90% 70% at 85% 100%, var(--clay-soft, rgba(181,96,58,.16)), transparent 60%)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(120% 90% at 50% 0%, var(--sage-soft, rgba(29, 78, 216,.16)), transparent 60%), radial-gradient(90% 70% at 85% 100%, var(--clay-soft, rgba(181,96,58,.16)), transparent 60%)', pointerEvents: 'none' }} />
 
         <div style={{ position: 'relative', width: '100%', maxWidth: 430 }}>
           <div style={{ background: 'var(--card-bg, #fff)', border: '1px solid var(--line, #e5e7eb)', borderRadius: 'var(--radius, 16px)', boxShadow: '0 20px 50px -18px rgba(0,0,0,.25)', overflow: 'hidden' }}>
-            <div style={{ height: 5, background: 'linear-gradient(90deg, var(--sage, #5B6B4E), var(--clay, #B5603A))' }} />
+            <div style={{ height: 5, background: 'linear-gradient(90deg, var(--sage, #1d4ed8), var(--clay, #B5603A))' }} />
 
             <div style={{ padding: '32px 28px 28px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginBottom: 24 }}>
-                <div style={{ display: 'flex', width: 76, height: 76, borderRadius: '50%', background: 'var(--sage-soft, #E8EDE1)', color: 'var(--sage, #5B6B4E)', alignItems: 'center', justifyContent: 'center', marginBottom: 16, position: 'relative' }}>
+                <div style={{ display: 'flex', width: 76, height: 76, borderRadius: '50%', background: 'var(--sage-soft, #eff6ff)', color: 'var(--sage, #1d4ed8)', alignItems: 'center', justifyContent: 'center', marginBottom: 16, position: 'relative' }}>
                   <Lock size={34} strokeWidth={1.8} />
                   <span style={{ position: 'absolute', bottom: 2, right: 2, width: 14, height: 14, borderRadius: '50%', background: 'var(--clay, #B5603A)', border: '3px solid var(--card-bg, #fff)' }} />
                 </div>
@@ -78,7 +78,7 @@ export default function TicketGate({ title = 'Section', lead = 'This section is 
                       onChange={e => setInput(p => ({ ...p, username: e.target.value }))}
                       placeholder="Authorised username"
                       autoComplete="username"
-                      onFocus={e => { e.target.style.borderColor = 'var(--sage, #5B6B4E)'; e.target.style.boxShadow = '0 0 0 3px var(--sage-soft, rgba(91,107,78,.2))'; }}
+                      onFocus={e => { e.target.style.borderColor = 'var(--sage, #1d4ed8)'; e.target.style.boxShadow = '0 0 0 3px var(--sage-soft, rgba(29, 78, 216,.2))'; }}
                       onBlur={e => { e.target.style.borderColor = 'var(--line, #d1d5db)'; e.target.style.boxShadow = 'none'; }}
                       style={{
                         ...fieldBase,
@@ -101,7 +101,7 @@ export default function TicketGate({ title = 'Section', lead = 'This section is 
                       onChange={e => setInput(p => ({ ...p, password: e.target.value }))}
                       placeholder="Enter password"
                       autoComplete="current-password"
-                      onFocus={e => { e.target.style.borderColor = 'var(--sage, #5B6B4E)'; e.target.style.boxShadow = '0 0 0 3px var(--sage-soft, rgba(91,107,78,.2))'; }}
+                      onFocus={e => { e.target.style.borderColor = 'var(--sage, #1d4ed8)'; e.target.style.boxShadow = '0 0 0 3px var(--sage-soft, rgba(29, 78, 216,.2))'; }}
                       onBlur={e => { e.target.style.borderColor = 'var(--line, #d1d5db)'; e.target.style.boxShadow = 'none'; }}
                       style={{ ...fieldBase, fontSize: 14 }}
                     />
@@ -125,7 +125,7 @@ export default function TicketGate({ title = 'Section', lead = 'This section is 
 
                 <button
                   type="submit"
-                  style={{ width: '100%', padding: '12px 14px', fontSize: 14, fontWeight: 700, fontFamily: 'inherit', borderRadius: 'var(--radius-sm, 8px)', border: 'none', cursor: 'pointer', background: 'var(--sage, #5B6B4E)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, transition: 'opacity .15s, transform .15s', boxShadow: '0 8px 18px -8px var(--sage, rgba(91,107,78,.6))' }}
+                  style={{ width: '100%', padding: '12px 14px', fontSize: 14, fontWeight: 700, fontFamily: 'inherit', borderRadius: 'var(--radius-sm, 8px)', border: 'none', cursor: 'pointer', background: 'var(--sage, #1d4ed8)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, transition: 'opacity .15s, transform .15s', boxShadow: '0 8px 18px -8px var(--sage, rgba(29, 78, 216,.6))' }}
                   onMouseEnter={e => { e.currentTarget.style.opacity = 0.92; e.currentTarget.style.transform = 'translateY(-1px)'; }}
                   onMouseLeave={e => { e.currentTarget.style.opacity = 1; e.currentTarget.style.transform = 'none'; }}
                 >
@@ -134,7 +134,7 @@ export default function TicketGate({ title = 'Section', lead = 'This section is 
               </form>
 
               <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px dashed var(--line, #e5e7eb)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, fontSize: 11.5, color: 'var(--ink-soft, #6b7280)' }}>
-                <ShieldCheck size={14} style={{ color: 'var(--sage, #5B6B4E)' }} />
+                <ShieldCheck size={14} style={{ color: 'var(--sage, #1d4ed8)' }} />
                 Authorised personnel only · Access is logged
               </div>
             </div>

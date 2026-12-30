@@ -3,7 +3,7 @@ import { fetchVolunteerPeople, fetchWorkspaceNgos } from '../store'
 import { sortNgos, parseManagementTeam, buildRoster } from '../voluntaryRoster'
 import hrFileUrl from './HR EMPLOYEES FILES (1).xlsx?url'
 
-const PALETTE = ['#5B6B4E', '#C08A2E', '#7A5C7E', '#B5603A', '#4F6472', '#88693D', '#2E7D32', '#1565C0', '#00838F', '#6A1B9A']
+const PALETTE = ['#1d4ed8', '#C08A2E', '#7A5C7E', '#B5603A', '#4F6472', '#88693D', '#2E7D32', '#1565C0', '#00838F', '#6A1B9A']
 const ngoColor = (name) => {
   let h = 0
   for (const ch of String(name || 'Other')) h = (h * 31 + ch.charCodeAt(0)) >>> 0

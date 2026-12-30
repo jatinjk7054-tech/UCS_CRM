@@ -407,7 +407,7 @@ function ReportCardHeader({ logo, theme, ngoName, monthLabel, yearLabel, eventCo
 
 const CARD_INPUT = { width: '100%', padding: '4px 6px', border: '1px solid var(--line, #d1d5db)', borderRadius: 6, fontSize: 12, fontFamily: 'inherit', color: '#1a1a2e', background: '#fff' }
 const CARD_BTN = { padding: '3px 9px', border: '1px solid var(--line, #d1d5db)', borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: 'pointer', background: '#fff', color: '#374151' }
-const CARD_BTN_PRIMARY = { ...CARD_BTN, background: '#2036bd', borderColor: '#2036bd', color: '#fff' }
+const CARD_BTN_PRIMARY = { ...CARD_BTN, background: '#1d4ed8', borderColor: '#1d4ed8', color: '#fff' }
 const dateInputValue = (d) => (d ? String(d).slice(0, 10) : '')
 const weekdayOf = (d) => { if (!d) return null; const dt = new Date(String(d).slice(0, 10) + 'T00:00:00'); return isNaN(dt) ? null : dt.toLocaleDateString('en-US', { weekday: 'long' }) }
 
@@ -1381,7 +1381,7 @@ async function exportElementToPdf(el, filename) {
   pdf.save(filename)
 }
 
-export default function EventReports({ initialMode = 'daily', accent = '#2036bd', accent2 = '#6b38d4' } = {}) {
+export default function EventReports({ initialMode = 'daily', accent = '#1d4ed8', accent2 = '#6b38d4' } = {}) {
   // Deep link from an event's "Report" button: /event-head/reports?event=<id>.
   // The id is consumed once, right after the events list loads, so the event is
   // selected and its report generated without the user picking it again.
@@ -2832,7 +2832,7 @@ export default function EventReports({ initialMode = 'daily', accent = '#2036bd'
       <style>{`
         @page { margin: 10mm; }
         @media screen {
-          .eh-print-brand { border-bottom: 3px solid #2036bd; padding-bottom: 10px; margin-bottom: 16px; }
+          .eh-print-brand { border-bottom: 3px solid #1d4ed8; padding-bottom: 10px; margin-bottom: 16px; }
           .eh-print-footer { margin-top: 20px; border-top: 1px solid #d1d5db; padding-top: 8px; text-align: right; color: #6b7280; font-size: 10px; }
           /* The Monthly Report's programme cards can be dragged into a new
              order. The handle sits on the photo, so it never shifts the card,

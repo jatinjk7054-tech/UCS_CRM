@@ -80,7 +80,7 @@ export default function DailyReportDashboard({ date, hrReports = [] }) {
         {!summary && <div className="drx-skel" style={{ height: 84 }} aria-label="Loading attendance" />}
         {summary && (
           <div className="dr-kpis">
-            <Kpi label="Total Employees" value={summary.total_staff ?? '—'} accent="#5B6B4E" />
+            <Kpi label="Total Employees" value={summary.total_staff ?? '—'} accent="#1d4ed8" />
             <Kpi label="Present" value={summary.present ?? '—'} accent="#22c55e" />
             <Kpi label="Absent" value={summary.absent ?? '—'} accent="#ef4444" />
             <Kpi label="Half-Day" value={summary.half_day ?? '—'} accent="#f59e0b" />

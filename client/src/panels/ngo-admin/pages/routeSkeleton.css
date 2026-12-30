@@ -2,7 +2,7 @@
 .panel-ngo-admin .nga-rsk-page {
   padding: 8px 8px 32px;
   margin: 0;
-  background: #f8faf7;
+  background: #f8fafc;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -12,13 +12,13 @@
 }
 .panel-ngo-admin .nga-rsk-bar {
   display: block;
-  background: #e4eae0;
+  background: #e2e8f0;
   flex-shrink: 0;
   animation: ngaRskPulse 1.35s ease-in-out infinite;
 }
 .panel-ngo-admin .nga-rsk-card {
   background: #ffffff;
-  border: 1px solid #dce2d8;
+  border: 1px solid #e2e8f0;
   border-radius: 16px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   padding: 16px;
@@ -87,7 +87,7 @@
 /* Reusable in-card field skeleton (used while page data loads) */
 .panel-ngo-admin .nga-sk {
   display: inline-block;
-  background: #e4eae0;
+  background: #e2e8f0;
   border-radius: 6px;
   vertical-align: middle;
   animation: ngaRskPulse 1.35s ease-in-out infinite;

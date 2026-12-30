@@ -314,6 +314,61 @@ export default function CsrFinder() {
   const selectedFolder = folders.find((f) => String(f.id) === String(folderId)) || null;
   const hasSelectedFolder = Boolean(selectedFolder);
 
+  // Catch-up auto-save: companies scanned before auto-save could file them
+  // (including ones with no email/phone yet) are filed as soon as the page
+  // opens with a destination folder selected.
+  const autoSaveTriedRef = useRef("");
+  const unfiledCount =
+    (data.companies?.filter((c) => !c.folder_id).length || 0) +
+    (data.nearCompanies?.filter((c) => !c.folder_id).length || 0);
+  useEffect(() => {
+    if (loading || running || !hasSelectedFolder || unfiledCount === 0) return undefined;
+    const key = `${folderId}:${unfiledCount}`;
+    if (autoSaveTriedRef.current === key) return undefined;
+    autoSaveTriedRef.current = key;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await apiPost("/csr/screener/folders/save", { folderId, scope: "all" }, 180000);
+        if ((res?.companies || 0) > 0 && !cancelled) {
+          const saved = res?.companiesSaved ?? 0;
+          setNotice(
+            `Auto-saved ${saved} compan${saved === 1 ? "y" : "ies"} into "${res?.folder?.name || selectedFolder?.name || "your folder"}".`
+          );
+          await Promise.all([load(), loadFolders()]);
+        }
+      } catch {
+        // Allow a retry on the next reload/change.
+        autoSaveTriedRef.current = "";
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [loading, running, hasSelectedFolder, folderId, unfiledCount, load, loadFolders, selectedFolder]);
+
+  // Automatically run email/mobile lookup for scraped companies that still
+  // have no email (including previously saved leads) once the page loads.
+  const emailAutoTriedRef = useRef(false);
+  const needsEmailLookup = [...(data.companies || []), ...(data.nearCompanies || [])].some(
+    (c) => !c.email_checked_at && !(c.company_emails?.length)
+  );
+  useEffect(() => {
+    if (loading || running || data.email_job?.status === "running" || emailAutoTriedRef.current || !needsEmailLookup) {
+      return undefined;
+    }
+    emailAutoTriedRef.current = true;
+    (async () => {
+      try {
+        const res = await apiPost("/csr/screener/emails", { limit: 0, recheck: false });
+        if (res?.job) setData((prev) => ({ ...prev, email_job: res.job }));
+      } catch {
+        emailAutoTriedRef.current = false;
+      }
+    })();
+    return undefined;
+  }, [loading, running, data.email_job?.status, needsEmailLookup]);
+
   const startScan = async () => {
     setError("");
     setNotice("");
@@ -500,7 +555,7 @@ export default function CsrFinder() {
                 background: "var(--mp-card)",
                 border: "1px solid var(--mp-line)",
                 borderRadius: 18,
-                boxShadow: "0 18px 45px rgba(20, 25, 18, 0.18)",
+                boxShadow: "0 18px 45px rgba(15, 23, 42, 0.18)",
                 zIndex: 60,
                 overflow: "hidden",
                 textAlign: "left",
@@ -585,10 +640,10 @@ export default function CsrFinder() {
                   <div style={infoSectionTitle}>Automatic emails &amp; mobiles</div>
                   <p style={infoText}>
                     When the scan finishes, emails and mobile numbers are found automatically for newly eligible /
-                    soon-eligible companies — no separate email button. Pick a folder first, then save ready companies
-                    (one deduped lead per company, like AI Scrapper) for Bulk Email and Bulk WhatsApp. Everything you
-                    scrape is private to your login — other users never see your list, and saved companies leave your
-                    list.
+                    soon-eligible companies — no separate email button. Pick a folder first, then all eligible /
+                    soon-eligible companies auto-save into it (one deduped lead per company, like AI Scrapper) for Bulk
+                    Email and Bulk WhatsApp. Everything you scrape is private to your login — other users never see
+                    your list, and saved companies stay visible here with a Saved badge.
                   </p>
                 </section>
 
@@ -860,7 +915,7 @@ export default function CsrFinder() {
                   : item.status === "done"
                     ? "#2f8f4e"
                     : item.status === "failed"
-                      ? "#ba1a1a"
+                      ? "#dc2626"
                       : "#9aa39a";
               return (
                 <span
@@ -923,8 +978,9 @@ export default function CsrFinder() {
           <div>
             <h2>Eligible companies</h2>
             <p>
-              Only companies you scraped are shown here. Pick the destination folder in Run CSR scan above — every scan
-              auto-saves results into it (deduped, one lead per company), so saved companies leave this list.
+              Only companies you scraped are shown here (saved and unsaved). Pick the destination folder in Run CSR
+              scan above — every scan auto-saves results into it (deduped, one lead per company), including today&apos;s
+              saved leads.
             </p>
           </div>
         </div>
@@ -1037,6 +1093,7 @@ export default function CsrFinder() {
                     >
                       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                         <strong style={{ fontSize: 13.5, color: "var(--mp-ink)" }}>{c.company_name}</strong>
+                        {c.folder_id && <span className="mp-pill is-green">Saved</span>}
                         {c.symbol && <span className="mp-pill">{c.symbol}</span>}
                         {c.financial_year && <span className="mp-pill is-blue">{c.financial_year}</span>}
                         {tab === "near" && c.years_to_eligibility != null && (

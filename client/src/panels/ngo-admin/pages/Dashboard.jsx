@@ -774,7 +774,7 @@ function FroDetailModal({ froId, froName, filterType, rangeFrom, rangeTo, status
       else others++;
     }
     const chips = stack.map(c => ({ ...c, count: counts[c.key] || 0 })).filter(c => c.count > 0);
-    if (others > 0) chips.push({ key: 'others', label: 'Others', color: '#5B6B4E', count: others });
+    if (others > 0) chips.push({ key: 'others', label: 'Others', color: '#1d4ed8', count: others });
     return chips;
   }, [baseList, hasPeriodData, stack]);
 
@@ -2857,7 +2857,7 @@ idle: {
           // the table markup, and the group spans cannot drift out of step with
           // the body.
           { label: 'PERFORMANCE', color: '#1d4ed8', bg: '#EFF6FF', keys: ['perf'] },
-          { label: 'COLLECTION', color: '#0f766e', bg: '#F0FDFA', keys: ['monthly', 'collected', 'remaining', 'ptgt', 'today'] },
+          { label: 'COLLECTION', color: '#0284c7', bg: '#F0FDFA', keys: ['monthly', 'collected', 'remaining', 'ptgt', 'today'] },
           { label: 'IDLE', color: '#475569', bg: '#F1F5F9', keys: ['idle', 'mIdle'] },
           { label: 'CALL ACTIVITY', color: '#be123c', bg: '#FFF1F3', keys: ['nc', 'conn', 'ld'] },
           { label: 'FOLLOW-UP', color: '#1d4ed8', bg: '#EFF6FF', keys: ['fu', 'odf'] },

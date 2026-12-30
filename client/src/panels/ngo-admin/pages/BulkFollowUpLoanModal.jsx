@@ -405,7 +405,7 @@ export default function BulkFollowUpLoanModal({
       <div className="modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 820, width: '96%', height: 'min(860px, calc(100dvh - 40px))', maxHeight: 'calc(100dvh - 40px)', display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: 16 }}>
         <div className="modal-head" style={{ padding: '16px 18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-            <span style={{ width: 34, height: 34, borderRadius: 10, background: '#f0fdfa', color: '#0f766e', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <span style={{ width: 34, height: 34, borderRadius: 10, background: '#f0fdfa', color: '#0284c7', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <ArrowRightLeft size={17} />
             </span>
             <div style={{ minWidth: 0 }}>
@@ -557,7 +557,7 @@ export default function BulkFollowUpLoanModal({
                     />
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.station}</span>
                     {cnt !== null && (
-                      <span style={{ marginLeft: 'auto', fontSize: 10, fontWeight: 800, flexShrink: 0, fontVariantNumeric: 'tabular-nums', color: cnt === 0 ? '#b45309' : '#0f766e' }}>
+                      <span style={{ marginLeft: 'auto', fontSize: 10, fontWeight: 800, flexShrink: 0, fontVariantNumeric: 'tabular-nums', color: cnt === 0 ? '#b45309' : '#0284c7' }}>
                         {cnt}
                       </span>
                     )}

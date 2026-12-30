@@ -383,7 +383,7 @@ export default function BlockInspector({ block, onChange, onUpload, uploading, o
             <input className="be-input" value={block.url || ''} onChange={(e) => patch({ url: e.target.value })} placeholder="https://..." />
           </Field>
           <div className="eb-inspector-row">
-            <ColorField label="Button color" value={block.backgroundColor} fallback="#0f766e" onChange={(backgroundColor) => patch({ backgroundColor })} />
+            <ColorField label="Button color" value={block.backgroundColor} fallback="#0284c7" onChange={(backgroundColor) => patch({ backgroundColor })} />
             <ColorField label="Text color" value={block.textColor} fallback="#ffffff" onChange={(textColor) => patch({ textColor })} />
           </div>
           <div className="eb-inspector-row">

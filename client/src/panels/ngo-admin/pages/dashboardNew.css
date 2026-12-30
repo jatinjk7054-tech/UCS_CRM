@@ -2,7 +2,7 @@
 .panel-ngo-admin .nga-dash-page {
   padding: 8px 8px 32px !important;
   margin: 0 !important;
-  background: #f8faf7 !important;
+  background: #f8fafc !important;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -84,7 +84,7 @@
   gap: 4px;
   padding: 4px;
   border-radius: 12px;
-  background: var(--ufs-low, #f8faf7);
+  background: var(--ufs-low, #f8fafc);
   border: 1px solid var(--ufs-line);
 }
 .panel-ngo-admin .nga-dash-tab {
@@ -120,7 +120,7 @@
   padding: 0 12px;
   border: 1px solid var(--ufs-line);
   border-radius: 12px;
-  background: #f8faf7;
+  background: #f8fafc;
   color: var(--ufs-ink);
   font-family: var(--ufs-font);
   font-size: 12px;
@@ -334,7 +334,7 @@
   align-items: center;
   padding: 2px 6px;
   border-radius: 6px;
-  background: rgba(255, 218, 214, 0.6);
+  background: rgba(254, 226, 226, 0.6);
   color: var(--ufs-error);
   font-family: var(--ufs-mono);
   font-size: 10px;
@@ -460,7 +460,7 @@
 .panel-ngo-admin .nga-dash-att-box { border-radius: 12px; border: 1px solid var(--ufs-line); padding: 10px; }
 .panel-ngo-admin .nga-dash-att-box.is-present { background: #ecfdf5; border-color: #a7f3d0; }
 .panel-ngo-admin .nga-dash-att-box.is-late { background: #fffbeb; border-color: #fde68a; }
-.panel-ngo-admin .nga-dash-att-box.is-absent { background: rgba(255, 218, 214, 0.4); border-color: rgba(186, 26, 26, 0.2); }
+.panel-ngo-admin .nga-dash-att-box.is-absent { background: rgba(254, 226, 226, 0.4); border-color: rgba(220, 38, 38, 0.2); }
 .panel-ngo-admin .nga-dash-att-num { font-size: 15px; line-height: 20px; font-weight: 700; }
 .panel-ngo-admin .nga-dash-att-box.is-present .nga-dash-att-num { color: #047857; }
 .panel-ngo-admin .nga-dash-att-box.is-late .nga-dash-att-num { color: #b45309; }
@@ -527,7 +527,7 @@
   align-items: center;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(255, 218, 214, 0.5);
+  background: rgba(254, 226, 226, 0.5);
   color: var(--ufs-error);
   font-family: var(--ufs-mono);
   font-size: 11px;
@@ -544,7 +544,7 @@
   border: 1px solid #a7f3d0;
   background: rgba(236, 253, 245, 0.6);
 }
-.panel-ngo-admin .nga-dash-channel-row.is-off { border-color: rgba(186, 26, 26, 0.3); background: rgba(255, 218, 214, 0.3); }
+.panel-ngo-admin .nga-dash-channel-row.is-off { border-color: rgba(220, 38, 38, 0.3); background: rgba(254, 226, 226, 0.3); }
 .panel-ngo-admin .nga-dash-channel-name { font-size: 12px; line-height: 18px; font-weight: 600; color: var(--ufs-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .panel-ngo-admin .nga-dash-channel-pill {
   display: inline-flex;
@@ -608,10 +608,10 @@
   vertical-align: middle;
 }
 .panel-ngo-admin .nga-dash-table tbody tr:last-child td { border-bottom: none; }
-.panel-ngo-admin .nga-dash-table tbody tr:hover { background: rgba(248, 250, 247, 0.6); }
+.panel-ngo-admin .nga-dash-table tbody tr:hover { background: rgba(248, 250, 252, 0.6); }
 .panel-ngo-admin .nga-dash-table td.is-right { text-align: right; white-space: nowrap; }
 .panel-ngo-admin .nga-dash-table td.is-center { text-align: center; white-space: nowrap; }
-.panel-ngo-admin .nga-dash-table td.has-left-border { border-left: 1px solid rgba(220, 226, 216, 0.6); }
+.panel-ngo-admin .nga-dash-table td.has-left-border { border-left: 1px solid rgba(226, 232, 240, 0.6); }
 .panel-ngo-admin .nga-dash-num-green { color: #047857 !important; font-weight: 600; }
 .panel-ngo-admin .nga-dash-num-amber { color: #92400e !important; }
 .panel-ngo-admin .nga-dash-num-red { color: var(--ufs-error) !important; font-weight: 600; }
@@ -668,7 +668,7 @@
 }
 .panel-ngo-admin .nga-dash-pill:hover { background: var(--ufs-container); }
 .panel-ngo-admin .nga-dash-pill.is-active {
-  border-color: rgba(62, 79, 50, 0.3);
+  border-color: rgba(29, 78, 216, 0.3);
   background: var(--ufs-variant);
   color: var(--ufs-primary);
   font-family: var(--ufs-font);
@@ -691,7 +691,7 @@
   font-variant-numeric: tabular-nums;
 }
 .panel-ngo-admin .nga-dash-legend:disabled { opacity: 0.55; cursor: not-allowed; }
-.panel-ngo-admin .nga-dash-legend.is-red { border: 1px solid rgba(186, 26, 26, 0.3); background: rgba(255, 218, 214, 0.3); color: var(--ufs-error); }
+.panel-ngo-admin .nga-dash-legend.is-red { border: 1px solid rgba(220, 38, 38, 0.3); background: rgba(254, 226, 226, 0.3); color: var(--ufs-error); }
 .panel-ngo-admin .nga-dash-legend.is-orange { border: 1px solid #fde68a; background: #fffbeb; color: #92400e; }
 .panel-ngo-admin .nga-dash-legend.is-green { border: 1px solid #a7f3d0; background: #ecfdf5; color: #065f46; }
 
@@ -746,7 +746,7 @@
   border: 1px solid #a7f3d0;
   background: rgba(236, 253, 245, 0.7);
 }
-.panel-ngo-admin .nga-dash-summary-strip.is-red { border-color: rgba(186, 26, 26, 0.3); background: rgba(255, 218, 214, 0.3); }
+.panel-ngo-admin .nga-dash-summary-strip.is-red { border-color: rgba(220, 38, 38, 0.3); background: rgba(254, 226, 226, 0.3); }
 .panel-ngo-admin .nga-dash-summary-title { font-size: 12px; line-height: 18px; font-weight: 600; color: #065f46; }
 .panel-ngo-admin .nga-dash-summary-strip.is-red .nga-dash-summary-title { color: var(--ufs-error); }
 .panel-ngo-admin .nga-dash-summary-sub { font-size: 11px; line-height: 16px; color: var(--ufs-soft); }
@@ -762,7 +762,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 10px 0;
-  border-top: 1px solid rgba(220, 226, 216, 0.6);
+  border-top: 1px solid rgba(226, 232, 240, 0.6);
 }
 .panel-ngo-admin .nga-dash-status-row:first-child { border-top: none; padding-top: 2px; }
 .panel-ngo-admin .nga-dash-status-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -915,7 +915,7 @@
   text-align: center;
   padding: 6px 4px;
   border-bottom: 1px solid var(--ufs-line);
-  background: rgba(248, 250, 247, 0.6);
+  background: rgba(248, 250, 252, 0.6);
   font-family: var(--ufs-mono);
   font-size: 11px;
   line-height: 16px;
@@ -935,7 +935,7 @@
   line-height: 18px;
   font-variant-numeric: tabular-nums;
 }
-.panel-ngo-admin .nga-dash-station-row + .nga-dash-station-row { border-top: 1px solid rgba(220, 226, 216, 0.6); }
+.panel-ngo-admin .nga-dash-station-row + .nga-dash-station-row { border-top: 1px solid rgba(226, 232, 240, 0.6); }
 .panel-ngo-admin .nga-dash-station-cell {
   display: flex;
   align-items: center;
@@ -944,7 +944,7 @@
   padding: 10px 10px;
   min-width: 0;
 }
-.panel-ngo-admin .nga-dash-station-cell + .nga-dash-station-cell { border-left: 1px solid rgba(220, 226, 216, 0.5); }
+.panel-ngo-admin .nga-dash-station-cell + .nga-dash-station-cell { border-left: 1px solid rgba(226, 232, 240, 0.5); }
 .panel-ngo-admin .nga-dash-station-code { font-weight: 500; color: var(--ufs-ink); white-space: nowrap; }
 .panel-ngo-admin .nga-dash-station-amt { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .panel-ngo-admin .nga-dash-station-cell.cell-bsct .nga-dash-station-amt { color: #1d4ed8; }
@@ -1070,7 +1070,7 @@
   font-variant-numeric: tabular-nums;
 }
 .panel-ngo-admin .nga-dash-perf-badge.is-green { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
-.panel-ngo-admin .nga-dash-perf-badge.is-red { background: rgba(255, 218, 214, 0.4); border: 1px solid rgba(186, 26, 26, 0.2); color: var(--ufs-error); }
+.panel-ngo-admin .nga-dash-perf-badge.is-red { background: rgba(254, 226, 226, 0.4); border: 1px solid rgba(220, 38, 38, 0.2); color: var(--ufs-error); }
 .panel-ngo-admin .nga-dash-perf-list { display: flex; flex-direction: column; }
 .panel-ngo-admin .nga-dash-perf-item {
   display: flex;
@@ -1078,7 +1078,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 0;
-  border-top: 1px solid rgba(220, 226, 216, 0.6);
+  border-top: 1px solid rgba(226, 232, 240, 0.6);
 }
 .panel-ngo-admin .nga-dash-perf-item:first-child { border-top: none; padding-top: 2px; }
 .panel-ngo-admin .nga-dash-perf-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -1139,7 +1139,7 @@
   white-space: nowrap;
 }
 .panel-ngo-admin .nga-dash-perf-perfpct.is-green { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
-.panel-ngo-admin .nga-dash-perf-perfpct.is-red { background: rgba(255, 218, 214, 0.4); border: 1px solid rgba(186, 26, 26, 0.2); color: var(--ufs-error); }
+.panel-ngo-admin .nga-dash-perf-perfpct.is-red { background: rgba(254, 226, 226, 0.4); border: 1px solid rgba(220, 38, 38, 0.2); color: var(--ufs-error); }
 .panel-ngo-admin .nga-dash-perf-perfpct.is-muted { background: var(--ufs-container); border: 1px solid var(--ufs-line); color: var(--ufs-soft); }
 .panel-ngo-admin .nga-dash-perf-note { padding: 8px 0 2px; font-size: 11px; line-height: 16px; color: var(--ufs-soft); text-align: center; }
 
@@ -1223,7 +1223,7 @@
 .panel-ngo-admin .nga-dash-perf-list.is-scroll,
 .panel-ngo-admin .nga-dash-card-tight .nga-dash-table-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #b9c4b2 #f1f4ee;
+  scrollbar-color: #cbd5e1 #f1f5f9;
 }
 .panel-ngo-admin .nga-dash-page::-webkit-scrollbar,
 .panel-ngo-admin .nga-dash-table-scroll::-webkit-scrollbar,
@@ -1240,7 +1240,7 @@
 .panel-ngo-admin .nga-dash-perf-list.is-scroll::-webkit-scrollbar-track,
 .panel-ngo-admin .nga-dash-card-tight .nga-dash-table-scroll::-webkit-scrollbar-track,
 .panel-ngo-admin .content-body:has(.nga-dash-page)::-webkit-scrollbar-track {
-  background: #f1f4ee;
+  background: #f1f5f9;
   border-radius: 999px;
 }
 .panel-ngo-admin .nga-dash-page::-webkit-scrollbar-thumb,
@@ -1249,8 +1249,8 @@
 .panel-ngo-admin .nga-dash-perf-list.is-scroll::-webkit-scrollbar-thumb,
 .panel-ngo-admin .nga-dash-card-tight .nga-dash-table-scroll::-webkit-scrollbar-thumb,
 .panel-ngo-admin .content-body:has(.nga-dash-page)::-webkit-scrollbar-thumb {
-  background: #c3cebd;
-  border: 2px solid #f1f4ee;
+  background: #cbd5e1;
+  border: 2px solid #f1f5f9;
   border-radius: 999px;
 }
 .panel-ngo-admin .nga-dash-page::-webkit-scrollbar-thumb:hover,
@@ -1265,13 +1265,13 @@
 .panel-ngo-admin .nga-dash-table-scroll::-webkit-scrollbar-corner,
 .panel-ngo-admin .nga-dash-station-rows::-webkit-scrollbar-corner,
 .panel-ngo-admin .content-body:has(.nga-dash-page)::-webkit-scrollbar-corner {
-  background: #f1f4ee;
+  background: #f1f5f9;
 }
 
 /* Main window scrollbars on the Dashboard route */
 html:has(.panel-ngo-admin) {
   scrollbar-width: thin;
-  scrollbar-color: #b9c4b2 #f1f4ee;
+  scrollbar-color: #cbd5e1 #f1f5f9;
 }
 html:has(.panel-ngo-admin)::-webkit-scrollbar,
 body:has(.panel-ngo-admin)::-webkit-scrollbar {
@@ -1280,12 +1280,12 @@ body:has(.panel-ngo-admin)::-webkit-scrollbar {
 }
 html:has(.panel-ngo-admin)::-webkit-scrollbar-track,
 body:has(.panel-ngo-admin)::-webkit-scrollbar-track {
-  background: #f1f4ee;
+  background: #f1f5f9;
 }
 html:has(.panel-ngo-admin)::-webkit-scrollbar-thumb,
 body:has(.panel-ngo-admin)::-webkit-scrollbar-thumb {
-  background: #c3cebd;
-  border: 2px solid #f1f4ee;
+  background: #cbd5e1;
+  border: 2px solid #f1f5f9;
   border-radius: 999px;
 }
 html:has(.panel-ngo-admin)::-webkit-scrollbar-thumb:hover,
@@ -1294,7 +1294,7 @@ body:has(.panel-ngo-admin)::-webkit-scrollbar-thumb:hover {
 }
 html:has(.panel-ngo-admin)::-webkit-scrollbar-corner,
 body:has(.panel-ngo-admin)::-webkit-scrollbar-corner {
-  background: #f1f4ee;
+  background: #f1f5f9;
 }
 
 /* Station-wise Collection — sticky bottom totals row (amount + receipt count) */
@@ -1339,7 +1339,7 @@ body:has(.panel-ngo-admin)::-webkit-scrollbar-corner {
 .panel-ngo-admin .nga-dash-perf-list.is-scroll,
 .panel-ngo-admin .nga-dash-card-tight .nga-dash-table-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #b3c0aa transparent;
+  scrollbar-color: #bfdbfe transparent;
 }
 .panel-ngo-admin .nga-dash-page::-webkit-scrollbar,
 .panel-ngo-admin .nga-dash-table-scroll::-webkit-scrollbar,
@@ -1364,7 +1364,7 @@ body:has(.panel-ngo-admin)::-webkit-scrollbar-corner {
 .panel-ngo-admin .nga-dash-perf-list.is-scroll::-webkit-scrollbar-thumb,
 .panel-ngo-admin .nga-dash-card-tight .nga-dash-table-scroll::-webkit-scrollbar-thumb,
 .panel-ngo-admin .content-body:has(.nga-dash-page)::-webkit-scrollbar-thumb {
-  background: #b3c0aa;
+  background: #bfdbfe;
   border: none;
   border-radius: 999px;
 }
@@ -1374,7 +1374,7 @@ body:has(.panel-ngo-admin)::-webkit-scrollbar-corner {
 .panel-ngo-admin .nga-dash-perf-list.is-scroll::-webkit-scrollbar-thumb:hover,
 .panel-ngo-admin .nga-dash-card-tight .nga-dash-table-scroll::-webkit-scrollbar-thumb:hover,
 .panel-ngo-admin .content-body:has(.nga-dash-page)::-webkit-scrollbar-thumb:hover {
-  background: #93a588;
+  background: #64748b;
 }
 .panel-ngo-admin .nga-dash-page::-webkit-scrollbar-corner,
 .panel-ngo-admin .nga-dash-station-rows::-webkit-scrollbar-corner,
@@ -1384,7 +1384,7 @@ body:has(.panel-ngo-admin)::-webkit-scrollbar-corner {
 html:has(.panel-ngo-admin),
 body:has(.panel-ngo-admin) {
   scrollbar-width: thin;
-  scrollbar-color: #b3c0aa transparent;
+  scrollbar-color: #bfdbfe transparent;
 }
 html:has(.panel-ngo-admin)::-webkit-scrollbar,
 body:has(.panel-ngo-admin)::-webkit-scrollbar {
@@ -1397,13 +1397,13 @@ body:has(.panel-ngo-admin)::-webkit-scrollbar-track {
 }
 html:has(.panel-ngo-admin)::-webkit-scrollbar-thumb,
 body:has(.panel-ngo-admin)::-webkit-scrollbar-thumb {
-  background: #b3c0aa;
+  background: #bfdbfe;
   border: none;
   border-radius: 999px;
 }
 html:has(.panel-ngo-admin)::-webkit-scrollbar-thumb:hover,
 body:has(.panel-ngo-admin)::-webkit-scrollbar-thumb:hover {
-  background: #93a588;
+  background: #64748b;
 }
 html:has(.panel-ngo-admin)::-webkit-scrollbar-corner,
 body:has(.panel-ngo-admin)::-webkit-scrollbar-corner {
@@ -1414,12 +1414,12 @@ body:has(.panel-ngo-admin)::-webkit-scrollbar-corner {
 .panel-ngo-admin .nga-dash-page .nga-dash-big-money .nga-sk,
 .panel-ngo-admin .nga-dash-page .nga-dash-att-num .nga-sk { vertical-align: middle; }
 .panel-ngo-admin .nga-dash-progress.is-loading span {
-  background: #e4eae0;
+  background: #e2e8f0;
   animation: ngaRskPulse 1.35s ease-in-out infinite;
 }
 .panel-ngo-admin .nga-dash-page .nga-dash-badge .nga-sk { background: #d5ded0; }
-.panel-ngo-admin .nga-dash-page .nga-dash-perf-badge .nga-sk { background: rgba(20, 25, 18, 0.08); }
-.panel-ngo-admin .nga-dash-page .nga-dash-table.is-wide tbody td .nga-sk { background: #e4eae0; }
+.panel-ngo-admin .nga-dash-page .nga-dash-perf-badge .nga-sk { background: rgba(15, 23, 42, 0.08); }
+.panel-ngo-admin .nga-dash-page .nga-dash-table.is-wide tbody td .nga-sk { background: #e2e8f0; }
 
 /* Keep thumb-only custom webkit scrollbars active in Chromium (no arrow buttons) */
 .panel-ngo-admin .nga-dash-page,

@@ -122,6 +122,7 @@ workspaceRouter.post('/chats/:jid/media', requireAuth, resolveAccount, upload.si
     caption: req.body?.caption || '',
     quotedId: req.body?.quotedId || null,
     ptt: req.body?.ptt === 'true' || req.body?.ptt === '1',
+    originalQuality: req.body?.originalQuality === 'true' || req.body?.originalQuality === '1',
   });
   res.status(201).json({ message });
 }));

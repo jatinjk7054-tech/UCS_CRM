@@ -82,10 +82,10 @@ export default function CollectionTargetChart({ trend, loading, error }) {
   const gradient = (ctx) => {
     const { chart } = ctx
     const { ctx: c, chartArea } = chart
-    if (!chartArea) return '#5B6B4E'
+    if (!chartArea) return '#1d4ed8'
     const g = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom)
     g.addColorStop(0, '#8fb07a')
-    g.addColorStop(1, '#4a5a3d')
+    g.addColorStop(1, '#1e40af')
     return g
   }
 
@@ -106,7 +106,7 @@ export default function CollectionTargetChart({ trend, loading, error }) {
         label: 'Collection',
         data: rows.map(r => r.amount),
         backgroundColor: (ctx) => gradient(ctx),
-        hoverBackgroundColor: '#3f4c34',
+        hoverBackgroundColor: '#1e40af',
         borderRadius: 6,
         borderSkipped: false,
         barPercentage: 0.62,
@@ -171,7 +171,7 @@ export default function CollectionTargetChart({ trend, loading, error }) {
                 border: 'none', borderRadius: 6, padding: '4px 10px', fontSize: 11, fontWeight: 600,
                 fontFamily: 'inherit', cursor: 'pointer',
                 background: interval === i.key ? '#fff' : 'transparent',
-                color: interval === i.key ? 'var(--sage, #5B6B4E)' : 'var(--ink-soft, #64748b)',
+                color: interval === i.key ? 'var(--sage, #1d4ed8)' : 'var(--ink-soft, #64748b)',
                 boxShadow: interval === i.key ? '0 1px 2px rgba(0,0,0,.08)' : 'none',
               }}
             >
@@ -191,7 +191,7 @@ export default function CollectionTargetChart({ trend, loading, error }) {
         <>
           <div style={{ display: 'flex', gap: 18, marginBottom: 10, fontSize: 12, color: '#4b5563', fontWeight: 500 }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ width: 10, height: 10, borderRadius: 3, background: 'linear-gradient(180deg,#8fb07a,#4a5a3d)' }} />
+              <span style={{ width: 10, height: 10, borderRadius: 3, background: 'linear-gradient(180deg,#8fb07a,#1e40af)' }} />
               Collection
             </span>
             {targetable && (
@@ -218,7 +218,7 @@ export default function CollectionTargetChart({ trend, loading, error }) {
               )}
             </div>
             <div style={{ height: 8, borderRadius: 999, background: '#e7ecdf', overflow: 'hidden' }}>
-              <div style={{ width: `${pct ?? 0}%`, height: '100%', borderRadius: 999, background: 'linear-gradient(90deg,#8fb07a,#4a5a3d)' }} />
+              <div style={{ width: `${pct ?? 0}%`, height: '100%', borderRadius: 999, background: 'linear-gradient(90deg,#8fb07a,#1e40af)' }} />
             </div>
           </div>
         </>

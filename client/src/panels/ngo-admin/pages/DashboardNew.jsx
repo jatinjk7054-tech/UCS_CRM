@@ -105,7 +105,7 @@ function SvgDonut({ present, late, absent }) {
   let offset = 0;
   return (
     <svg viewBox="0 0 80 80" width="80" height="80" aria-hidden="true" style={{ width: 80, height: 80, flexShrink: 0 }}>
-      <circle cx="40" cy="40" r={r} fill="none" stroke="#EAEFE6" strokeWidth="10" />
+      <circle cx="40" cy="40" r={r} fill="none" stroke="#e2e8f0" strokeWidth="10" />
       {segs.map((s, i) => {
         const len = (s.v / total) * C;
         const dash = `${len} ${C}`;
@@ -832,7 +832,7 @@ export default function DashboardNew() {
             <div className="nga-dash-card-head">
               <div>
                 <div className="nga-dash-title-row">
-                  <TriangleAlert size={18} color="#ba1a1a" />
+                  <TriangleAlert size={18} color="#dc2626" />
                   <h2 className="nga-dash-card-title is-upper">Suspense</h2>
                 </div>
                 <p className="nga-dash-sub">
@@ -962,7 +962,7 @@ export default function DashboardNew() {
       <section className="nga-dash-card">
         <div className="nga-dash-card-head" style={{ alignItems: 'center' }}>
           <div className="nga-dash-title-row">
-            <Target size={18} color="#3e4f32" />
+            <Target size={18} color="#1d4ed8" />
             <h2 className="nga-dash-card-title">Monthly Collection Target</h2>
             <span className="nga-dash-sub">Current Month</span>
           </div>
@@ -1003,7 +1003,7 @@ export default function DashboardNew() {
         <article className="nga-dash-card">
           <div className="nga-dash-card-head" style={{ alignItems: 'center' }}>
             <div className="nga-dash-title-row">
-              <Users size={18} color="#3e4f32" />
+              <Users size={18} color="#1d4ed8" />
               <h2 className="nga-dash-card-title">Workforce &amp; Attendance</h2>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -1320,7 +1320,7 @@ export default function DashboardNew() {
         <article className="nga-dash-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div className="nga-dash-card-head" style={{ alignItems: 'center' }}>
             <div className="nga-dash-title-row">
-              <TriangleAlert size={18} color="#ba1a1a" />
+              <TriangleAlert size={18} color="#dc2626" />
               <h2 className="nga-dash-card-title">Low Performance</h2>
               <span className="nga-dash-perf-badge is-red">
                 {(tlLoading || perfLoading) ? <Sk w={108} h={12} /> : `${lowAll.length} FROs · ${lowCounts.present} Present`}
@@ -1396,7 +1396,7 @@ export default function DashboardNew() {
         <article className="nga-dash-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div className="nga-dash-card-head" style={{ alignItems: 'center' }}>
             <div className="nga-dash-title-row">
-              <Phone size={18} color="#3e4f32" />
+              <Phone size={18} color="#1d4ed8" />
               <h2 className="nga-dash-card-title">Hourly Performance</h2>
               <span className="nga-dash-badge">Target: {connTarget}</span>
             </div>

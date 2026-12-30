@@ -20,10 +20,10 @@ const fmtDateTime = (d) => {
 }
 
 const SOURCE_COLOR = {
-  meta: '#0369A1',
-  google: '#904D00',
-  whatsapp: '#3E4F32',
-  email: '#6C7668',
+  meta: '#0284c7',
+  google: '#b45309',
+  whatsapp: '#1d4ed8',
+  email: '#64748b',
   linkedin: '#7C3AED',
 }
 const SOURCE_LABEL = {
@@ -280,15 +280,15 @@ export default function SocialLeadsReport() {
 
   const funnelSteps = funnel
     ? [
-      { label: 'Impressions served', value: safe(funnel.impressions), color: '#3E4F32' },
-      { label: 'Link clicks', value: safe(funnel.clicks), color: '#526644' },
-      { label: 'Leads captured', value: safe(totals.leads || funnel.crm_leads), color: '#0369A1' },
-      { label: 'Station placed', value: safe(totals.placed || funnel.placed_leads), color: '#904D00' },
+      { label: 'Impressions served', value: safe(funnel.impressions), color: '#1d4ed8' },
+      { label: 'Link clicks', value: safe(funnel.clicks), color: '#2563eb' },
+      { label: 'Leads captured', value: safe(totals.leads || funnel.crm_leads), color: '#0284c7' },
+      { label: 'Station placed', value: safe(totals.placed || funnel.placed_leads), color: '#b45309' },
     ]
     : [
-      { label: 'Leads captured', value: safe(totals.leads), color: '#3E4F32' },
-      { label: 'Hot / interested', value: safe(totals.hot), color: '#526644' },
-      { label: 'Station placed', value: safe(totals.placed), color: '#904D00' },
+      { label: 'Leads captured', value: safe(totals.leads), color: '#1d4ed8' },
+      { label: 'Hot / interested', value: safe(totals.hot), color: '#2563eb' },
+      { label: 'Station placed', value: safe(totals.placed), color: '#b45309' },
     ]
   const funnelBase = Math.max(1, funnelSteps[0]?.value || 0, ...funnelSteps.map((s) => s.value))
 
@@ -446,8 +446,8 @@ export default function SocialLeadsReport() {
               <span className="sl-ig">{num(totals.instagram)}</span><small>IG</small>
             </div>
             <div className="sl-split-bar">
-              <i style={{ width: `${fbShare}%`, background: '#0369A1' }} />
-              <i style={{ width: `${100 - fbShare}%`, background: '#904D00' }} />
+              <i style={{ width: `${fbShare}%`, background: '#0284c7' }} />
+              <i style={{ width: `${100 - fbShare}%`, background: '#b45309' }} />
             </div>
             <div className="sl-kpi-card-foot">
               <span>{num(totals.google)} Google</span>
@@ -476,10 +476,10 @@ export default function SocialLeadsReport() {
               <i className="is-amber"><Icon name="insights" size={15} /></i>
             </div>
             <div className="sl-quality-bar">
-              <i style={{ width: `${(safe(totals.hot) / qualityTotal) * 100}%`, background: '#904D00' }} />
-              <i style={{ width: `${(safe(totals.review) / qualityTotal) * 100}%`, background: '#3E4F32' }} />
-              <i style={{ width: `${(safe(totals.low) / qualityTotal) * 100}%`, background: '#B8C2B3' }} />
-              <i style={{ width: `${(safe(totals.unscored) / qualityTotal) * 100}%`, background: '#DCE2D8' }} />
+              <i style={{ width: `${(safe(totals.hot) / qualityTotal) * 100}%`, background: '#b45309' }} />
+              <i style={{ width: `${(safe(totals.review) / qualityTotal) * 100}%`, background: '#1d4ed8' }} />
+              <i style={{ width: `${(safe(totals.low) / qualityTotal) * 100}%`, background: '#cbd5e1' }} />
+              <i style={{ width: `${(safe(totals.unscored) / qualityTotal) * 100}%`, background: '#e2e8f0' }} />
             </div>
             <div className="sl-quality-legend">
               <span><strong>{num(totals.hot)}</strong> Hot</span>
@@ -612,7 +612,7 @@ export default function SocialLeadsReport() {
             {bySource.map((s) => {
               const share = totals.leads ? s.leads / totals.leads : 0
               const yieldPct = s.leads ? s.placed / s.leads : 0
-              const color = SOURCE_COLOR[s.key] || '#6C7668'
+              const color = SOURCE_COLOR[s.key] || '#64748b'
               return (
                 <div className="sl-channel-item" key={s.source}>
                   <div className="sl-channel-top">
@@ -678,7 +678,7 @@ export default function SocialLeadsReport() {
                     <span className={`sl-mini-pill ${tone}`}>{num(n.placed)} placed</span>
                   </div>
                   <div className="sl-channel-bar">
-                    <i style={{ width: `${Math.max(0, Math.min(100, rate * 100))}%`, background: rate >= 0.5 ? '#3E4F32' : n.placed > 0 ? '#0369A1' : '#B8C2B3' }} />
+                    <i style={{ width: `${Math.max(0, Math.min(100, rate * 100))}%`, background: rate >= 0.5 ? '#1d4ed8' : n.placed > 0 ? '#0284c7' : '#cbd5e1' }} />
                   </div>
                   <div className="sl-ngo-card-foot">
                     <span>{num(n.leads)} leads</span>

@@ -3,13 +3,13 @@
    sage/green theme tokens with safe fallbacks. */
 
 .bulk-modal-overlay {
-  --bm-primary: var(--bk-primary, var(--sage, var(--primary, #3e4f32)));
-  --bm-primary-soft: var(--bk-variant, #e9efe4);
+  --bm-primary: var(--bk-primary, var(--sage, var(--primary, #1d4ed8)));
+  --bm-primary-soft: var(--bk-variant, #eff6ff);
   --bm-surface: var(--bk-lowest, var(--card-bg, #ffffff));
-  --bm-surface-2: var(--bk-container-low, #f8faf7);
-  --bm-line: var(--bk-line, var(--line, #dce2d8));
-  --bm-ink: var(--bk-ink, var(--ink, #141912));
-  --bm-ink-soft: var(--bk-ink-soft, var(--ink-soft, #485244));
+  --bm-surface-2: var(--bk-container-low, #f8fafc);
+  --bm-line: var(--bk-line, var(--line, #e2e8f0));
+  --bm-ink: var(--bk-ink, var(--ink, #0f172a));
+  --bm-ink-soft: var(--bk-ink-soft, var(--ink-soft, #475569));
   --bm-font: var(--bk-font, 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
   position: fixed;
   inset: 0;
@@ -17,7 +17,7 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(20, 25, 18, 0.48);
+  background: rgba(15, 23, 42, 0.48);
   backdrop-filter: blur(2px);
   font-family: var(--bm-font);
   overflow-y: auto;
@@ -34,7 +34,7 @@
   color: var(--bm-ink);
   border: 1px solid var(--bm-line);
   border-radius: 18px;
-  box-shadow: 0 24px 70px rgba(20, 25, 18, 0.28);
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.28);
   overflow: hidden;
   box-sizing: border-box;
   text-align: left;
@@ -158,7 +158,7 @@
   padding: 8px 0;
   font-size: 12.5px;
   line-height: 18px;
-  border-bottom: 1px solid rgba(220, 226, 216, 0.7);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.7);
 }
 .bulk-modal-summary-row:last-child { border-bottom: none; }
 .bulk-modal-summary-row span { color: var(--bm-ink-soft); }
@@ -194,7 +194,7 @@
   background: var(--bm-primary);
   color: #fff;
 }
-.bulk-modal-btn.is-primary:hover:not(:disabled) { background: var(--bk-primary-container, #526644); border-color: var(--bk-primary-container, #526644); }
+.bulk-modal-btn.is-primary:hover:not(:disabled) { background: var(--bk-primary-container, #2563eb); border-color: var(--bk-primary-container, #2563eb); }
 .bulk-modal-btn.is-danger {
   border-color: #f0c7c2;
   background: #fff6f5;
@@ -207,7 +207,7 @@
   width: 100%;
   height: 10px;
   border-radius: 999px;
-  background: var(--bk-container, #eaefe6);
+  background: var(--bk-container, #e2e8f0);
   overflow: hidden;
 }
 .bulk-progress-fill {
@@ -261,7 +261,7 @@
   padding: 7px 11px;
   font-size: 12.5px;
   line-height: 18px;
-  border-bottom: 1px solid rgba(220, 226, 216, 0.65);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.65);
 }
 .bulk-progress-row:last-child { border-bottom: none; }
 .bulk-progress-name {

@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Trophy, BarChart3, LineChart, Plus } from 'lucide-react'
+import { api } from '../../../api/auth'
 import './superAdminIncentives.css'
 
 const TABS = [
@@ -14,6 +16,38 @@ const TABS = [
 export default function IncentivesPage() {
   const location = useLocation()
   const navigate = useNavigate()
+  const [summary, setSummary] = useState({ active: [], pendingAmount: 0, pendingCount: 0, slabs: [], todayTop: 0, todayDay: '' })
+
+  useEffect(() => {
+    let alive = true
+    const todayDay = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date().getDay()]
+    Promise.all([
+      api('/incentive/special', { _prefix: 'ucs' }).catch(() => []),
+      api('/incentive/lead/slabs', { _prefix: 'ucs' }).catch(() => []),
+      api('/incentive/aki-config', { _prefix: 'ucs' }).catch(() => null),
+    ]).then(([special, slabs, aki]) => {
+      if (!alive) return
+      const list = Array.isArray(special) ? special : []
+      const active = list.filter(i => i.status === 'active' && !i.archived_at)
+      const unpaid = list.filter(i => i.status === 'won' && !i.archived_at && i.claim_status !== 'verified')
+      const slabList = Array.isArray(slabs) ? slabs : (Array.isArray(slabs?.slabs) ? slabs.slabs : [])
+      const daySlabs = (aki?.slabs && Array.isArray(aki.slabs[todayDay])) ? aki.slabs[todayDay] : []
+      const todayTop = daySlabs.reduce((m, r) => Math.max(m, Number(r.incentive) || 0), 0)
+      setSummary({
+        active,
+        pendingAmount: unpaid.reduce((s, i) => s + (Number(i.incentive_amount) || 0), 0),
+        pendingCount: unpaid.length,
+        slabs: slabList,
+        todayTop,
+        todayDay: todayDay.slice(0, 3),
+      })
+    })
+    return () => { alive = false }
+  }, [location.pathname])
+
+  const fmtInr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`
+  const activeRace = summary.active[0] || null
+  const activeEnd = activeRace?.end_at ? new Date(activeRace.end_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }) : ''
 
   const openCreate = () => {
     if (!location.pathname.endsWith('/sir')) navigate('/sa/incentives/sir')
@@ -25,9 +59,7 @@ export default function IncentivesPage() {
       <header className="inc-head">
         <div className="inc-head-copy">
           <div className="inc-eyebrow-row">
-            <span className="inc-eyebrow">Super Admin · Rewards &amp; Races</span>
-            <span className="inc-eyebrow-dot">·</span>
-            <span className="inc-eyebrow-soft">BSCT · MANN · AFLF</span>
+            <span className="inc-eyebrow">Rewards &amp; Races · BSCT · MANN · AFLF</span>
           </div>
           <h1>Incentives</h1>
           <p>Launch live NGO collection races, manage FRO lead tiers, and configure daily Aaj Ka Incentive slabs.</p>
@@ -50,6 +82,44 @@ export default function IncentivesPage() {
           </NavLink>
         ))}
       </nav>
+
+      {/* Executive KPI summary strip */}
+      <section className="inc-kpi-strip" aria-label="Incentives summary">
+        <article className="inc-kpi-card">
+          <div className="inc-kpi-top">
+            <span>Active races</span>
+            <span className="inc-kpi-pill is-error">Live</span>
+          </div>
+          <strong className="is-primary">{summary.active.length} Race{summary.active.length === 1 ? '' : 's'}</strong>
+          <span className="inc-kpi-foot">
+            {activeRace ? `${activeRace.ngo_name || 'All NGOs'} · Ends ${activeEnd}` : 'No active race right now'}
+          </span>
+        </article>
+        <article className="inc-kpi-card">
+          <div className="inc-kpi-top">
+            <span>Pending payouts</span>
+            <span className="inc-kpi-pill is-secondary">{summary.pendingCount} due</span>
+          </div>
+          <strong>{fmtInr(summary.pendingAmount)}</strong>
+          <span className="inc-kpi-foot">Awaiting verification</span>
+        </article>
+        <article className="inc-kpi-card">
+          <div className="inc-kpi-top">
+            <span>Lead brackets</span>
+            <span className="inc-kpi-pill is-tertiary">{summary.slabs.length} active</span>
+          </div>
+          <strong>{summary.slabs.length} Range{summary.slabs.length === 1 ? '' : 's'}</strong>
+          <span className="inc-kpi-foot">Reward tiers per range</span>
+        </article>
+        <article className="inc-kpi-card">
+          <div className="inc-kpi-top">
+            <span>Today's AKI top slab</span>
+            <span className="inc-kpi-pill is-primary">{summary.todayDay || 'Today'}</span>
+          </div>
+          <strong>{fmtInr(summary.todayTop)}</strong>
+          <span className="inc-kpi-foot">Daily collection incentive</span>
+        </article>
+      </section>
 
       <div className="inc-outlet">
         <Outlet />

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { fmt, STATUS_META, StatBox } from './froShared'
 
 const MINT = '#8CCDA4'
-const MINT_DEEP = '#2A6B45'
+const MINT_DEEP = '#1d4ed8'
 const MINT_LIGHT = '#EAF7EE'
 const PRIMARY = '#1F332B'
 

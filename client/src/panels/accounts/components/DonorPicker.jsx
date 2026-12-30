@@ -186,7 +186,7 @@ export default function DonorPicker({ onPick, prefill }) {
                     onMouseOver={e => { e.currentTarget.style.background = '#f0fdf4'; }}
                     onMouseOut={e => { e.currentTarget.style.background = i % 2 === 0 ? '#fff' : '#fafafa'; }}
                   >
-                    <div style={{ width: 28, height: 28, borderRadius: 8, background: 'var(--sage-light, #e8f0e4)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <div style={{ width: 28, height: 28, borderRadius: 8, background: 'var(--sage-light, #eff6ff)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                       <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--sage)' }}>
                         {(d.name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()}
                       </span>

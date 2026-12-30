@@ -284,7 +284,7 @@ export function DatePicker({ value, onChange, placeholder, min, max }) {
 
 export function Avatar({ name, size = 36 }) {
   const initials = name ? name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() : '?'
-  const colors = ['#4a7c6f','#3b82f6','#059669','#8b5cf6','#d97706','#e11d48','#0d9488','#0891b2','#0284c7','#6366f1']
+  const colors = ['#4a7c6f','#3b82f6','#059669','#8b5cf6','#d97706','#e11d48','#0284c7','#0891b2','#0284c7','#6366f1']
   const color = colors[name ? name.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % colors.length : 0]
   return (
     <div className="avatar" style={{ width: size, height: size, background: color, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 600, fontSize: size * 0.4, flexShrink: 0 }}>

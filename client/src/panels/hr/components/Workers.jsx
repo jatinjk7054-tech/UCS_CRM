@@ -364,7 +364,7 @@ export default function Workers({ onSelect, onOffboard, showAddForm = true, show
       .map(n => (n.name || '').trim().toUpperCase() === 'OTHER' ? 'Other' : (n.name || '').trim().toUpperCase()).filter(Boolean),
     'Other',
   ])];
-  const PALETTE = ['#5B6B4E', '#C08A2E', '#7A5C7E', '#B5603A', '#4F6472', '#88693D', '#2E7D32', '#1565C0', '#6A1B9A', '#00838F'];
+  const PALETTE = ['#1d4ed8', '#C08A2E', '#7A5C7E', '#B5603A', '#4F6472', '#88693D', '#2E7D32', '#1565C0', '#6A1B9A', '#00838F'];
   const CLIENT_COLORS = {};
   CLIENTS.forEach((c, i) => { CLIENT_COLORS[c] = PALETTE[i % PALETTE.length]; });
   const clientCounts = {};
@@ -1048,7 +1048,7 @@ export default function Workers({ onSelect, onOffboard, showAddForm = true, show
                       )} style={{
                         padding:'4px 12px', borderRadius:20, fontSize:13, cursor:'pointer',
                         border:'1px solid var(--line)',
-                        background: active ? '#5B6B4E' : 'var(--paper)',
+                        background: active ? '#1d4ed8' : 'var(--paper)',
                         color: active ? '#fff' : 'var(--ink)',
                         fontWeight: active ? 600 : 400,
                         userSelect:'none', transition:'all .15s',

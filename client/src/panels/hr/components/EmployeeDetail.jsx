@@ -998,12 +998,12 @@ export default function EmployeeDetail({ worker, onBack, onOffboard, accountsMod
             style={{
               position:'absolute', top:-16, right:-16, width:38, height:38, borderRadius:'50%',
               border:'2px solid #fff',
-              background: isSalaryUnlocked ? '#166534' : 'var(--sage, #5B6B4E)',
+              background: isSalaryUnlocked ? '#166534' : 'var(--sage, #1d4ed8)',
               color:'#fff',
               display:'grid', placeItems:'center', cursor:'pointer',
               boxShadow: isSalaryUnlocked
                 ? '0 0 0 4px rgba(22,101,52,.16), 0 6px 16px rgba(15,23,42,.28)'
-                : '0 0 0 4px rgba(91,107,78,.18), 0 6px 16px rgba(15,23,42,.28)',
+                : '0 0 0 4px rgba(29, 78, 216,.18), 0 6px 16px rgba(15,23,42,.28)',
               zIndex:3, transition:'transform .15s ease, box-shadow .15s ease',
             }}
           >
@@ -1160,7 +1160,7 @@ export default function EmployeeDetail({ worker, onBack, onOffboard, accountsMod
                             )} style={{
                               padding:'4px 12px', borderRadius:20, fontSize:13, cursor:'pointer',
                               border:'1px solid var(--line)',
-                              background: active ? '#5B6B4E' : 'var(--paper)',
+                              background: active ? '#1d4ed8' : 'var(--paper)',
                               color: active ? '#fff' : 'var(--ink)',
                               fontWeight: active ? 600 : 400,
                               userSelect:'none', transition:'all .15s',
@@ -1688,15 +1688,15 @@ export default function EmployeeDetail({ worker, onBack, onOffboard, accountsMod
                       {/* Visual flow */}
                       <div style={{ borderTop:'1px solid var(--line)', marginTop:16, paddingTop:16 }}>
                       <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:8, marginBottom:16, flexWrap:'wrap' }}>
-                        <Box num={availableDays} label={joinedThisMonth ? 'Available\nDays' : 'Days in\nMonth'} color="#5B6B4E" />
+                        <Box num={availableDays} label={joinedThisMonth ? 'Available\nDays' : 'Days in\nMonth'} color="#1d4ed8" />
                         <Arrow />
                         <Box num={availableDays - paidDays} label={'Deducted\nDays'} color="#d9534f" />
                         <Equals />
-                        <Box num={paidDays} label={'Paid\nDays'} color="#5B6B4E" />
+                        <Box num={paidDays} label={'Paid\nDays'} color="#1d4ed8" />
                         <Times />
                         <Box num={isSalaryUnlocked ? ('₹' + perDay.toFixed(2)) : '₹ XXX'} label={'Per Day\nRate'} color="#4F6472" />
                         <Arrow />
-                        <Box num={lateDeductionDays > 0 ? '-' + lateDeductionDays : '0'} label={'Late\nDeduction'} color={lateDeductionDays > 0 ? '#e67e22' : '#5B6B4E'} />
+                        <Box num={lateDeductionDays > 0 ? '-' + lateDeductionDays : '0'} label={'Late\nDeduction'} color={lateDeductionDays > 0 ? '#e67e22' : '#1d4ed8'} />
                         {joiningDeduction > 0 && <><Arrow /><Box num={'−' + joiningDeduction + 'd'} label={'Join\nDeduction'} color="#8B5CF6" /></>}
                         {(() => {
                             const sb = sundayBonus || {};
@@ -1709,7 +1709,7 @@ export default function EmployeeDetail({ worker, onBack, onOffboard, accountsMod
 
                             return (
                               <>
-                                <Box num={formatSalary(baseDue)} label={'Salary\nDue'} color="#5B6B4E" big />
+                                <Box num={formatSalary(baseDue)} label={'Salary\nDue'} color="#1d4ed8" big />
                                 {loanDed > 0 && <><Arrow /><Box num={'−₹' + loanDed.toLocaleString('en-IN')} label={'Loan/\nAdvance'} color="#e67e22" /></>}
                                 {isFRO && <><Arrow /><Box num={'+₹' + akiAmt.toLocaleString('en-IN')} label={'Incentive\nAKI'} color={akiAmt > 0 ? '#8B5CF6' : '#ddd'} /></>}
                                 {isFRO && <><Arrow /><Box num={'+₹' + monthlyAmt.toLocaleString('en-IN')} label={'Incentive\nMonthly'} color={monthlyAmt > 0 ? '#3B82F6' : '#ddd'} /></>}

@@ -21,7 +21,7 @@
   border: 1px solid var(--sl-line);
   background: #ffffff;
   color: var(--sl-soft);
-  font-size: 11.5px;
+  font-size: clamp(10.5px, 10.178px + 0.083vw, 11.5px);
   line-height: 16px;
   font-weight: 600;
   white-space: nowrap;
@@ -58,7 +58,7 @@
   margin: 0;
   padding: 7px 12px;
   border-radius: 10px;
-  font-size: 11.5px;
+  font-size: clamp(10.5px, 10.178px + 0.083vw, 11.5px);
   line-height: 17px;
 }
 .social-employee-report .ser-error-banner {
@@ -102,7 +102,7 @@
   flex-wrap: wrap;
 }
 .social-employee-report .ser-kpi-value {
-  font-size: 26px;
+  font-size: clamp(21px, 19.388px + 0.413vw, 26px);
   line-height: 32px;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -159,7 +159,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  font-size: 12px;
+  font-size: clamp(11px, 10.678px + 0.083vw, 12px);
   line-height: 18px;
   font-weight: 600;
   color: var(--sl-ink);
@@ -249,7 +249,7 @@
   color: var(--sl-ink);
 }
 .social-employee-report .ser-main-num {
-  font-size: 13px;
+  font-size: clamp(12px, 11.678px + 0.083vw, 13px);
   line-height: 18px;
   font-weight: 700;
   color: var(--sl-ink);
@@ -264,7 +264,7 @@
   white-space: nowrap;
 }
 .social-employee-report .ser-cell-num {
-  font-size: 12px;
+  font-size: clamp(11px, 10.678px + 0.083vw, 12px);
   line-height: 18px;
   font-weight: 600;
   color: var(--sl-ink);
@@ -292,7 +292,7 @@
   align-items: center;
   gap: 6px;
   font-weight: 600;
-  font-size: 11.5px;
+  font-size: clamp(10.5px, 10.178px + 0.083vw, 11.5px);
   color: var(--sl-ink);
 }
 .social-employee-report .ser-daily-former {
@@ -340,7 +340,7 @@
   background-position: right 10px center;
   color: var(--sl-ink);
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: clamp(10.5px, 10.178px + 0.083vw, 11.5px);
   font-weight: 600;
   cursor: pointer;
 }
@@ -378,7 +378,7 @@
 .social-employee-report .ser-notes-card p,
 .social-employee-report .ser-notes-card ul {
   margin: 0;
-  font-size: 11.5px;
+  font-size: clamp(10.5px, 10.178px + 0.083vw, 11.5px);
   line-height: 18px;
   color: var(--sl-soft);
 }
@@ -472,4 +472,39 @@
   .social-employee-report .ser-kpi-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Channel switcher: WhatsApp Bulk / Email Bulk */
+.social-employee-report .ser-channel-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 10px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--sl-container, #f1f5f9);
+  border: 1px solid var(--sl-line, #e2e8f0);
+}
+.social-employee-report .ser-channel-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sl-soft, #475569);
+  font-size: clamp(11px, 10.678px + 0.083vw, 12px);
+  line-height: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 120ms ease-out, color 120ms ease-out;
+}
+.social-employee-report .ser-channel-tab:hover { color: var(--sl-ink, #0f172a); }
+.social-employee-report .ser-channel-tab.is-active {
+  background: var(--sl-primary, #1d4ed8);
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
 }

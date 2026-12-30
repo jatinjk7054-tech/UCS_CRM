@@ -7,7 +7,7 @@ const META = {
   'Contacted': { bg:'#4F6472', light:'#E8EDF0' },
   'Screening': { bg:'#B5603A', light:'#F4E4DA' },
   'Interview Scheduled': { bg:'#C08A2E', light:'#F6EAD0' },
-  'Selected': { bg:'#5B6B4E', light:'#E8EDE1' },
+  'Selected': { bg:'#1d4ed8', light:'#eff6ff' },
   'Offer Sent': { bg:'#3B6B8A', light:'#E1EBF2' },
   'Rejected': { bg:'#9E3B2E', light:'#F3DDD8' },
 };
@@ -133,7 +133,7 @@ export default function Pipeline() {
           <h2 className="infographic-title">Hiring Pipeline</h2>
           <div className="infographic-stats">
             <span className="infographic-stat">
-              <span className="infographic-stat-dot" style={{ background: '#5B6B4E' }} />
+              <span className="infographic-stat-dot" style={{ background: '#1d4ed8' }} />
               {totalActive} active
             </span>
             <span className="infographic-stat">

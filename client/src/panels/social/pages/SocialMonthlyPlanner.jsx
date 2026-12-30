@@ -29,6 +29,25 @@ import './socialMonthlyPlanner.css'
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const pad2 = (n) => String(n).padStart(2, '0')
+const monthFromUrl = () => {
+  try {
+    const qs = new URLSearchParams(window.location.search)
+    const raw = String(qs.get('month') || qs.get('date') || '')
+    const year = Number(raw.slice(0, 4))
+    const month = Number(raw.slice(5, 7))
+    if (Number.isInteger(year) && year >= 1990 && year <= 2100 && Number.isInteger(month) && month >= 1 && month <= 12) {
+      return { y: year, m: month - 1 }
+    }
+  } catch { /* no URL access */ }
+  const n = new Date()
+  return { y: n.getFullYear(), m: n.getMonth() }
+}
+const ngoFromUrl = () => {
+  try {
+    const qs = new URLSearchParams(window.location.search)
+    return String(qs.get('ngo') || qs.get('ngo_id') || '')
+  } catch { return '' }
+}
 const parseYmd = (s) => {
   const [y, m, d] = String(s || '').split('-').map(Number)
   return new Date(y, (m || 1) - 1, d || 1)
@@ -41,6 +60,10 @@ const shortDay = (dateStr) => {
 const weekdayName = (dateStr) => {
   const d = parseYmd(dateStr)
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { weekday: 'long' })
+}
+const longDay = (dateStr) => {
+  const d = parseYmd(dateStr)
+  return Number.isNaN(d.getTime()) ? '' : `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`
 }
 const mapKey = (date, festival) => `${String(date || '').slice(0, 10)}::${String(festival || '').trim()}`
 const NGO_TAG_RE = /\[ngo:([^\]]+)\]/i
@@ -101,8 +124,29 @@ const loadContentTypes = () => {
 }
 
 const LOCATIONS = ['Mumbai Central', 'Andheri Hub', 'Borivali', 'Thane', 'Navi Mumbai', 'Panvel']
+const LOCATION_STORAGE_KEY = 'social-mp-team-locations'
+const loadLocations = () => {
+  try {
+    if (typeof localStorage === 'undefined') return LOCATIONS
+    const raw = localStorage.getItem(LOCATION_STORAGE_KEY)
+    if (!raw) return LOCATIONS
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return LOCATIONS
+    const seen = new Set()
+    const list = []
+    for (const item of parsed) {
+      const value = String(item || '').trim()
+      if (!value || seen.has(value.toLowerCase())) continue
+      seen.add(value.toLowerCase())
+      list.push(value)
+    }
+    return list
+  } catch {
+    return LOCATIONS
+  }
+}
 
-function Modal({ title, subtitle, onClose, children, width = 640 }) {
+function Modal({ title, subtitle, onClose, children, width = 640, footer = null }) {
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose?.() }
     window.addEventListener('keydown', onKey)
@@ -119,8 +163,36 @@ function Modal({ title, subtitle, onClose, children, width = 640 }) {
           <button type="button" className="mp-modal-close" onClick={onClose} aria-label="Close">✕</button>
         </div>
         <div className="mp-modal-body">{children}</div>
+        {footer && <div className="mp-modal-foot">{footer}</div>}
       </div>
     </div>
+  )
+}
+
+function AutoGrowTextarea({ value, ...props }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    const resize = () => {
+      el.style.height = 'auto'
+      el.style.height = `${el.scrollHeight}px`
+    }
+    resize()
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [value])
+  return (
+    <textarea
+      {...props}
+      ref={ref}
+      rows={1}
+      value={value}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') e.preventDefault()
+        props.onKeyDown?.(e)
+      }}
+    />
   )
 }
 
@@ -232,8 +304,8 @@ function AssignTaskModal({ monthStr, monthLabel, team, onClose, notify }) {
 export default function SocialMonthlyPlanner({ canAssign = false }) {
   const now = useMemo(() => new Date(), [])
   const [ngos, setNgos] = useState([])
-  const [ngoId, setNgoId] = useState('')
-  const cursor = useMemo(() => ({ y: now.getFullYear(), m: now.getMonth() }), [now])
+  const [ngoId, setNgoId] = useState(ngoFromUrl)
+  const [cursor, setCursor] = useState(monthFromUrl)
 
   const [activities, setActivities] = useState([])
   const [monthEvents, setMonthEvents] = useState([])
@@ -248,10 +320,14 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
   const [hiddenMap, setHiddenMap] = useState({})
   const [deliverableDoneMap, setDeliverableDoneMap] = useState({})
   const [doneModalRowKey, setDoneModalRowKey] = useState(null)
+  const [detailRowKey, setDetailRowKey] = useState(null)
   const [activeCardKey, setActiveCardKey] = useState(null)
   const [contentTypes, setContentTypes] = useState(() => loadContentTypes())
   const [categoriesOpen, setCategoriesOpen] = useState(false)
   const [newCategory, setNewCategory] = useState('')
+  const [locations, setLocations] = useState(() => loadLocations())
+  const [locationsOpen, setLocationsOpen] = useState(false)
+  const [newLocation, setNewLocation] = useState('')
 
   const [loading, setLoading] = useState(false)
   const [toast, setToast] = useState('')
@@ -264,6 +340,7 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
   const saveTimersRef = useRef({})
 
   const [suggestKey, setSuggestKey] = useState(null)
+  const [teamMenu, setTeamMenu] = useState(null)
   const [generating, setGenerating] = useState(false)
   const [assignOpen, setAssignOpen] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
@@ -271,6 +348,38 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
 
   const monthStr = `${cursor.y}-${pad2(cursor.m + 1)}`
   const monthLabel = `${MONTHS[cursor.m]} ${cursor.y}`
+  const gotoMonth = (y, m) => {
+    const d = new Date(Number(y), Number(m), 1)
+    if (Number.isNaN(d.getTime())) return
+    setCursor({ y: d.getFullYear(), m: d.getMonth() })
+  }
+  const navMonth = (delta) => {
+    const d = new Date(cursor.y, cursor.m + delta, 1)
+    gotoMonth(d.getFullYear(), d.getMonth())
+  }
+  const goToday = () => {
+    const d = new Date()
+    gotoMonth(d.getFullYear(), d.getMonth())
+  }
+  const yearOptions = useMemo(() => {
+    const years = new Set()
+    for (let y = cursor.y - 3; y <= cursor.y + 3; y++) years.add(y)
+    years.add(now.getFullYear())
+    return [...years].sort((a, b) => a - b)
+  }, [cursor.y, now])
+
+  /* Keep the visible month + NGO in the URL so refreshing or opening from
+     Suggest Programmes lands on the same month automatically. */
+  useEffect(() => {
+    try {
+      const qs = new URLSearchParams(window.location.search)
+      qs.set('month', monthStr)
+      if (ngoId) qs.set('ngo', String(ngoId))
+      else qs.delete('ngo')
+      const next = `${window.location.pathname}?${qs.toString()}${window.location.hash || ''}`
+      window.history.replaceState(window.history.state, '', next)
+    } catch { /* ignore */ }
+  }, [monthStr, ngoId])
   const doneStorageKey = ngoId ? `social-mp-done:${ngoId}:${monthStr}` : ''
   const hiddenStorageKey = ngoId ? `social-mp-hidden:${ngoId}:${monthStr}` : ''
   const deliverableStorageKey = ngoId ? `social-mp-deliverables:${ngoId}:${monthStr}` : ''
@@ -322,13 +431,33 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
     return () => document.removeEventListener('mousedown', onDown)
   }, [])
 
+  // Close the team assign/done menu when clicking outside it.
+  useEffect(() => {
+    if (!teamMenu) return undefined
+    const onDown = (e) => {
+      if (e.target.closest?.('.mp-team-menu') || e.target.closest?.('[data-team-trigger]')) return
+      setTeamMenu(null)
+    }
+    const onKey = (e) => { if (e.key === 'Escape') setTeamMenu(null) }
+    document.addEventListener('mousedown', onDown)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [teamMenu])
+
   /* ── Workspace NGOs + Social team roster ── */
   useEffect(() => {
     fetchWorkspaceNgos()
       .then((list) => {
         const arr = Array.isArray(list) ? list : []
         setNgos(arr)
-        setNgoId((cur) => (cur && arr.some((n) => String(n.id) === String(cur)) ? cur : defaultNgoId(arr)))
+        setNgoId((cur) => {
+          if (!cur) return defaultNgoId(arr)
+          const hit = arr.find((n) => String(n.id) === String(cur) || ngoCodeKey(n) === String(cur).trim().toLowerCase())
+          return hit ? String(hit.id) : defaultNgoId(arr)
+        })
       })
       .catch(() => setNgos([]))
     fetchTaskAssignees()
@@ -386,7 +515,7 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
     return () => window.removeEventListener('social-planner-task-changed', refresh)
   }, [monthStr, ngoId, ngos])
 
-  useEffect(() => { setSearch(''); setDateFilter('all'); setSuggestKey(null) }, [ngoId, cursor.y, cursor.m])
+  useEffect(() => { setSearch(''); setDateFilter('all'); setSuggestKey(null); setTeamMenu(null); setDetailRowKey(null) }, [ngoId, cursor.y, cursor.m])
 
   const ngo = useMemo(() => ngos.find((n) => String(n.id) === String(ngoId)) || null, [ngos, ngoId])
   const plannerTabNgos = useMemo(() => ngos.filter((n) => NGO_MONTHLY_TARGET[ngoCodeKey(n)] || String(n.id) === String(ngoId)), [ngos, ngoId])
@@ -437,6 +566,17 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
       if (!mr) continue
       ensure(mr.observance_date || k.slice(0, 10), mr.festival || k.slice(11), {})
     }
+    // Every date in the month gets a row — dates with no festival / observance
+    // still appear with their date so nothing is missing from the table.
+    const list = [...map.values()]
+    const datesCovered = new Set(list.map((r) => r.date))
+    const daysInMonth = new Date(cursor.y, cursor.m + 1, 0).getDate()
+    for (let d = 1; d <= daysInMonth; d++) {
+      const day = `${monthPrefix}-${pad2(d)}`
+      if (datesCovered.has(day)) continue
+      const key = mapKey(day, '')
+      map.set(key, { key, date: day, festival: '', isIndia: false, isPlaceholder: true })
+    }
     return [...map.values()]
       .sort((a, b) => a.date.localeCompare(b.date) || a.festival.localeCompare(b.festival))
       .map((r) => {
@@ -451,6 +591,7 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
         const isSelected = selectedSugg ? true : (Boolean(mr.is_selected) || Boolean(title))
         const exported = Boolean(selectedSugg?.suggested_event_id || plannerLinks[r.key]?.event_id)
         const isCustom = r.festival.startsWith('+')
+        const isBlank = !isCustom && !r.festival
         return {
           ...r,
           suggs,
@@ -463,8 +604,9 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
           selected: isSelected,
           exported,
           isCustom,
-          displayTitle: isCustom ? (String(mr.name || '').trim() || String(mr.body_text || '').trim() || 'Custom programme') : r.festival,
-          taskTitle: isCustom ? (String(mr.name || '').trim() || 'Programme') : r.festival,
+          isBlank,
+          displayTitle: isCustom ? (String(mr.name || '').trim() || String(mr.body_text || '').trim() || 'Custom programme') : (r.festival || '—'),
+          taskTitle: isCustom ? (String(mr.name || '').trim() || 'Programme') : (r.festival || 'Programme'),
           dateLabel: shortDay(r.date),
           done: Boolean(doneMap[r.key]),
         }
@@ -487,8 +629,6 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
       return hay.includes(q)
     })
   }, [rowModels, search, dateFilter, ngoLabel])
-
-  const selectedCount = useMemo(() => rowModels.filter((r) => r.selected).length, [rowModels])
 
   /* ── Manual row persistence (auto-saved every edit) ── */
   useEffect(() => () => {
@@ -701,9 +841,9 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
   }
 
   const deleteRow = async (row) => {
-    if (busyKey) return
-    const label = row.title || row.displayTitle
-    if (!window.confirm(`Delete “${label}”?`)) return
+    if (busyKey) return false
+    const label = row.title || (row.isBlank ? shortDay(row.date) : row.displayTitle)
+    if (!window.confirm(`Delete “${label}”?`)) return false
     setBusyKey(row.key)
     try {
       // Remove the linked calendar event, if this row already produced one.
@@ -754,8 +894,10 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
         return next
       })
       notify('Event deleted.')
+      return true
     } catch (e) {
       notify(e?.message || 'Could not delete the event.')
+      return false
     } finally {
       setBusyKey('')
     }
@@ -782,6 +924,28 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
     if (!window.confirm(`Delete category “${value}”?`)) return
     saveContentTypes(contentTypes.filter((c) => c.value !== value))
     notify('Category removed.')
+  }
+
+  /* ── Team locations (add / delete dropdown options) ── */
+  const saveLocations = (next) => {
+    setLocations(next)
+    try { localStorage.setItem(LOCATION_STORAGE_KEY, JSON.stringify(next)) } catch { /* ignore */ }
+  }
+  const addLocation = () => {
+    const name = newLocation.trim()
+    if (!name) { notify('Enter a location name.'); return }
+    if (locations.some((l) => l.toLowerCase() === name.toLowerCase())) {
+      notify('That location already exists.')
+      return
+    }
+    saveLocations([...locations, name])
+    setNewLocation('')
+    notify('Location added.')
+  }
+  const removeLocation = (value) => {
+    if (!window.confirm(`Delete location “${value}”?`)) return
+    saveLocations(locations.filter((l) => l !== value))
+    notify('Location removed.')
   }
 
   /* ── Deliverable assignment ── */
@@ -812,15 +976,45 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
           }
         }
       }
-      setTasks((prev) => {
-        const next = { ...prev }
-        if (newRow) next[key] = newRow
-        else delete next[key]
-        return next
-      })
+      const nextTasksMap = { ...tasks }
+      if (newRow) nextTasksMap[key] = newRow
+      else delete nextTasksMap[key]
+      setTasks(nextTasksMap)
+      // A reassigned / unassigned category starts pending: clear any local
+      // done tick for it and recompute the whole event's Done state.
+      let nextLocalMap = deliverableDoneMap
+      const rowDone = deliverableDoneMap[row.key]
+      if (rowDone && rowDone[contentType]) {
+        const cleared = { ...rowDone }
+        delete cleared[contentType]
+        nextLocalMap = { ...deliverableDoneMap, [row.key]: cleared }
+        setDeliverableDoneMap(nextLocalMap)
+        if (deliverableStorageKey) {
+          try { localStorage.setItem(deliverableStorageKey, JSON.stringify(nextLocalMap)) } catch { /* ignore */ }
+        }
+      }
+      syncEventDone(row, allCategoriesDoneFor(row, contentTypes, nextTasksMap, nextLocalMap))
     } catch (e) {
       notify(e?.message || 'Could not update the assignment.')
     }
+  }
+
+  const openTeamMenu = (e, rowKey, ctValue) => {
+    e.stopPropagation()
+    // Read the button rect before the state updater runs — React clears
+    // event.currentTarget once the click handler returns.
+    const rect = e.currentTarget.getBoundingClientRect()
+    setTeamMenu((cur) => {
+      if (cur && cur.rowKey === rowKey && cur.ctValue === ctValue) return null
+      const up = rect.bottom + 260 > window.innerHeight
+      return {
+        rowKey,
+        ctValue,
+        x: Math.min(rect.left, Math.max(8, window.innerWidth - 190)),
+        y: up ? rect.top - 6 : rect.bottom + 6,
+        up,
+      }
+    })
   }
 
   /* ── Add another programme ── */
@@ -851,9 +1045,16 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
     }
   }
 
-  /* ── Downloads (selected programmes of this NGO + month) ── */
+  /* ── Downloads — the whole month (every date row, selected or not) ──
+     The team / deliverable columns (Banner, YouTube, …, Overall Status) are
+     only included when at least one programme in this month actually has a
+     team member assigned or a deliverable marked done. A month with no team
+     work downloads just the core columns (Date … Location). */
   const buildExportData = () => {
-    const picked = rowModels.filter((r) => r.selected)
+    const picked = rowModels
+    const hasTeamWork = (r, ctValue) => Boolean(tasks[taskKeyFor(r, ctValue)]) || categoryIsDone(r, ctValue)
+    const activeCats = contentTypes.filter((ct) => picked.some((r) => hasTeamWork(r, ct.value)))
+    const includeTeamCols = activeCats.length > 0
     const headers = [
       'Date',
       'Festival / Important Day',
@@ -861,33 +1062,32 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
       'Beneficiary',
       'Programme',
       'Location',
-      ...contentTypes.map((ct) => ct.value),
-      'Overall Status',
+      ...(includeTeamCols ? [...activeCats.map((ct) => ct.value), 'Overall Status'] : []),
     ]
     const rows = picked.map((r) => {
-      const deliverableCells = contentTypes.map((ct) => {
+      const base = [
+        shortDay(r.date),
+        r.isCustom ? r.displayTitle : (r.festival || '—'),
+        ngoLabel,
+        r.beneficiary || '—',
+        r.title || '—',
+        r.location || '—',
+      ]
+      if (!includeTeamCols) return base
+      const deliverableCells = activeCats.map((ct) => {
         const task = tasks[taskKeyFor(r, ct.value)]
         const isDone = categoryIsDone(r, ct.value)
         if (task) return `${firstNameCap(task.assignee_name)} (${isDone ? 'Done' : 'Pending'})`
         return isDone ? '— (Done)' : '—'
       })
-      return [
-        shortDay(r.date),
-        r.isCustom ? r.displayTitle : r.festival,
-        ngoLabel,
-        r.beneficiary || '—',
-        r.title || '—',
-        r.location || '—',
-        ...deliverableCells,
-        r.done ? 'Done' : 'Not Done',
-      ]
+      return [...base, ...deliverableCells, r.done ? 'Done' : 'Not Done']
     })
-    return { picked, headers, rows }
+    return { picked, headers, rows, activeCats, includeTeamCols }
   }
 
   const downloadExcel = async () => {
-    const { picked, headers, rows } = buildExportData()
-    if (!picked.length) { notify('Select at least one programme to download.'); return }
+    const { picked, headers, rows, activeCats, includeTeamCols } = buildExportData()
+    if (!picked.length) { notify('No activities in this month to download.'); return }
     setExporting('excel')
     try {
       const ExcelJS = (await import('exceljs')).default
@@ -898,7 +1098,10 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
         views: [{ state: 'frozen', ySplit: 1 }],
         pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
       })
-      const widths = [11, 38, 9, 20, 38, 18, ...contentTypes.map(() => 24), 15]
+      const widths = [
+        11, 38, 9, 20, 38, 18,
+        ...(includeTeamCols ? [...activeCats.map(() => 24), 15] : []),
+      ]
       widths.forEach((w, i) => { ws.getColumn(i + 1).width = w })
 
       const thin = { style: 'thin', color: { argb: 'FFE3E8DF' } }
@@ -918,7 +1121,7 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
       })
 
       const firstCatCol = 7
-      const lastCatCol = 6 + contentTypes.length
+      const lastCatCol = includeTeamCols ? 6 + activeCats.length : 6
       const overallCol = lastCatCol + 1
 
       rows.forEach((cells, idx) => {
@@ -978,8 +1181,8 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
   }
 
   const downloadPdf = async () => {
-    const { picked, headers, rows } = buildExportData()
-    if (!picked.length) { notify('Select at least one programme to download.'); return }
+    const { picked, headers, rows, activeCats, includeTeamCols } = buildExportData()
+    if (!picked.length) { notify('No activities in this month to download.'); return }
     setExporting('pdf')
     try {
       const { default: jsPDF } = await import('jspdf')
@@ -987,36 +1190,42 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
       const PAD = 14
       const PAGE_H = 210
       const maxW = 297 - PAD * 2
-      const rawWidths = [16, 40, 12, 20, 40, 18, ...contentTypes.map(() => 22), 16]
+      const rawWidths = [
+        16, 40, 12, 20, 40, 18,
+        ...(includeTeamCols ? [...activeCats.map(() => 22), 16] : []),
+      ]
       const rawTotal = rawWidths.reduce((a, b) => a + b, 0)
-      const scale = rawTotal > maxW ? maxW / rawTotal : 1
+      // Always stretch the table across the full usable page width.
+      const scale = maxW / rawTotal
       const widths = rawWidths.map((w) => w * scale)
       let ypos = PAD
       const tableW = widths.reduce((a, b) => a + b, 0)
       const colX = []
       let acc = PAD
       for (const w of widths) { colX.push(acc); acc += w }
+      const HEAD_H = 10
       const drawHead = () => {
         doc.setFillColor(233, 239, 228)
-        doc.rect(PAD, ypos, tableW, 8, 'F')
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(46, 60, 38)
+        doc.rect(PAD, ypos, tableW, HEAD_H, 'F')
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(46, 60, 38)
         headers.forEach((h, i) => {
-          const lines = doc.splitTextToSize(String(h), widths[i] - 3)
-          doc.text(lines[0] || '', colX[i] + 1.5, ypos + 5.2)
+          const lines = doc.splitTextToSize(String(h), widths[i] - 3).slice(0, 2)
+          const startY = ypos + (lines.length > 1 ? 3.8 : 6)
+          lines.forEach((ln, li) => doc.text(ln, colX[i] + 1.5, startY + li * 3.2))
         })
-        doc.setDrawColor(220, 226, 216); doc.setLineWidth(0.2); doc.rect(PAD, ypos, tableW, 8)
-        ypos += 8
+        doc.setDrawColor(220, 226, 216); doc.setLineWidth(0.2); doc.rect(PAD, ypos, tableW, HEAD_H)
+        ypos += HEAD_H
       }
       drawHead()
-      const lineH = 3.7
+      const lineH = 4.1
       rows.forEach((cells, idx) => {
         const wrapped = cells.map((c, i) => doc.splitTextToSize(String(c ?? ''), widths[i] - 3))
-        const rowH = Math.max(5.6, Math.max(...wrapped.map((w) => w.length)) * lineH + 2.2)
+        const rowH = Math.max(6.4, Math.max(...wrapped.map((w) => w.length)) * lineH + 2.6)
         if (ypos + rowH > PAGE_H - 12) { doc.addPage(); ypos = PAD; drawHead() }
         if (idx % 2 === 0) { doc.setFillColor(248, 250, 247); doc.rect(PAD, ypos, tableW, rowH, 'F') }
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); doc.setTextColor(30, 36, 28)
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8.4); doc.setTextColor(30, 36, 28)
         wrapped.forEach((lines, i) => {
-          let yy = ypos + 4.4
+          let yy = ypos + 4.8
           for (const ln of lines) { doc.text(ln, colX[i] + 1.5, yy); yy += lineH }
         })
         doc.setDrawColor(220, 226, 216); doc.setLineWidth(0.1); doc.rect(PAD, ypos, tableW, rowH)
@@ -1032,6 +1241,7 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
   }
 
   const suggestRow = suggestKey ? rowModels.find((r) => r.key === suggestKey) || null : null
+  const detailRow = detailRowKey ? rowModels.find((r) => r.key === detailRowKey) || null : null
   const doneModalRow = doneModalRowKey ? rowModels.find((r) => r.key === doneModalRowKey) || null : null
 
   return (
@@ -1041,8 +1251,19 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
       {/* Monthly target card */}
       <section className="mp-card mp-target-card" aria-label="Monthly Target">
         <div className="mp-target-head">
-          <span className="mp-label">MONTHLY TARGET · {monthLabel}</span>
+          <div className="mp-target-head-left">
+            <span className="mp-label">MONTHLY TARGET</span>
+          </div>
           <div className="mp-target-head-right">
+            <button
+              type="button"
+              className="mp-btn mp-btn-soft"
+              onClick={() => setLocationsOpen(true)}
+              title="Add or delete locations"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+              <span>Locations</span>
+            </button>
             <button
               type="button"
               className="mp-btn mp-btn-soft"
@@ -1122,7 +1343,27 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
         <div className="mp-list-toolbar">
           <div className="mp-list-title-row">
             <span className="mp-label">ACTIVITIES</span>
-            <span className="mp-count-badge">{selectedCount} selected</span>
+            <div className="mp-month-nav" role="group" aria-label="Planner month">
+              <button type="button" className="mp-month-btn" onClick={() => navMonth(-1)} aria-label="Previous month" title="Previous month">‹</button>
+              <select
+                className="mp-month-select"
+                aria-label="Month"
+                value={cursor.m}
+                onChange={(e) => gotoMonth(cursor.y, Number(e.target.value))}
+              >
+                {MONTHS.map((name, i) => <option key={name} value={i}>{name}</option>)}
+              </select>
+              <select
+                className="mp-month-select mp-year-select"
+                aria-label="Year"
+                value={cursor.y}
+                onChange={(e) => gotoMonth(Number(e.target.value), cursor.m)}
+              >
+                {yearOptions.map((y) => <option key={y} value={y}>{y}</option>)}
+              </select>
+              <button type="button" className="mp-month-btn" onClick={() => navMonth(1)} aria-label="Next month" title="Next month">›</button>
+              <button type="button" className="mp-today-btn" onClick={goToday} title="Jump to the current month">Today</button>
+            </div>
           </div>
           <div className="mp-list-actions">
             <div className="mp-ngo-pills mp-ngo-pills-sm" role="tablist" aria-label="Select NGO">
@@ -1149,183 +1390,282 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
                 className="mp-date-input"
                 aria-label="Filter by date"
                 value={dateFilter === 'all' ? '' : dateFilter}
-                onChange={(e) => setDateFilter(e.target.value || 'all')}
+                onChange={(e) => {
+                  const value = e.target.value
+                  if (!value) { setDateFilter('all'); return }
+                  const [y, m] = value.split('-').map(Number)
+                  if (Number.isInteger(y) && Number.isInteger(m) && (y !== cursor.y || m - 1 !== cursor.m)) {
+                    // Picking a date in another month jumps the planner there
+                    // (and shows the whole month, not just that single day).
+                    setDateFilter('all')
+                    gotoMonth(y, m - 1)
+                    return
+                  }
+                  setDateFilter(value)
+                }}
               />
             </label>
           </div>
         </div>
 
         {loading && <div className="mp-note">Loading planner…</div>}
-        {!loading && filteredRows.length === 0 && (
-          <div className="mp-empty">No activities match the current search / date filter for {monthLabel}.</div>
-        )}
 
-        <div className="mp-list-stack">
-          {filteredRows.map((row) => (
-            <article
-              key={row.key}
-              className={`mp-activity-card${activeCardKey === row.key ? ' is-active' : ''}`}
-              onClick={() => setActiveCardKey(row.key)}
-            >
-              <div className="mp-activity-head">
-                <div className="mp-activity-main">
-                  <span className="mp-date-pill">{row.dateLabel}</span>
-                  <h2 className="mp-activity-title">{row.displayTitle}</h2>
-                  {!row.isCustom && (
-                    <span className={`mp-type-badge ${row.isIndia ? 'is-india' : 'is-intl'}`}>{row.isIndia ? 'India' : 'International'}</span>
-                  )}
-                  <span className="mp-ngo-tag">{ngoLabel}</span>
-                </div>
-
-                <div className="mp-activity-selects">
-                  <select
-                    aria-label={`Beneficiary for ${row.displayTitle}`}
-                    className="mp-select mp-select-soft mp-beneficiary"
-                    value={row.beneficiary || ''}
-                    onChange={(e) => handleBeneficiary(row, e.target.value)}
-                  >
-                    <option value="">Select beneficiary</option>
-                    {BENEFICIARY_CATEGORIES.map((b) => <option key={b} value={b}>{b}</option>)}
-                    {row.beneficiary && !BENEFICIARY_CATEGORIES.includes(row.beneficiary) && <option value={row.beneficiary}>{row.beneficiary}</option>}
-                  </select>
-                  <select
-                    aria-label={`Location for ${row.displayTitle}`}
-                    className="mp-select mp-select-soft mp-location"
-                    value={row.location || ''}
-                    onChange={(e) => handleLocation(row, e.target.value)}
-                  >
-                    <option value="">Select a location</option>
-                    {LOCATIONS.map((l) => <option key={l} value={l}>{l}</option>)}
-                    {row.location && !LOCATIONS.includes(row.location) && <option value={row.location}>{row.location}</option>}
-                  </select>
-                </div>
-              </div>
-
-              {/* Programme row */}
-              <div className="mp-programme-row">
-                <div className="mp-programme-left">
-                  {row.mode === 'ai' ? (
-                    <div className="mp-programme-input-wrap is-readonly" title={row.title}>
-                      <span className="mp-edit-icon">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L12 14.6l-4 1 1-4z"/></svg>
-                      </span>
-                      <input className="mp-programme-input" type="text" value={row.title} readOnly aria-label={`Programme name for ${row.displayTitle}`} />
-                      {row.exported && (
-                        <span className="mp-exported-badge">
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/></svg>
-                          <span>Exported</span>
-                        </span>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="mp-programme-input-wrap">
-                      <span className="mp-edit-icon">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L12 14.6l-4 1 1-4z"/></svg>
-                      </span>
-                      <input
-                        className="mp-programme-input"
-                        type="text"
-                        data-mp-input={row.key}
-                        value={row.title}
-                        placeholder="Write the programme name..."
-                        aria-label={`Programme name for ${row.displayTitle}`}
-                        onChange={(e) => {
-                          const value = e.target.value
-                          updateManualLocal(row.key, { name: value, mode: 'manual' })
-                          scheduleManualSave(row, { name: value, mode: 'manual' })
-                        }}
-                        onBlur={(e) => {
-                          if (saveTimersRef.current[row.key]) {
-                            clearTimeout(saveTimersRef.current[row.key])
-                            delete saveTimersRef.current[row.key]
-                          }
-                          saveManual(row, { name: e.target.value, mode: 'manual' })
-                        }}
-                      />
-                      {row.exported && (
-                        <span className="mp-exported-badge">
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/></svg>
-                          <span>Exported</span>
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                <div className="mp-programme-actions">
-                  <button
-                    type="button"
-                    className="mp-btn mp-btn-soft mp-btn-suggest"
-                    onClick={() => setSuggestKey(row.key)}
-                    title={row.mode === 'ai' ? 'View AI suggestions' : `Suggestions (${row.suggs.length})`}
-                    aria-label={row.mode === 'ai' ? 'View AI suggestions' : `Suggestions (${row.suggs.length})`}
-                  >
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3 1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/></svg>
-                  </button>
-                  <button
-                    type="button"
-                    className="mp-btn mp-btn-delete"
-                    onClick={() => deleteRow(row)}
-                    disabled={busyKey === row.key}
-                    title="Delete this event"
-                    aria-label={`Delete ${row.displayTitle}`}
-                  >
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-                  </button>
-                </div>
-              </div>
-
-              {/* Team & deliverables strip */}
-              <div className="mp-team-row">
-                <span className="mp-label mp-team-label">Team</span>
-                {contentTypes.map((ct) => {
-                  const assigned = tasks[taskKeyFor(row, ct.value)]
-                  const deliverableDone = categoryIsDone(row, ct.value)
-                  if (assigned) {
-                    return (
-                      <label key={ct.value} className={`mp-team-pill${deliverableDone ? ' is-done' : ''}`} title={`${ct.value} · ${assigned.assignee_name}${deliverableDone ? ' · Done' : ''}`}>
-                        <span className="mp-team-avatar">{initialsOf(assigned.assignee_name)}</span>
-                        <span className="mp-team-role">{ct.short}</span>
-                        <span className="mp-team-name">{firstNameCap(assigned.assignee_name)}</span>
-                        <select
-                          aria-label={`Change ${ct.value} assignee`}
-                          value={String(assigned.assignee_id || '')}
-                          onChange={(e) => assignRow(row, ct.value, e.target.value)}
-                        >
-                          <option value="">Unassigned</option>
-                          {team.map((m) => <option key={m.id} value={String(m.id)}>{m.name}</option>)}
-                        </select>
-                      </label>
-                    )
-                  }
-                  return (
-                    <label key={ct.value} className={`mp-team-add${deliverableDone ? ' is-done' : ''}`} title={`Assign ${ct.value}`}>
-                      <span>{deliverableDone ? '✓ ' : '+ '}{ct.short}</span>
-                      <select
-                        aria-label={`Assign ${ct.value}`}
-                        value=""
-                        onChange={(e) => { if (e.target.value) assignRow(row, ct.value, e.target.value) }}
-                      >
-                        <option value="">Unassigned</option>
-                        {team.map((m) => <option key={m.id} value={String(m.id)}>{m.name}</option>)}
-                      </select>
-                    </label>
-                  )
-                })}
-                <button
-                  type="button"
-                  className={`mp-btn mp-btn-done mp-team-done${row.done ? ' is-done' : ''}`}
-                  onClick={() => openDoneModal(row)}
-                  title="Open deliverables and mark each one done"
+        <div className="mp-table-wrap">
+          <table className="mp-table">
+            <thead>
+              <tr>
+                <th className="mp-col-date">Date</th>
+                <th className="mp-col-event">Festival / Important Day</th>
+                <th className="mp-col-ngo">NGO</th>
+                <th className="mp-col-benef">Beneficiary</th>
+                <th className="mp-col-programme">Programme</th>
+                <th className="mp-col-location">Location</th>
+                <th className="mp-col-team">Team &amp; Deliverables</th>
+              </tr>
+            </thead>
+            <tbody>
+              {!loading && filteredRows.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="mp-table-empty">No activities match the current search / date filter for {monthLabel}.</td>
+                </tr>
+              )}
+              {filteredRows.map((row) => (
+                <tr
+                  key={row.key}
+                  className={`mp-row${activeCardKey === row.key ? ' is-active' : ''}${row.done ? ' is-done' : ''}`}
+                  onClick={(e) => {
+                    if (e.target.closest('select, input, textarea, button, label, a, .mp-team-menu')) return
+                    setActiveCardKey(row.key)
+                    setDetailRowKey(row.key)
+                  }}
                 >
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/></svg>
-                  <span>{row.done ? 'Done' : 'Mark as Done'}</span>
-                </button>
-              </div>
-            </article>
-          ))}
+                  <td className="mp-col-date">
+                    <span className="mp-date-pill">{row.dateLabel}</span>
+                    <span className="mp-date-weekday">{weekdayName(row.date)}</span>
+                  </td>
+                  <td className="mp-col-event">
+                    <span className={`mp-event-title${row.isBlank ? ' is-blank' : ''}`}>{row.displayTitle}</span>
+                    <span className="mp-event-tags">
+                      {!row.isCustom && !row.isBlank && (
+                        <span className={`mp-type-badge ${row.isIndia ? 'is-india' : 'is-intl'}`}>{row.isIndia ? 'India' : 'International'}</span>
+                      )}
+                      {row.done && <span className="mp-done-pill">✓ Done</span>}
+                    </span>
+                  </td>
+                  <td className="mp-col-ngo">
+                    <span className="mp-ngo-tag">{ngoLabel}</span>
+                  </td>
+                  <td className="mp-col-benef">
+                    <select
+                      aria-label={`Beneficiary for ${row.displayTitle}`}
+                      className="mp-select mp-select-soft mp-beneficiary"
+                      value={row.beneficiary || ''}
+                      onChange={(e) => handleBeneficiary(row, e.target.value)}
+                    >
+                      <option value="">Select beneficiary</option>
+                      {BENEFICIARY_CATEGORIES.map((b) => <option key={b} value={b}>{b}</option>)}
+                      {row.beneficiary && !BENEFICIARY_CATEGORIES.includes(row.beneficiary) && <option value={row.beneficiary}>{row.beneficiary}</option>}
+                    </select>
+                  </td>
+                  <td className="mp-col-programme">
+                    <div className="mp-programme-cell">
+                      {row.mode === 'ai' ? (
+                        <div className="mp-programme-input-wrap is-readonly" title={row.title}>
+                          <span className="mp-edit-icon">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L12 14.6l-4 1 1-4z"/></svg>
+                          </span>
+                          <AutoGrowTextarea className="mp-programme-input" value={row.title} readOnly aria-label={`Programme name for ${row.displayTitle}`} />
+                        </div>
+                      ) : (
+                        <div className="mp-programme-input-wrap">
+                          <span className="mp-edit-icon">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L12 14.6l-4 1 1-4z"/></svg>
+                          </span>
+                          <AutoGrowTextarea
+                            className="mp-programme-input"
+                            data-mp-input={row.key}
+                            value={row.title}
+                            placeholder="Write the programme name..."
+                            aria-label={`Programme name for ${row.displayTitle}`}
+                            onChange={(e) => {
+                              const value = e.target.value
+                              updateManualLocal(row.key, { name: value, mode: 'manual' })
+                              scheduleManualSave(row, { name: value, mode: 'manual' })
+                            }}
+                            onBlur={(e) => {
+                              if (saveTimersRef.current[row.key]) {
+                                clearTimeout(saveTimersRef.current[row.key])
+                                delete saveTimersRef.current[row.key]
+                              }
+                              saveManual(row, { name: e.target.value, mode: 'manual' })
+                            }}
+                          />
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        className="mp-btn mp-btn-soft mp-btn-suggest mp-table-suggest"
+                        onClick={() => setSuggestKey(row.key)}
+                        title={row.mode === 'ai' ? 'View AI suggestions' : `Suggestions (${row.suggs.length})`}
+                        aria-label={row.mode === 'ai' ? 'View AI suggestions' : `Suggestions (${row.suggs.length})`}
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3 1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                  <td className="mp-col-location">
+                    <select
+                      aria-label={`Location for ${row.displayTitle}`}
+                      className="mp-select mp-select-soft mp-location"
+                      value={row.location || ''}
+                      onChange={(e) => handleLocation(row, e.target.value)}
+                    >
+                      <option value="">Select a location</option>
+                      {locations.map((l) => <option key={l} value={l}>{l}</option>)}
+                      {row.location && !locations.includes(row.location) && <option value={row.location}>{row.location}</option>}
+                    </select>
+                  </td>
+                  <td className="mp-col-team">
+                    <div className="mp-team-cell">
+                      {contentTypes.length === 0 && <span className="mp-note">No categories</span>}
+                      {contentTypes.map((ct) => {
+                        const assigned = tasks[taskKeyFor(row, ct.value)]
+                        const deliverableDone = categoryIsDone(row, ct.value)
+                        const menuOpen = teamMenu?.rowKey === row.key && teamMenu?.ctValue === ct.value
+                        if (assigned) {
+                          return (
+                            <button
+                              key={ct.value}
+                              type="button"
+                              data-team-trigger
+                              aria-haspopup="menu"
+                              aria-expanded={menuOpen}
+                              className={`mp-team-pill${deliverableDone ? ' is-done' : ''}${menuOpen ? ' is-open' : ''}`}
+                              title={`${ct.value} · ${assigned.assignee_name}${deliverableDone ? ' · Done' : ''} — click for Done / Unassign`}
+                              onClick={(e) => openTeamMenu(e, row.key, ct.value)}
+                            >
+                              <span className="mp-team-avatar">{initialsOf(assigned.assignee_name)}</span>
+                              <span className="mp-team-role">{ct.short}</span>
+                              <span className="mp-team-name">{firstNameCap(assigned.assignee_name)}</span>
+                            </button>
+                          )
+                        }
+                        return (
+                          <button
+                            key={ct.value}
+                            type="button"
+                            data-team-trigger
+                            aria-haspopup="menu"
+                            aria-expanded={menuOpen}
+                            className={`mp-team-add${deliverableDone ? ' is-done' : ''}${menuOpen ? ' is-open' : ''}`}
+                            title={`Assign ${ct.value}`}
+                            onClick={(e) => openTeamMenu(e, row.key, ct.value)}
+                          >
+                            <span>{deliverableDone ? '✓ ' : '+ '}{ct.short}</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
+
+      {/* Row details modal */}
+      {detailRow && (() => {
+        const detailDoneCount = contentTypes.filter((ct) => categoryIsDone(detailRow, ct.value)).length
+        const detailType = detailRow.isCustom
+          ? 'Custom programme'
+          : (detailRow.isBlank ? 'No occasion' : (detailRow.isIndia ? 'India' : 'International'))
+        const typeIsIndia = !detailRow.isCustom && !detailRow.isBlank && detailRow.isIndia
+        return (
+          <Modal
+            title={detailRow.displayTitle}
+            subtitle={`${longDay(detailRow.date)} · ${weekdayName(detailRow.date)} · ${ngoLabel}`}
+            width={560}
+            onClose={() => setDetailRowKey(null)}
+            footer={(
+              <>
+                <button
+                  type="button"
+                  className="mp-btn mp-btn-danger"
+                  disabled={busyKey === detailRow.key}
+                  onClick={async () => {
+                    const key = detailRow.key
+                    const removed = await deleteRow(detailRow)
+                    if (removed) setDetailRowKey((cur) => (cur === key ? null : cur))
+                  }}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                  <span>{busyKey === detailRow.key ? 'Deleting…' : 'Delete Event'}</span>
+                </button>
+                <button type="button" className="mp-btn mp-btn-secondary" onClick={() => setDetailRowKey(null)}>Close</button>
+              </>
+            )}
+          >
+            <div className="mp-detail-hero">
+              <div className="mp-detail-hero-tags">
+                {detailRow.isCustom || detailRow.isBlank ? (
+                  <span className="mp-detail-tag is-muted">{detailType}</span>
+                ) : (
+                  <span className={`mp-detail-tag ${typeIsIndia ? 'is-india' : 'is-intl'}`}>{detailType}</span>
+                )}
+                <span className="mp-detail-tag is-muted">{ngoLabel}</span>
+                <span className={`mp-detail-status${detailRow.done ? ' is-done' : ''}`}>
+                  {detailRow.done ? '✓ Done' : 'Pending'}
+                </span>
+              </div>
+              <div className="mp-detail-facts">
+                <div className="mp-detail-fact">
+                  <span className="mp-label">Date</span>
+                  <span>{longDay(detailRow.date)}</span>
+                </div>
+                <div className="mp-detail-fact">
+                  <span className="mp-label">Beneficiary</span>
+                  <span>{detailRow.beneficiary || '—'}</span>
+                </div>
+                <div className="mp-detail-fact">
+                  <span className="mp-label">Location</span>
+                  <span>{detailRow.location || '—'}</span>
+                </div>
+              </div>
+              <div className="mp-detail-programme">
+                <span className="mp-label">Programme</span>
+                <p>{detailRow.title || 'No programme name written yet'}</p>
+              </div>
+            </div>
+
+            <div className="mp-detail-team-head">
+              <span className="mp-label">Team &amp; Deliverables</span>
+              <span className={`mp-detail-progress${contentTypes.length > 0 && detailDoneCount === contentTypes.length ? ' is-done' : ''}`}>
+                <b>{detailDoneCount}/{contentTypes.length}</b> done
+              </span>
+            </div>
+            {contentTypes.length === 0 && <div className="mp-note">No team categories configured.</div>}
+            <div className="mp-detail-team-grid">
+              {contentTypes.map((ct) => {
+                const task = tasks[taskKeyFor(detailRow, ct.value)]
+                const isDone = categoryIsDone(detailRow, ct.value)
+                return (
+                  <div key={ct.value} className={`mp-detail-deliv${isDone ? ' is-done' : ''}`}>
+                    <div className="mp-detail-deliv-top">
+                      <span className="mp-detail-deliv-cat">{ct.value}</span>
+                      <span className={`mp-detail-deliv-state${isDone ? ' is-done' : ''}`}>{isDone ? 'Done' : 'Pending'}</span>
+                    </div>
+                    <div className="mp-detail-deliv-member">
+                      <span className="mp-team-avatar">{task ? initialsOf(task.assignee_name) : '—'}</span>
+                      <span>{task ? firstNameCap(task.assignee_name) : 'Unassigned'}</span>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </Modal>
+        )
+      })()}
 
       {/* AI Suggestions modal */}
       {suggestRow && (
@@ -1399,7 +1739,7 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
               <span className="mp-label">Location</span>
               <select className="mp-select mp-rounded" value={addForm.location} onChange={(e) => setAddForm({ ...addForm, location: e.target.value })}>
                 <option value="">Select a location</option>
-                {LOCATIONS.map((l) => <option key={l} value={l}>{l}</option>)}
+                {locations.map((l) => <option key={l} value={l}>{l}</option>)}
               </select>
             </label>
           </div>
@@ -1497,6 +1837,42 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
         </Modal>
       )}
 
+      {/* Team locations modal */}
+      {locationsOpen && (
+        <Modal title="Team locations" subtitle="Add or delete the location options shown in every Location dropdown." width={460} onClose={() => setLocationsOpen(false)}>
+          <div className="mp-cat-list">
+            {locations.length === 0 && <div className="mp-note">No locations yet. Add one below.</div>}
+            {locations.map((loc) => (
+              <div key={loc} className="mp-cat-row">
+                <span className="mp-cat-name">{loc}</span>
+                <button
+                  type="button"
+                  className="mp-btn mp-btn-delete mp-cat-del"
+                  onClick={() => removeLocation(loc)}
+                  title={`Delete ${loc}`}
+                  aria-label={`Delete ${loc}`}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                </button>
+              </div>
+            ))}
+          </div>
+          <div className="mp-cat-add-row">
+            <input
+              className="mp-input mp-rounded"
+              value={newLocation}
+              placeholder="New location (e.g. Andheri East)"
+              onChange={(e) => setNewLocation(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addLocation() } }}
+            />
+            <button type="button" className="mp-btn mp-btn-primary" onClick={addLocation}>Add</button>
+          </div>
+          <div className="mp-form-actions">
+            <button type="button" className="mp-btn mp-btn-secondary" onClick={() => setLocationsOpen(false)}>Close</button>
+          </div>
+        </Modal>
+      )}
+
       {assignOpen && (
         <AssignTaskModal
           monthStr={monthStr}
@@ -1506,6 +1882,67 @@ export default function SocialMonthlyPlanner({ canAssign = false }) {
           notify={notify}
         />
       )}
+
+      {/* Team category menu — assign a member, or Done / Unassign */}
+      {teamMenu && (() => {
+        const row = rowModels.find((r) => r.key === teamMenu.rowKey)
+        const ct = contentTypes.find((c) => c.value === teamMenu.ctValue)
+        if (!row || !ct) return null
+        const assigned = tasks[taskKeyFor(row, ct.value)]
+        const deliverableDone = categoryIsDone(row, ct.value)
+        return (
+          <div
+            className="mp-team-menu"
+            role="menu"
+            style={{
+              left: teamMenu.x,
+              top: teamMenu.y,
+              transform: teamMenu.up ? 'translateY(-100%)' : 'none',
+            }}
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            {assigned ? (
+              <>
+                <div className="mp-team-menu-head">{ct.value} · {firstNameCap(assigned.assignee_name)}</div>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={`mp-team-menu-item${deliverableDone ? ' is-done' : ''}`}
+                  onClick={(e) => { e.stopPropagation(); setTeamMenu(null); toggleDeliverable(row, ct) }}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/></svg>
+                  <span>{deliverableDone ? 'Done ✓' : 'Done'}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="mp-team-menu-item is-danger"
+                  onClick={(e) => { e.stopPropagation(); setTeamMenu(null); assignRow(row, ct.value, '') }}
+                >
+                  <span>Unassign</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="mp-team-menu-head">Assign {ct.short}</div>
+                {team.length === 0 && <div className="mp-team-menu-empty">No team members</div>}
+                {team.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="menuitem"
+                    className="mp-team-menu-item"
+                    onClick={(e) => { e.stopPropagation(); setTeamMenu(null); assignRow(row, ct.value, String(m.id)) }}
+                  >
+                    <span className="mp-team-avatar">{initialsOf(m.name)}</span>
+                    <span>{m.name}</span>
+                  </button>
+                ))}
+              </>
+            )}
+          </div>
+        )
+      })()}
     </div>
   )
 }

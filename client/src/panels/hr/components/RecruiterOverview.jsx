@@ -5,7 +5,7 @@ import { belongsToLead, countConverted, countRejected, conversionRate, istDateOf
 import { istDayKey, istMonthKey } from '../../../utils/istDate';
 import { Users, Check, Clock, Bell, Cal } from '../icons';
 
-const RCOLORS = ['#5B6B4E','#1565C0','#7A5C7E','#B5603A','#C08A2E','#00838F','#6A1B9A','#2E7D32','#E65100','#4F6472'];
+const RCOLORS = ['#1d4ed8','#1565C0','#7A5C7E','#B5603A','#C08A2E','#00838F','#6A1B9A','#2E7D32','#E65100','#4F6472'];
 
 const STATUS_LABELS = {
   scheduled: 'Scheduled', hold: 'Pending', followed_up: 'Follow Up', call_back: 'Follow Up',
@@ -16,7 +16,7 @@ const STATUS_LABELS = {
 
 const STATUS_COLORS = {
   scheduled: '#1565C0', hold: '#F59E0B', followed_up: '#7A5C7E', call_back: '#7A5C7E',
-  joined: '#5B6B4E', rejected: '#9E3B2E', selected: '#6A1B9A',
+  joined: '#1d4ed8', rejected: '#9E3B2E', selected: '#6A1B9A',
   ringing: '#F59E0B', unreachable: '#F59E0B', busy: '#F59E0B', switched_off: '#F59E0B',
   wrong_number: '#9E3B2E', invalid: '#9E3B2E', not_interested: '#9E3B2E',
 };
@@ -278,11 +278,11 @@ export default function RecruiterOverview() {
       const group = STATUS_LABELS[k] || k;
       map[group] = (map[group] || 0) + v;
     });
-    const colors = { Scheduled: '#1565C0', Pending: '#F59E0B', 'Follow Up': '#7A5C7E', Interviewed: '#6A1B9A', Joined: '#5B6B4E', Rejected: '#9E3B2E' };
+    const colors = { Scheduled: '#1565C0', Pending: '#F59E0B', 'Follow Up': '#7A5C7E', Interviewed: '#6A1B9A', Joined: '#1d4ed8', Rejected: '#9E3B2E' };
     return Object.entries(map).map(([k, v]) => ({ label: k, val: v, color: colors[k] || '#999' }));
   }, [statusBreakdown]);
 
-  const barColors = ['#1565C0', '#5B6B4E', '#6A1B9A', '#B5603A', '#C08A2E', '#00838F'];
+  const barColors = ['#1565C0', '#1d4ed8', '#6A1B9A', '#B5603A', '#C08A2E', '#00838F'];
   const maxBarVal = useMemo(() => Math.max(...monthlyData.map(m => m.total), 1), [monthlyData]);
 
   const pagedLeads = useMemo(() => {
@@ -327,10 +327,10 @@ export default function RecruiterOverview() {
       {/* ── First Row: 6 Summary Cards ── */}
       <div className="ro-summary-grid">
         <SummaryCard icon={<Users size={18} />} label="Total Recruiters" num={summary.totalRecruiters || 0} sub={`${summary.activeRecruiters || 0} Active Recruiters`} color="#1565C0" />
-        <SummaryCard icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6B4E" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="8"/><line x1="20.5" y1="6" x2="20.5" y2="10"/></svg>} label="Total Leads" num={summary.totalLeads || 0} sub="All recruiter leads" color="#5B6B4E" />
+        <SummaryCard icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="8"/><line x1="20.5" y1="6" x2="20.5" y2="10"/></svg>} label="Total Leads" num={summary.totalLeads || 0} sub="All recruiter leads" color="#1d4ed8" />
         <SummaryCard icon={<Cal size={18} />} label="Scheduled" num={summary.totalScheduled || 0} sub="Interview Scheduled" color="#6A1B9A" />
         <SummaryCard icon={<Clock size={18} />} label="Pending" num={summary.totalPending || 0} sub="Awaiting Follow-up" color="#F59E0B" />
-        <SummaryCard icon={<Check size={18} />} label="Joined" num={summary.totalJoined || 0} sub="Successfully Hired" color="#5B6B4E" />
+        <SummaryCard icon={<Check size={18} />} label="Joined" num={summary.totalJoined || 0} sub="Successfully Hired" color="#1d4ed8" />
         <div className="ro-stat-card ro-conv-card">
           <div className="ro-conv-ring">
             <ProgressRing pct={summary.overallConversionRate || 0} size={56} sw={5} />
@@ -386,7 +386,7 @@ export default function RecruiterOverview() {
                       <div>Joined: {m.joined}</div>
                     </div>
                     <div className="ro-bar-seg" style={{ height: h, background: '#1565C0' }} title={`Total: ${m.total}`} />
-                    <div className="ro-bar-seg" style={{ height: sh, background: '#5B6B4E', marginTop: 2 }} title={`Scheduled: ${m.scheduled}`} />
+                    <div className="ro-bar-seg" style={{ height: sh, background: '#1d4ed8', marginTop: 2 }} title={`Scheduled: ${m.scheduled}`} />
                     <div className="ro-bar-seg" style={{ height: jh, background: '#6A1B9A', marginTop: 2 }} title={`Joined: ${m.joined}`} />
                   </div>
                   <div className="ro-bar-label">{m.month}</div>
@@ -396,7 +396,7 @@ export default function RecruiterOverview() {
           </div>
           <div className="ro-bar-legend">
             <span><span className="ro-bar-dot" style={{ background: '#1565C0' }} />Total</span>
-            <span><span className="ro-bar-dot" style={{ background: '#5B6B4E' }} />Scheduled</span>
+            <span><span className="ro-bar-dot" style={{ background: '#1d4ed8' }} />Scheduled</span>
             <span><span className="ro-bar-dot" style={{ background: '#6A1B9A' }} />Joined</span>
           </div>
         </div>
@@ -416,7 +416,7 @@ export default function RecruiterOverview() {
                 <div className="ro-side-lbl">Avg Hiring Time</div>
               </div>
               <div className="ro-side-stat">
-                <div className="ro-side-icon" style={{ background: '#5B6B4E15', color: '#5B6B4E' }}><Users size={16} /></div>
+                <div className="ro-side-icon" style={{ background: '#1d4ed815', color: '#1d4ed8' }}><Users size={16} /></div>
                 <div className="ro-side-val">{analytics.avgLeadsPerRecruiter || 0}</div>
                 <div className="ro-side-lbl">Avg Leads / Recruiter</div>
               </div>

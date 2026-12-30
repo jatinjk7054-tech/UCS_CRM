@@ -112,6 +112,17 @@ export default function SocialPanel() {
   const searchRef = useRef(null)
   const accountRef = useRef(null)
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
+
+  // Close the mobile navigation drawer whenever the route changes.
+  useEffect(() => { setMobileNavOpen(false) }, [location.pathname])
+
+  useEffect(() => {
+    if (!mobileNavOpen) return undefined
+    const onKey = (event) => { if (event.key === 'Escape') setMobileNavOpen(false) }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [mobileNavOpen])
 
   useEffect(() => {
     if (!accountMenuOpen) return undefined
@@ -248,7 +259,10 @@ export default function SocialPanel() {
   return (
     <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: 'var(--bg)' }}>
       <ToastContainer />
-      <aside className="social-sidebar-shell" style={isSuperAdmin ? { display: 'none' } : undefined} aria-label="Social Panel Navigation">
+      {mobileNavOpen && (
+        <div className="social-nav-overlay" onClick={() => setMobileNavOpen(false)} aria-hidden="true" />
+      )}
+      <aside className={`social-sidebar-shell${mobileNavOpen ? ' open' : ''}`} style={isSuperAdmin ? { display: 'none' } : undefined} aria-label="Social Panel Navigation">
         <div className="social-sidebar">
           <div className="ss-brand-row">
             <div className="ss-brand-left">
@@ -353,20 +367,25 @@ export default function SocialPanel() {
 
       <main className="social-main" style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         <header className="panel-dev-topbar" style={{ padding: '10px 20px', borderBottom: '1px solid var(--line)', background: 'var(--card-bg)', display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
-          <div style={{ fontSize: 14, fontWeight: 700 }}>{pageTitle}</div>
+          <button
+            type="button"
+            className="social-mobile-btn"
+            aria-label="Open navigation"
+            onClick={() => setMobileNavOpen(true)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+          <div style={{ fontSize: 14, fontWeight: 700, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pageTitle}</div>
         </header>
 
         {/* Chat runs edge to edge (no padding, no second scrollbar) so the
             workspace touches the header, right and bottom like in the other
             panels; every other page keeps its padded scroller. */}
         <div
-          className="social-main-scroll"
-          style={{
-            flex: 1,
-            overflowY: location.pathname.endsWith('/chat') ? 'hidden' : 'auto',
-            overflowX: 'hidden',
-            padding: location.pathname.endsWith('/chat') ? 0 : 16,
-          }}
+          className={`social-main-scroll${location.pathname.endsWith('/chat') ? ' is-chat' : ''}`}
+          style={{ flex: 1, minHeight: 0 }}
         >
           <Routes>
             <Route index element={<Navigate to="csr-finder" replace />} />

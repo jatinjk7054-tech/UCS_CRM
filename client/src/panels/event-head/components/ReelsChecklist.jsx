@@ -44,7 +44,7 @@ const REELS_CSS = `
 .reels-field { display: flex; flex-direction: column; gap: 5px; }
 .reels-field span { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--eh-ink-soft, #6f6c86); }
 .reels-field input { padding: 8px 10px; font-family: inherit; font-size: 13px; color: var(--eh-ink, #1f2430); background: #fff; border: 1px solid var(--eh-line, #d1d5db); border-radius: 9px; outline: none; transition: border-color .15s, box-shadow .15s; }
-.reels-field input:focus { border-color: var(--eh-primary, #2036bd); box-shadow: 0 0 0 3px rgba(32, 54, 189, .12); }
+.reels-field input:focus { border-color: var(--eh-primary, #1d4ed8); box-shadow: 0 0 0 3px rgba(29, 78, 216, .12); }
 .reels-pills { display: flex; flex-wrap: wrap; gap: 8px; }
 .reels-pill { padding: 6px 12px; border: 1px solid var(--eh-line, #d1d5db); border-radius: 999px; background: #fff; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--eh-ink, #1f2430); cursor: pointer; transition: all .15s; }
 .reels-pill.on { background: var(--eh-primary, #6c5ce7); border-color: var(--eh-primary, #6c5ce7); color: #fff; }

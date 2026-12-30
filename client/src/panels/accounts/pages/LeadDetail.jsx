@@ -476,7 +476,7 @@ export default function LeadDetail({ logId, onBack, onAfterAction, variant = 'pa
         <button className="back-btn" onClick={onBack}>{'\u2190'}</button>
         <div style={{flex:1}}><div style={{fontSize:14,fontWeight:600}}>Lead Details</div></div>
         <div style={{display:'flex',gap:8,alignItems:'center'}}>
-          {resolveNgo(l.donor_project)?.label && <span className="pill" style={{background:'#e8f0e4',color:'#5B6B4E',whiteSpace:'nowrap'}} title={`NGO: ${resolveNgo(l.donor_project).label}`}>{resolveNgo(l.donor_project).label}</span>}
+          {resolveNgo(l.donor_project)?.label && <span className="pill" style={{background:'#eff6ff',color:'#1d4ed8',whiteSpace:'nowrap'}} title={`NGO: ${resolveNgo(l.donor_project).label}`}>{resolveNgo(l.donor_project).label}</span>}
           {isVerified && <span className="pill pill-green">Verified</span>}
           {l.accounts_status==='rejected' && <span className="pill pill-red" title={l.rejection_reason||''}>Rejected</span>}
         </div>
@@ -772,7 +772,7 @@ export default function LeadDetail({ logId, onBack, onAfterAction, variant = 'pa
               <button onClick={()=>setRejectOpen(true)} disabled={submitting} className="reject-btn" style={{flex:1}}>{submitting?'...':'\u2716 Reject'}</button>
               <button onClick={()=>setGoBackOpen(true)} disabled={submitting} style={{flex:1,padding:'10px 22px',fontSize:13,fontWeight:600,background:'#fff',color:'#92400e',border:'1.5px solid #fcd34d',borderRadius:10,cursor:'pointer',transition:'all .2s',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:6}}>{'\u21a9 Go Back'}</button>
               {receipt?.receipt_no ? (
-                <button onClick={()=>setDoneOpen(true)} disabled={submitting} style={{flex:2,padding:'10px 22px',fontSize:13,fontWeight:600,background:'#0369a1',color:'#fff',border:'none',borderRadius:10,cursor:'pointer',transition:'all .2s',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:6}}>
+                <button onClick={()=>setDoneOpen(true)} disabled={submitting} style={{flex:2,padding:'10px 22px',fontSize:13,fontWeight:600,background:'#0284c7',color:'#fff',border:'none',borderRadius:10,cursor:'pointer',transition:'all .2s',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:6}}>
                   {submitting?<span style={{display:'inline-flex',alignItems:'center',gap:6}}><span style={{display:'inline-block',width:14,height:14,border:'2px solid #fff',borderTopColor:'transparent',borderRadius:'50%',animation:'spin .6s linear infinite'}}/>Saving</span>:'\u2714 Done'}
                 </button>
               ) : (
@@ -795,7 +795,7 @@ export default function LeadDetail({ logId, onBack, onAfterAction, variant = 'pa
               <button onClick={()=>setRejectOpen(true)} disabled={submitting} className="reject-btn" style={{flex:1}}>{submitting?'...':'\u2716 Reject'}</button>
               <button onClick={()=>setGoBackOpen(true)} disabled={submitting} style={{flex:1,padding:'10px 22px',fontSize:13,fontWeight:600,background:'#fff',color:'#92400e',border:'1.5px solid #fcd34d',borderRadius:10,cursor:'pointer',transition:'all .2s',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:6}}>{'\u21a9 Go Back'}</button>
               {receipt?.receipt_no ? (
-                <button onClick={()=>setDoneOpen(true)} disabled={submitting} style={{flex:2,padding:'10px 22px',fontSize:13,fontWeight:600,background:'#0369a1',color:'#fff',border:'none',borderRadius:10,cursor:'pointer',transition:'all .2s',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:6}}>
+                <button onClick={()=>setDoneOpen(true)} disabled={submitting} style={{flex:2,padding:'10px 22px',fontSize:13,fontWeight:600,background:'#0284c7',color:'#fff',border:'none',borderRadius:10,cursor:'pointer',transition:'all .2s',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:6}}>
                   {submitting?<span style={{display:'inline-flex',alignItems:'center',gap:6}}><span style={{display:'inline-block',width:14,height:14,border:'2px solid #fff',borderTopColor:'transparent',borderRadius:'50%',animation:'spin .6s linear infinite'}}/>Saving</span>:'\u2714 Done'}
                 </button>
               ) : (
@@ -838,7 +838,7 @@ export default function LeadDetail({ logId, onBack, onAfterAction, variant = 'pa
               <p style={{margin:0,fontSize:13,color:'var(--ink-soft)'}}>Receipt <strong>{receipt?.receipt_no}</strong> already exists. This will credit the FRO and mark the lead verified.</p>
               <div style={{display:'flex',gap:10,justifyContent:'flex-end',marginTop:20}}>
                 <button className="btn btn-sm" onClick={()=>setDoneOpen(false)}>Cancel</button>
-                <button className="verify-btn" onClick={handleDone} disabled={submitting} style={{background:'#0369a1'}}>{submitting?<span style={{display:'inline-flex',alignItems:'center',gap:6}}><span style={{display:'inline-block',width:14,height:14,border:'2px solid #fff',borderTopColor:'transparent',borderRadius:'50%',animation:'spin .6s linear infinite'}}/>Saving</span>:'\u2714 Done'}</button>
+                <button className="verify-btn" onClick={handleDone} disabled={submitting} style={{background:'#0284c7'}}>{submitting?<span style={{display:'inline-flex',alignItems:'center',gap:6}}><span style={{display:'inline-block',width:14,height:14,border:'2px solid #fff',borderTopColor:'transparent',borderRadius:'50%',animation:'spin .6s linear infinite'}}/>Saving</span>:'\u2714 Done'}</button>
               </div>
             </div>
           </div>
@@ -930,7 +930,7 @@ export default function LeadDetail({ logId, onBack, onAfterAction, variant = 'pa
           <div className="modal" style={{maxWidth:520,width:'90%',maxHeight:'80vh',display:'flex',flexDirection:'column',overflow:'hidden',border:'1px solid #e5e7eb',borderRadius:16,boxShadow:'0 24px 70px rgba(15,23,42,.24)'}} onClick={e=>e.stopPropagation()}>
             <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:16,padding:'20px 22px',background:'linear-gradient(135deg,#f8fafc 0%,#ffffff 72%)',borderBottom:'1px solid var(--line)'}}>
               <div style={{display:'flex',alignItems:'center',gap:12,minWidth:0}}>
-                <div style={{width:44,height:44,borderRadius:13,background:'linear-gradient(135deg,var(--sage),#435437)',color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontSize:15,fontWeight:700,flexShrink:0,boxShadow:'0 4px 10px rgba(91,107,78,.22)'}}>
+                <div style={{width:44,height:44,borderRadius:13,background:'linear-gradient(135deg,var(--sage),#435437)',color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontSize:15,fontWeight:700,flexShrink:0,boxShadow:'0 4px 10px rgba(29, 78, 216,.22)'}}>
                   {l.donor_name ? l.donor_name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2) : '?'}
                 </div>
                 <div style={{minWidth:0}}>
@@ -1046,7 +1046,7 @@ export default function LeadDetail({ logId, onBack, onAfterAction, variant = 'pa
         .wa-btn:hover:not(:disabled){background:#1ea350;transform:translateY(-1px);box-shadow:0 4px 12px rgba(37,211,102,.3)}
         .wa-btn:disabled{opacity:.5;cursor:not-allowed}
         .field-input{width:100%;box-sizing:border-box;padding:8px 12px;font-size:13px;border:1px solid #e5e7eb;border-radius:8px;outline:none;background:#f9fafb;color:#1f2937;transition:border-color .15s,box-shadow .15s,background .15s;height:36px}
-        .field-input:focus{border-color:var(--sage,#5B6B4E);box-shadow:0 0 0 3px rgba(91,107,78,.08);background:#fff}
+        .field-input:focus{border-color:var(--sage,#1d4ed8);box-shadow:0 0 0 3px rgba(29, 78, 216,.08);background:#fff}
         .field-input::placeholder{color:#9ca3af}
         .field-picker button{height:36px!important;padding:8px 12px!important;font-size:13px!important;border:1px solid #e5e7eb!important;border-radius:8px!important;background:#f9fafb!important;color:#1f2937!important;display:flex!important;align-items:center!important;box-sizing:border-box!important}
         .action-bar{position:fixed;bottom:0;left:200px;right:0;z-index:50;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border-top:1px solid #e5e7eb;padding:10px 24px;display:flex;justify-content:center;box-shadow:0 -2px 12px rgba(0,0,0,.06)}

@@ -25,7 +25,10 @@ router.delete('/force/:id', authenticate, async (req, res) => {
     client.on('error', (err) => console.error('temp cleanup pg client error:', err?.message || err));
     await client.connect();
     try {
-      await client.query('DELETE FROM attendance_corrections WHERE worker_id = $1', [id]);
+      const ac = await client.query("SELECT to_regclass('public.attendance_corrections') AS t");
+      if (ac.rows[0]?.t) {
+        await client.query('DELETE FROM attendance_corrections WHERE worker_id = $1', [id]);
+      }
       await client.query('DELETE FROM attendance WHERE worker_id = $1', [id]);
       await client.query('DELETE FROM leaves WHERE worker_id = $1', [id]);
       await client.query('DELETE FROM worker_loans WHERE worker_id = $1', [id]);

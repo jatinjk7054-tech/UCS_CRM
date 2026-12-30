@@ -52,7 +52,7 @@ const DONATION_TONES = {
   active: ['#dcfce7', '#166534'],
   inactive: ['#fee2e2', '#b91c1c'],
   age: ['#e0e7ff', '#4338ca'],
-  freq: ['#ccfbf1', '#0f766e'],
+  freq: ['#ccfbf1', '#0284c7'],
   bsct: ['#dbeafe', '#1d4ed8'],
   neutral: ['#f1f5f9', '#475569'],
 };
@@ -399,7 +399,7 @@ export default function Donors() {
                     borderRadius: 'var(--radius-sm)', boxShadow: 'var(--shadow)', cursor: 'pointer',
                     transition: 'transform .12s, box-shadow .12s, border-color .12s',
                   }}>
-                  <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#5B6B4E1A', color: 'var(--sage)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700, flexShrink: 0 }}>
+                  <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#1d4ed81A', color: 'var(--sage)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700, flexShrink: 0 }}>
                     {initials(d.donor_name)}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>

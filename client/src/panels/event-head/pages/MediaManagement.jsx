@@ -14,7 +14,7 @@ const TYPE_COLORS = {
   YouTube: '#FF0000',
   Instagram: '#E4405F',
   Facebook: '#1877F2',
-  Document: '#5B6B4E',
+  Document: '#1d4ed8',
   Other: '#C08A2E',
 }
 const TABS = [

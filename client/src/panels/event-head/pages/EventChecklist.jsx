@@ -165,7 +165,7 @@ export default function EventChecklist() {
             <div className="eh-section-sub">Live events across all NGOs — each event loads and saves its own checklist.</div>
           </div>
           <div className="eh-actions" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span className="eh-badge" style={{ background: 'var(--eh-primary-soft,#e8ecfb)', color: 'var(--eh-primary,#2036bd)', whiteSpace: 'nowrap' }}>
+            <span className="eh-badge" style={{ background: 'var(--eh-primary-soft,#e8ecfb)', color: 'var(--eh-primary,#1d4ed8)', whiteSpace: 'nowrap' }}>
               {loadingEvents ? 'Loading…' : `${allEvents.length} live events`}
             </span>
             <button className="eh-btn eh-btn-primary" onClick={loadEvents} disabled={loadingEvents}>
@@ -180,9 +180,9 @@ export default function EventChecklist() {
             <button
               onClick={() => { setActiveNgo('') }}
               style={{
-                padding: '7px 14px', borderRadius: 999, border: `1px solid ${!activeNgo ? 'var(--eh-primary,#2036bd)' : 'var(--eh-line,#e8e6f2)'}`,
+                padding: '7px 14px', borderRadius: 999, border: `1px solid ${!activeNgo ? 'var(--eh-primary,#1d4ed8)' : 'var(--eh-line,#e8e6f2)'}`,
                 background: !activeNgo ? 'var(--eh-primary-soft,#e8ecfb)' : '#fff',
-                color: !activeNgo ? 'var(--eh-primary,#2036bd)' : 'var(--eh-ink-soft,#6a6f8f)',
+                color: !activeNgo ? 'var(--eh-primary,#1d4ed8)' : 'var(--eh-ink-soft,#6a6f8f)',
                 fontSize: 12.5, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6
               }}>
               <span style={{ width: 8, height: 8, borderRadius: 4, background: '#4F6472' }} />
@@ -247,7 +247,7 @@ export default function EventChecklist() {
       <div className="eh-section">
         <div className="eh-section-head" style={{ flexWrap: 'wrap' }}>
           <h3>{selectedEventInfo ? `${selectedEventInfo.name} — Checklist` : 'General Checklist'}</h3>
-          {selectedEvent && <span className="eh-badge" style={{ background: 'var(--eh-primary-soft,#e8ecfb)', color: 'var(--eh-primary,#2036bd)' }}>{completed}/{checklist.length}</span>}
+          {selectedEvent && <span className="eh-badge" style={{ background: 'var(--eh-primary-soft,#e8ecfb)', color: 'var(--eh-primary,#1d4ed8)' }}>{completed}/{checklist.length}</span>}
         </div>
         <div className="eh-section-body">
           {selectedEvent && (

@@ -10,3 +10,10 @@ export const fetchSocialWhatsAppEmployeeReport = (params = {}) => {
   ).toString()
   return call(`/social/reports/whatsapp-employees${qs ? `?${qs}` : ''}`)
 }
+
+export const fetchSocialEmailEmployeeReport = (params = {}) => {
+  const qs = new URLSearchParams(
+    Object.entries(params).filter(([, value]) => value != null && value !== ''),
+  ).toString()
+  return call(`/social/reports/email-employees${qs ? `?${qs}` : ''}`)
+}

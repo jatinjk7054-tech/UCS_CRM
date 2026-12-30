@@ -173,6 +173,76 @@ export const transferLead = async (id, newCreatedBy, newCreatedByName) => {
   return data;
 };
 
+// HR > Recruiters page. The page used to download every lead with SELECT *,
+// which is ~9 MB for ~9k rows and takes seconds on a remote database. This does
+// the aggregate work on tiny columns and returns only the requested page of the
+// lead table, so the page opens in a few hundred milliseconds.
+export const getHrRecruiterDirectory = async (filters = {}) => {
+  const limit = Math.min(200, Math.max(1, parseInt(filters.limit, 10) || 25));
+  const offset = Math.max(0, parseInt(filters.offset, 10) || 0);
+
+  const [slimRes, statsRes] = await Promise.all([
+    db._pool.query(
+      'SELECT recruiter_id, created_by, created_by_name, scheduled_by_name, status, source FROM leads'
+    ),
+    db._pool.query(
+      `SELECT count(*)::int AS total,
+              count(*) FILTER (WHERE lower(status) = 'scheduled')::int AS scheduled,
+              count(*) FILTER (WHERE lower(status) = 'joined')::int AS joined
+       FROM leads`
+    ),
+  ]);
+
+  const where = [];
+  const params = [];
+  const addParam = (val) => {
+    params.push(val);
+    return `$${params.length}`;
+  };
+
+  if (filters.tab === 'scheduled') where.push("lower(status) = 'scheduled'");
+  if (filters.status && filters.status !== 'all') {
+    where.push(`lower(status) = lower(${addParam(String(filters.status))})`);
+  }
+  if (filters.source && filters.source !== 'all') {
+    where.push(`source = ${addParam(String(filters.source))}`);
+  }
+  if (filters.recruiter && filters.recruiter !== 'all') {
+    where.push(`created_by_name = ${addParam(String(filters.recruiter))}`);
+  }
+  if (filters.date) {
+    where.push(`(created_at AT TIME ZONE 'Asia/Kolkata')::date = ${addParam(String(filters.date))}::date`);
+  }
+  const search = String(filters.search || '').trim();
+  if (search) {
+    const escaped = search.replace(/[\\%_]/g, (m) => `\\${m}`);
+    const like = `%${escaped}%`;
+    const p = addParam(like);
+    where.push(`(name ILIKE ${p} OR email ILIKE ${p} OR phone ILIKE ${p})`);
+  }
+  const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+
+  const countRes = await db._pool.query(`SELECT count(*)::int AS total FROM leads ${whereSql}`, params);
+  const total = countRes.rows[0]?.total || 0;
+
+  const limitParam = addParam(limit);
+  const offsetParam = addParam(offset);
+  const rowsRes = await db._pool.query(
+    `SELECT id, name, phone, source, status, created_by_name, created_at
+     FROM leads ${whereSql}
+     ORDER BY created_at DESC NULLS LAST
+     LIMIT ${limitParam} OFFSET ${offsetParam}`,
+    params
+  );
+
+  return {
+    slimRows: slimRes.rows || [],
+    stats: statsRes.rows[0] || { total: 0, scheduled: 0, joined: 0 },
+    leads: rowsRes.rows || [],
+    total,
+  };
+};
+
 export const getLeadsDashboard = async (filters = {}) => {
   const ownerIds = normalizeOwnerIds(filters.ownerIds);
 

@@ -8,7 +8,7 @@ const DIAGRAM_COLORS = {
   network: '#DC2626',
   state: '#0891B2',
   process: '#4F46E5',
-  journey: '#0F766E',
+  journey: '#0284c7',
   mindmap: '#64748B',
 }
 

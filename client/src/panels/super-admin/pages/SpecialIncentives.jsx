@@ -11,16 +11,16 @@ import {
 import { Zap } from 'lucide-react'
 
 const NGO_META = [
-  { key: 'all', label: 'All NGOs', accent: '#3E4F32' },
-  { key: 'bsct', label: 'BSCT', accent: '#3E4F32' },
-  { key: 'aflf', label: 'AFLF', accent: '#0369A1' },
-  { key: 'mann', label: 'MANN', accent: '#904D00' },
+  { key: 'all', label: 'All NGOs', accent: '#1d4ed8' },
+  { key: 'bsct', label: 'BSCT', accent: '#1d4ed8' },
+  { key: 'aflf', label: 'AFLF', accent: '#0284c7' },
+  { key: 'mann', label: 'MANN', accent: '#b45309' },
 ]
 
 const RANK_META = [
-  { color: '#904D00', bg: '#FEF3C7' },
-  { color: '#485244', bg: '#F1F4EE' },
-  { color: '#663500', bg: '#FEF3C7' },
+  { color: '#b45309', bg: '#FEF3C7' },
+  { color: '#475569', bg: '#f1f5f9' },
+  { color: '#78350f', bg: '#FEF3C7' },
 ]
 
 const fmt = (n) => {

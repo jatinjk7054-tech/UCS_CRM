@@ -1,50 +1,50 @@
 /* UFS Admin Panel — mockup-aligned shell + Stations & FROs page */
 .panel-ngo-admin {
-  --ufs-primary: #3e4f32;
-  --ufs-primary-container: #526644;
-  --ufs-secondary: #904d00;
+  --ufs-primary: #1d4ed8;
+  --ufs-primary-container: #2563eb;
+  --ufs-secondary: #b45309;
   --ufs-secondary-container: #fef3c7;
-  --ufs-on-secondary-container: #663500;
-  --ufs-tertiary: #0369a1;
+  --ufs-on-secondary-container: #78350f;
+  --ufs-tertiary: #0284c7;
   --ufs-tertiary-container: #e0f2fe;
-  --ufs-on-tertiary-container: #0c4a6e;
-  --ufs-error: #ba1a1a;
-  --ufs-error-container: #ffdad6;
-  --ufs-on-error-container: #93000a;
-  --ufs-surface: #f8faf7;
+  --ufs-on-tertiary-container: #075985;
+  --ufs-error: #dc2626;
+  --ufs-error-container: #fee2e2;
+  --ufs-on-error-container: #991b1b;
+  --ufs-surface: #f8fafc;
   --ufs-card: #ffffff;
-  --ufs-low: #f8faf7;
-  --ufs-container: #f1f4ee;
-  --ufs-high: #eaefe6;
-  --ufs-highest: #e2e8dd;
-  --ufs-variant: #e9efe4;
-  --ufs-line: #dce2d8;
-  --ufs-ink: #141912;
-  --ufs-soft: #485244;
-  --ufs-muted: #6c7668;
+  --ufs-low: #f8fafc;
+  --ufs-container: #f1f5f9;
+  --ufs-high: #e2e8f0;
+  --ufs-highest: #e2e8f0;
+  --ufs-variant: #eff6ff;
+  --ufs-line: #e2e8f0;
+  --ufs-ink: #0f172a;
+  --ufs-soft: #475569;
+  --ufs-muted: #64748b;
   --ufs-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --ufs-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --bg: #f8faf7;
+  --bg: #f8fafc;
   --card-bg: #ffffff;
-  --line: #dce2d8;
-  --ink: #141912;
-  --ink-soft: #485244;
-  --sage: #3e4f32;
-  --sage-light: #526644;
+  --line: #e2e8f0;
+  --ink: #0f172a;
+  --ink-soft: #475569;
+  --sage: #1d4ed8;
+  --sage-light: #2563eb;
 
   --rail-w: 288px;
   --rail-w-rail: 76px;
   --rail-bg: #ffffff;
-  --rail-line: #dce2d8;
-  --rail-ink: #141912;
-  --rail-muted: #485244;
-  --rail-accent: #3e4f32;
-  --rail-hover: #f8faf7;
-  --rail-active: #e9efe4;
+  --rail-line: #e2e8f0;
+  --rail-ink: #0f172a;
+  --rail-muted: #475569;
+  --rail-accent: #1d4ed8;
+  --rail-hover: #f8fafc;
+  --rail-active: #eff6ff;
   --rail-item-h: 36px;
   --rail-radius: 8px;
   font-family: var(--ufs-font);
-  background: #f8faf7 !important;
+  background: #f8fafc !important;
 }
 
 /* Theme presets write --bg/--card-bg inline on the panel root, which made the
@@ -53,7 +53,7 @@
 .panel-ngo-admin .app,
 .panel-ngo-admin .main,
 .panel-ngo-admin .content-body {
-  background: #f8faf7 !important;
+  background: #f8fafc !important;
 }
 
 /* ------------------------------ Sidebar ------------------------------ */
@@ -294,7 +294,7 @@
 .panel-ngo-admin .station-mgmt-page {
   padding: 16px !important;
   margin: 0 !important;
-  background: #f8faf7 !important;
+  background: #f8fafc !important;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -312,7 +312,7 @@
   background: var(--ufs-card);
   border: 1px solid var(--ufs-line);
   border-radius: 16px;
-  box-shadow: 0 1px 3px rgba(20, 25, 18, 0.06);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 .nga-stf-topbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .nga-stf-topbar h1 {
@@ -417,7 +417,7 @@
   background: var(--ufs-card);
   border: 1px solid var(--ufs-line);
   border-radius: 16px;
-  box-shadow: 0 1px 3px rgba(20, 25, 18, 0.06);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -438,7 +438,7 @@
 .nga-stf-col-head.is-bsct { background: #2563eb; color: #ffffff; }
 .nga-stf-col-head.is-aflf { background: #047857; color: #ffffff; }
 .nga-stf-col-head.is-mann { background: #be185d; color: #ffffff; }
-.nga-stf-col-head.is-other { background: #6c7668; color: #ffffff; }
+.nga-stf-col-head.is-other { background: #64748b; color: #ffffff; }
 .nga-stf-col-head.is-bsct span { color: #eff6ff; }
 .nga-stf-col-head strong { font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -0.01em; }
 .nga-stf-col-head span { font-family: var(--ufs-mono); font-size: 11px; line-height: 16px; font-weight: 500; opacity: 0.95; white-space: nowrap; }
@@ -467,11 +467,11 @@
   gap: 8px;
   align-items: center;
   padding: 10px 14px;
-  border-bottom: 1px solid rgba(220, 226, 216, 0.6);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.6);
   transition: background 120ms ease-out;
 }
 .nga-stf-row:last-child { border-bottom: none; }
-.nga-stf-row:hover { background: rgba(248, 250, 247, 0.7); }
+.nga-stf-row:hover { background: rgba(248, 250, 252, 0.7); }
 .nga-stf-station { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .nga-stf-code-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .nga-stf-code {
@@ -573,7 +573,7 @@
 /* Modals & dialog chrome in the admin panel (mockup: surface-container-lowest,
    outline-variant border, rounded-lg 16px, shadow-xl, px-5 py-4 header). */
 .panel-ngo-admin .modal-overlay {
-  background: rgba(20, 25, 18, 0.4);
+  background: rgba(15, 23, 42, 0.4);
   padding: 20px;
 }
 .panel-ngo-admin .modal {
@@ -604,19 +604,19 @@
   border-radius: 8px;
 }
 .panel-ngo-admin .modal .btn-primary {
-  background: var(--ufs-primary, #3e4f32);
-  border-color: var(--ufs-primary, #3e4f32);
+  background: var(--ufs-primary, #1d4ed8);
+  border-color: var(--ufs-primary, #1d4ed8);
   color: #ffffff;
 }
 .panel-ngo-admin .modal .btn-primary:hover:not(:disabled) {
-  background: var(--ufs-primary-container, #526644);
-  border-color: var(--ufs-primary-container, #526644);
+  background: var(--ufs-primary-container, #2563eb);
+  border-color: var(--ufs-primary-container, #2563eb);
 }
 .panel-ngo-admin .modal input:focus,
 .panel-ngo-admin .modal select:focus {
   outline: none;
-  border-color: var(--ufs-primary, #3e4f32) !important;
-  box-shadow: 0 0 0 1px var(--ufs-primary, #3e4f32);
+  border-color: var(--ufs-primary, #1d4ed8) !important;
+  box-shadow: 0 0 0 1px var(--ufs-primary, #1d4ed8);
   background-color: #ffffff !important;
 }
 
@@ -771,7 +771,7 @@
   color: var(--ufs-error);
 }
 .panel-ngo-admin .nga-row-menu-item.is-danger:hover {
-  background: rgba(255, 218, 214, 0.4);
+  background: rgba(254, 226, 226, 0.4);
   color: var(--ufs-error);
 }
 .panel-ngo-admin .nga-row-menu-divider {
@@ -836,8 +836,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: var(--ufs-variant, #e9efe4);
-  color: var(--ufs-primary, #3e4f32);
+  background: var(--ufs-variant, #eff6ff);
+  color: var(--ufs-primary, #1d4ed8);
   font-family: var(--ufs-mono, "DM Mono", monospace);
   font-size: 9.5px;
   font-weight: 500;
@@ -988,10 +988,10 @@
   transition: background 120ms ease-out;
 }
 .panel-ngo-admin .nga-donor-row:hover {
-  background: rgba(248, 250, 247, 0.6);
+  background: rgba(248, 250, 252, 0.6);
 }
 .panel-ngo-admin .nga-donor-row + .nga-donor-row {
-  border-top: 1px solid rgba(220, 226, 216, 0.6);
+  border-top: 1px solid rgba(226, 232, 240, 0.6);
 }
 .panel-ngo-admin .nga-del-btn {
   width: 32px;
@@ -1001,15 +1001,15 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid rgba(186, 26, 26, 0.3);
+  border: 1px solid rgba(220, 38, 38, 0.3);
   border-radius: 8px;
-  background: rgba(255, 218, 214, 0.2);
+  background: rgba(254, 226, 226, 0.2);
   color: var(--ufs-error);
   cursor: pointer;
   transition: background 120ms ease-out;
 }
 .panel-ngo-admin .nga-del-btn:hover:not(:disabled) {
-  background: rgba(255, 218, 214, 0.5);
+  background: rgba(254, 226, 226, 0.5);
 }
 .panel-ngo-admin .nga-del-btn:disabled {
   opacity: 0.55;
@@ -1037,7 +1037,7 @@
   background: #ffffff;
   border: 1px solid var(--ufs-line);
   border-radius: 12px;
-  box-shadow: 0 10px 28px rgba(20, 25, 18, 0.14);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
   animation: ngaAccountMenuIn 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .panel-ngo-admin .nga-sidebar-shell .ss-account-menu-item {
@@ -1104,7 +1104,7 @@
 /* Slim thumb-only scrollbar inside Search FRO dropdown */
 .panel-ngo-admin .searchable-select > div:last-child > div[style*="overflow-y"] {
   scrollbar-width: thin;
-  scrollbar-color: #b3c0aa transparent;
+  scrollbar-color: #bfdbfe transparent;
 }
 .panel-ngo-admin .searchable-select > div:last-child > div[style*="overflow-y"]::-webkit-scrollbar {
   width: 6px;
@@ -1114,7 +1114,7 @@
   background: transparent;
 }
 .panel-ngo-admin .searchable-select > div:last-child > div[style*="overflow-y"]::-webkit-scrollbar-thumb {
-  background: #b3c0aa;
+  background: #bfdbfe;
   border: none;
   border-radius: 999px;
 }
@@ -1394,7 +1394,7 @@
 .panel-ngo-admin .nga-tk-card:hover,
 .panel-ngo-admin .nga-stf-col:hover,
 .panel-ngo-admin .nga-tk-status-card:hover {
-  box-shadow: 0 10px 26px rgba(20, 25, 18, 0.08);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
 }
 .panel-ngo-admin .nga-lh-channel:hover,
 .panel-ngo-admin .nga-dash-ngoTile:hover,
@@ -1409,7 +1409,7 @@
 .panel-ngo-admin .nga-dash-team-row:hover,
 .panel-ngo-admin .nga-dash-queue-row:hover,
 .panel-ngo-admin .nga-dash-channel-row:hover {
-  background: rgba(241, 244, 238, 0.7);
+  background: rgba(241, 245, 249, 0.7);
   border-radius: 10px;
 }
 .chat-scope .chat-convo.chat-rail-item {
@@ -1419,7 +1419,7 @@
 .chat-scope .chat-bubble {
   transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.chat-scope .chat-bubble:hover { box-shadow: 0 6px 18px rgba(20, 25, 18, 0.07); }
+.chat-scope .chat-bubble:hover { box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07); }
 
 /* Respect reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {

@@ -27,7 +27,7 @@
      and delivered also differ in aria-label and title, never by colour alone. */
   --chat-tick-read: #1f8fc4;
   --chat-icon: #54656f;
-  --chat-shadow-bubble: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+  --chat-shadow-bubble: 0 1px 0.5px rgba(15, 23, 42, 0.13);
   /* A group sender's name on the incoming bubble (ChatThread picks one per sender): each hue clears 4.5:1 there, so
      the dark set below lightens every one of them. */
   --chat-sender-1: #d03c6b;
@@ -120,7 +120,7 @@
   --chat-link-out: #9edaf5;
   --chat-tick-read: #53bdeb;
   --chat-icon: #aebac1;
-  --chat-shadow-bubble: 0 1px 0.5px rgba(11, 20, 26, 0.4);
+  --chat-shadow-bubble: 0 1px 0.5px rgba(15, 23, 42, 0.4);
   --chat-sender-1: #dc7093;
   --chat-sender-2: #987eff;
   --chat-sender-3: #0c9be2;
@@ -155,7 +155,7 @@
     --chat-link-out: #9edaf5;
     --chat-tick-read: #53bdeb;
     --chat-icon: #aebac1;
-    --chat-shadow-bubble: 0 1px 0.5px rgba(11, 20, 26, 0.4);
+    --chat-shadow-bubble: 0 1px 0.5px rgba(15, 23, 42, 0.4);
     --chat-sender-1: #dc7093;
     --chat-sender-2: #987eff;
     --chat-sender-3: #0c9be2;
@@ -2051,7 +2051,7 @@
   background: var(--chat-bubble-in);
   color: var(--chat-icon);
   border: none;
-  box-shadow: 0 2px 6px rgba(11, 20, 26, 0.2);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
   cursor: pointer;
   transition:
     color 0.15s,

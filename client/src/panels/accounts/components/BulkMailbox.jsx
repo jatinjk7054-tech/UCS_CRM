@@ -151,7 +151,7 @@ export function buildEmailDocument(html, { allowImages = false } = {}) {
     html,body{margin:0;padding:0;background:#fff;}
     body{font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#1f2937;padding:16px;word-break:break-word;}
     img{max-width:100%;height:auto;}
-    a{color:#0f766e;}
+    a{color:#0284c7;}
     table{max-width:100%;border-collapse:collapse;}
     blockquote{margin:8px 0;padding-left:10px;border-left:2px solid #e2e8f0;color:#64748b;}
   </style></head><body>${body}</body></html>`;

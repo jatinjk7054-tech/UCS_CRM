@@ -386,7 +386,7 @@ export default function EventsPage({ view } = {}) {
       <div className="stats-grid" style={{ marginBottom: 16, gridTemplateColumns: 'repeat(4, 1fr)' }}>
         <div className="stat-card"><div className="stat-num" style={{ color: '#7B5EA7' }}>{shown.length}</div><div className="stat-lbl">Total</div></div>
         <div className="stat-card"><div className="stat-num" style={{ color: '#3485D4' }}>{shown.filter(e => e.status === 'Approved').length}</div><div className="stat-lbl">Approved</div></div>
-        <div className="stat-card"><div className="stat-num" style={{ color: '#5B6B4E' }}>{shown.filter(e => e.status === 'Completed').length}</div><div className="stat-lbl">Completed</div></div>
+        <div className="stat-card"><div className="stat-num" style={{ color: '#1d4ed8' }}>{shown.filter(e => e.status === 'Completed').length}</div><div className="stat-lbl">Completed</div></div>
         <div className="stat-card"><div className="stat-num" style={{ color: '#B5603A' }}>{shown.filter(e => ['Draft', 'Submitted'].includes(e.status)).length}</div><div className="stat-lbl">Pending</div></div>
       </div>
       {view && (

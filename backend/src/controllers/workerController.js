@@ -18,7 +18,7 @@ import {
 } from '../models/workerNgoAllocationModel.js';
 import { updateWorkerPersonalDetails, getFullWorkerProfile } from '../models/onboardingModel.js';
 import { presignSignatureUrl, presignSignatureUrls, presignPhotoUrl } from '../services/signatureMediaLink.js';
-import { getActiveSalaryByWorker } from '../models/salaryModel.js';
+import { getActiveSalaryByWorker, getActiveSalaryByWorkers } from '../models/salaryModel.js';
 import db from '../config/db.js';
 import {
   parseDocumentsValue,
@@ -230,10 +230,14 @@ export const getWorkers = async (req, res) => {
       : (['hr', 'accounts'].includes(req.user.role) ? null : (req.user.ngo_id || req.query.ngo_id));
     const status = req.query.status || 'active';
     const workers = await getAllWorkers(ngoId, status);
-    const salaries = await Promise.all(workers.map(w =>
-      getActiveSalaryByWorker(w.id).then(s => ({ id: w.id, salary: s ? parseFloat(s.salary) : null }))
-    ));
-    const salaryMap = Object.fromEntries(salaries.map(s => [s.id, s.salary]));
+    // One query for the whole roster instead of one salary lookup per worker
+    // (N+1 made /workers?status=all take ~1s and the Volunteers page wait on it).
+    const activeSalaries = await getActiveSalaryByWorkers(workers.map(w => w.id));
+    const salaryMap = {};
+    workers.forEach(w => {
+      const s = activeSalaries.get(w.id);
+      salaryMap[w.id] = s ? parseFloat(s.salary) : null;
+    });
     const full = req.query.full === 'true';
     const safeWorkers = workers.map((w) => {
       const base = {

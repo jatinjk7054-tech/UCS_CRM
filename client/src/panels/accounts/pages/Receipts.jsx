@@ -218,7 +218,7 @@ function ExcelUpload({ onDataLoaded }) {
           onDragLeave={() => setDragOver(false)}
           onClick={() => inputRef.current?.click()}
           style={{
-            border: `2px dashed ${dragOver ? '#5B6B4E' : '#d1d5db'}`,
+            border: `2px dashed ${dragOver ? '#1d4ed8' : '#d1d5db'}`,
             borderRadius: 12, padding: '40px 20px', textAlign: 'center',
             cursor: 'pointer', background: dragOver ? '#f0fdf4' : '#f9fafb',
             transition: 'all .2s',
@@ -227,12 +227,12 @@ function ExcelUpload({ onDataLoaded }) {
           <input ref={inputRef} type="file" accept=".xlsx,.xls,.csv" onChange={e => { const f = e.target.files[0]; if (f) processFile(f); e.target.value = '' }} style={{ display:'none' }} />
           {loading ? (
             <div>
-              <div style={{ width:32,height:32,border:'3px solid #e5e7eb',borderTopColor:'#5B6B4E',borderRadius:'50%',animation:'spin .6s linear infinite',margin:'0 auto 12px' }} />
+              <div style={{ width:32,height:32,border:'3px solid #e5e7eb',borderTopColor:'#1d4ed8',borderRadius:'50%',animation:'spin .6s linear infinite',margin:'0 auto 12px' }} />
               <p style={{ fontSize:14, color:'#6b7280' }}>Parsing file...</p>
             </div>
           ) : (
             <>
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#5B6B4E" strokeWidth="1.5" style={{ marginBottom:12, opacity:.6 }}>
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" strokeWidth="1.5" style={{ marginBottom:12, opacity:.6 }}>
                 <path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
               </svg>
               <p style={{ fontSize:14, fontWeight:600, color:'#374151', marginBottom:4 }}>Drag & drop your Excel/CSV file here</p>
@@ -871,9 +871,9 @@ const agentCell = useCallback((d) => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ fontSize: 13, fontWeight: 600 }}>{uploadMode === 'names' ? 'Upload Names' : uploadMode === 'reupload' ? 'Reupload Receipts' : 'Upload Receipts'}</span>
               <div style={{ display: 'flex', border: '1px solid #d1d5db', borderRadius: 6, overflow: 'hidden' }}>
-                <button onClick={() => setUploadMode('receipts')} style={{ padding: '3px 10px', fontSize: 11, border: 'none', cursor: 'pointer', background: uploadMode === 'receipts' ? '#5B6B4E' : '#fff', color: uploadMode === 'receipts' ? '#fff' : '#374151', fontWeight: 600 }}>Receipts</button>
-                <button onClick={() => setUploadMode('names')} style={{ padding: '3px 10px', fontSize: 11, border: 'none', cursor: 'pointer', background: uploadMode === 'names' ? '#5B6B4E' : '#fff', color: uploadMode === 'names' ? '#fff' : '#374151', fontWeight: 600 }}>Names</button>
-                <button onClick={() => setUploadMode('reupload')} style={{ padding: '3px 10px', fontSize: 11, border: 'none', cursor: 'pointer', background: uploadMode === 'reupload' ? '#5B6B4E' : '#fff', color: uploadMode === 'reupload' ? '#fff' : '#374151', fontWeight: 600 }}>Reupload</button>
+                <button onClick={() => setUploadMode('receipts')} style={{ padding: '3px 10px', fontSize: 11, border: 'none', cursor: 'pointer', background: uploadMode === 'receipts' ? '#1d4ed8' : '#fff', color: uploadMode === 'receipts' ? '#fff' : '#374151', fontWeight: 600 }}>Receipts</button>
+                <button onClick={() => setUploadMode('names')} style={{ padding: '3px 10px', fontSize: 11, border: 'none', cursor: 'pointer', background: uploadMode === 'names' ? '#1d4ed8' : '#fff', color: uploadMode === 'names' ? '#fff' : '#374151', fontWeight: 600 }}>Names</button>
+                <button onClick={() => setUploadMode('reupload')} style={{ padding: '3px 10px', fontSize: 11, border: 'none', cursor: 'pointer', background: uploadMode === 'reupload' ? '#1d4ed8' : '#fff', color: uploadMode === 'reupload' ? '#fff' : '#374151', fontWeight: 600 }}>Reupload</button>
               </div>
             </div>
             <button style={{ background: '#dc2626', color: '#fff', border: 'none', borderRadius: 6, display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', fontSize: 11, fontWeight: 600, cursor: 'pointer' }} onClick={() => setShowCleanModal(true)} title="Delete receipts by date range">
@@ -934,7 +934,7 @@ const agentCell = useCallback((d) => {
               onDragLeave={() => setDragOver(false)}
               onClick={() => fileRef.current?.click()}
               style={{
-                border: `2px dashed ${dragOver ? '#5B6B4E' : '#d1d5db'}`, borderRadius: 12, padding: '12px 20px', textAlign: 'center',
+                border: `2px dashed ${dragOver ? '#1d4ed8' : '#d1d5db'}`, borderRadius: 12, padding: '12px 20px', textAlign: 'center',
                 cursor: 'pointer', background: dragOver ? '#f0fdf4' : '#f9fafb', transition: 'all .2s',
               }}
             >
@@ -942,17 +942,17 @@ const agentCell = useCallback((d) => {
               {importing ? (
                 <div style={{ padding: '8px 0' }}>
                   <div style={{ marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center' }}>
-                    <div style={{ width: 16, height: 16, border: '2px solid #e5e7eb', borderTopColor: '#5B6B4E', borderRadius: '50%', animation: 'spin .6s linear infinite', flexShrink: 0 }} />
+                    <div style={{ width: 16, height: 16, border: '2px solid #e5e7eb', borderTopColor: '#1d4ed8', borderRadius: '50%', animation: 'spin .6s linear infinite', flexShrink: 0 }} />
                     <span style={{ fontSize: 11, color: '#6b7280' }}>{uploadStatus || 'Importing...'}</span>
                   </div>
                   <div style={{ width: '100%', maxWidth: 320, margin: '0 auto', height: 6, background: '#e5e7eb', borderRadius: 3, overflow: 'hidden' }}>
-                    <div style={{ width: `${uploadProgress}%`, height: '100%', background: '#5B6B4E', borderRadius: 3, transition: 'width .3s ease' }} />
+                    <div style={{ width: `${uploadProgress}%`, height: '100%', background: '#1d4ed8', borderRadius: 3, transition: 'width .3s ease' }} />
                   </div>
                   <p style={{ fontSize: 10, color: '#9ca3af', marginTop: 4 }}>{uploadProgress}%</p>
                 </div>
               ) : (
                 <>
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5B6B4E" strokeWidth="1.5" style={{ marginBottom: 4, opacity: .6 }}>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" strokeWidth="1.5" style={{ marginBottom: 4, opacity: .6 }}>
                     <path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
                   </svg>
                   <p style={{ fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 1 }}>Drag & drop your Excel/CSV file here</p>
@@ -1070,7 +1070,7 @@ const agentCell = useCallback((d) => {
                     color: active ? '#fff' : 'var(--ink-soft)',
                     fontWeight:700, borderRadius:9, padding:'6px 11px', border:'none', fontSize:12, fontFamily:'inherit',
                     cursor:'pointer', whiteSpace:'nowrap',
-                    boxShadow: active ? '0 2px 6px rgba(91,107,78,.25)' : 'none',
+                    boxShadow: active ? '0 2px 6px rgba(29, 78, 216,.25)' : 'none',
                     transition:'background .12s, color .12s, box-shadow .12s',
                   }}>
                   {tab.l}

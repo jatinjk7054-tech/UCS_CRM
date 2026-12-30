@@ -695,7 +695,7 @@ export default function AccountsTickets() {
                   <select value={form.category} onChange={e => setForm(p => ({ ...p, category: e.target.value }))}>
                     {CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
                   </select>
-                  <div style={{ fontSize: 10, fontWeight: 700, color: '#0369a1', marginTop: 4 }}>→ Routed to: {routeLabel(form.category)}</div>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: '#0284c7', marginTop: 4 }}>→ Routed to: {routeLabel(form.category)}</div>
                 </label>
               </div>
               <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>

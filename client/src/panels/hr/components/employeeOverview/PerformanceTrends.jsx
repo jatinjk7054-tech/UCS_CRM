@@ -79,7 +79,7 @@ export default function PerformanceTrends({ data, history }) {
                   <td style={{ padding: '7px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', color: m.target == null ? 'var(--ink-soft, #64748b)' : undefined }}>
                     {m.target == null ? '—' : inr(m.target)}
                   </td>
-                  <td style={{ padding: '7px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: m.pct == null ? 'var(--ink-soft, #64748b)' : m.pct >= 100 ? 'var(--sage, #5B6B4E)' : undefined }}>
+                  <td style={{ padding: '7px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: m.pct == null ? 'var(--ink-soft, #64748b)' : m.pct >= 100 ? 'var(--sage, #1d4ed8)' : undefined }}>
                     {m.pct == null ? '—' : `${m.pct}%`}
                   </td>
                   <td style={{ padding: '7px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', color: m.salary == null ? 'var(--ink-soft, #64748b)' : undefined }}>

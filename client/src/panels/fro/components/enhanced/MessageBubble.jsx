@@ -81,7 +81,7 @@ function DateSeparator({ dateStr }) {
       <div style={{
         fontSize: 11.5, fontWeight: 600, color: '#54656f',
         background: 'rgba(255,255,255,.92)', padding: '5px 12px', borderRadius: 8,
-        boxShadow: '0 1px 1px rgba(11,20,26,.08)', letterSpacing: '.01em',
+        boxShadow: '0 1px 1px rgba(15, 23, 42,.08)', letterSpacing: '.01em',
       }}>
         {label}
       </div>
@@ -285,7 +285,7 @@ export function MessageBubble({ message, isFirst, isLast, isGroup, onContextMenu
     padding: hasMedia && !text ? '4px 4px 6px 4px' : '6px 9px 6px 9px',
     borderRadius: 8,
     background: isOutbound ? '#d9fdd3' : '#ffffff',
-    boxShadow: '0 1px 1px rgba(11,20,26,.13)',
+    boxShadow: '0 1px 1px rgba(15, 23, 42,.13)',
     borderBottomRightRadius: isOutbound ? (isLast ? 0 : 8) : 8,
     borderBottomLeftRadius: isOutbound ? 8 : (isLast ? 0 : 8),
     borderTopRightRadius: isOutbound ? (isFirst ? 8 : 3) : 8,
@@ -392,7 +392,7 @@ export function MessageList({ messages, onContextMenu, messagesContainerRef, mes
   if (messages.length === 0) {
     return (
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-        <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(255,255,255,.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 2px rgba(11,20,26,.08)' }}>
+        <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(255,255,255,.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 2px rgba(15, 23, 42,.08)' }}>
           <svg width="30" height="30" viewBox="0 0 24 24" fill="#8696a0"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.2L4 17.2V4h16v12z"/></svg>
         </div>
         <div style={{ fontSize: 13.5, fontWeight: 600, color: '#3b4a54' }}>No messages yet</div>

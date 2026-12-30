@@ -82,7 +82,7 @@ function formatTime(iso) {
 function emailStatusStyle(status) {
   const k = String(status || '').toLowerCase();
   if (k === 'new') return { color: '#1d4ed8', bg: '#e7efff' };
-  if (k === 'replied') return { color: '#0d9488', bg: '#ccfbf1' };
+  if (k === 'replied') return { color: '#0284c7', bg: '#ccfbf1' };
   if (k === 'contacted' || k === 'in progress') return { color: '#b45309', bg: '#fef3c7' };
   if (k === 'converted' || k === 'won') return { color: '#15803d', bg: '#dcfce7' };
   if (k === 'lost' || k === 'closed') return { color: '#be123c', bg: '#ffe4e6' };

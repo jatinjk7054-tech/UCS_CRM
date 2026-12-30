@@ -166,8 +166,9 @@ function findContactUrl(html, baseUrl) {
 }
 
 async function discoverViaGoogleMaps(job, onProgress) {
-  const geo = await geocodeCity(job.city, { state: job.state || '', district: job.district || '' }).catch(() => null);
-  const keyword = `${job.business_type} in ${job.city}`;
+  const place = cleanStr(job.city, 120) || cleanStr(job.district, 120) || cleanStr(job.state, 120) || 'India';
+  const geo = await geocodeCity(place, { state: job.state || '', district: job.district || '' }).catch(() => null);
+  const keyword = `${job.business_type} in ${place}`;
   const url = `https://www.google.com/maps/search/${encodeURIComponent(keyword)}${geo?.lat ? `/@${geo.lat},${geo.lon},13z` : ''}?hl=en&gl=in`;
   const browserHandle = await launchBrowser({ lang: 'en-IN', proxy: null });
   try {
@@ -556,7 +557,8 @@ async function setJobProgress(jobId, stage, progress) {
 }
 
 export async function createAiScrapeJob({ userId, userName, businessType, state, district, city, targetCount, folderId, geminiKeyId = null, useSystemGemini = false }) {
-  const keyword = [businessType, city].filter(Boolean).join(' in ');
+  const place = cleanStr(city, 120) || cleanStr(district, 120) || cleanStr(state, 120) || 'India';
+  const keyword = [businessType, place].filter(Boolean).join(' in ');
   const { rows } = await db._pool.query(
     `INSERT INTO ai_scrape_jobs
        (user_id, user_name, business_type, keyword, state, district, city, target_count, folder_id, status, stage, progress, gemini_key_id, use_system_gemini)
@@ -597,7 +599,8 @@ export async function runAiScrapeJob(jobId) {
     );
     const progress = { stage: 'searching', percent: 10, found: 0, fetched: 0, saved: 0, ai_used: false };
 
-    const keyword = `${job.business_type} in ${job.city}`;
+    const place = cleanStr(job.city, 120) || cleanStr(job.district, 120) || cleanStr(job.state, 120) || 'India';
+    const keyword = `${job.business_type} in ${place}`;
     const mapsResult = await discoverViaGoogleMaps(job, ({ places }) => {
       progress.found = Math.max(progress.found, places || 0);
       progress.percent = Math.min(35, 10 + Math.min(25, Math.round((places || 0) / 2)));

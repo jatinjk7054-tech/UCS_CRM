@@ -10,7 +10,7 @@ import DonorTabs from '../components/DonorTabs'
 // Soft accent palette cycled per NGO so each assignment card is instantly
 // recognizable even when a donor spans several NGOs.
 const NGO_TONES = [
-  { bg: '#E8EDE1', fg: '#44543a', dot: '#5B6B4E' },
+  { bg: '#eff6ff', fg: '#1e40af', dot: '#1d4ed8' },
   { bg: '#F6EAD0', fg: '#7a5a17', dot: '#C08A2E' },
   { bg: '#F4E4DA', fg: '#8a4626', dot: '#B5603A' },
   { bg: '#E3ECF3', fg: '#33566e', dot: '#48789b' },
@@ -108,7 +108,7 @@ const fieldVal = (d, key) => {
 
 const inputStyle = { width: '100%', padding: '7px 9px', borderRadius: 6, border: '1px solid var(--line)', fontSize: 13, color: 'var(--ink)', background: '#fff', boxSizing: 'border-box' }
 
-const filterSelectStyle = (has) => ({ padding: '7px 10px', borderRadius: 8, border: `1px solid ${has ? 'var(--sage)' : 'var(--line)'}`, fontSize: 12.5, background: has ? 'var(--sage-soft, #E8EDE1)' : '#fff', color: 'var(--ink)', minWidth: 150, maxWidth: 190, fontFamily: 'inherit' })
+const filterSelectStyle = (has) => ({ padding: '7px 10px', borderRadius: 8, border: `1px solid ${has ? 'var(--sage)' : 'var(--line)'}`, fontSize: 12.5, background: has ? 'var(--sage-soft, #eff6ff)' : '#fff', color: 'var(--ink)', minWidth: 150, maxWidth: 190, fontFamily: 'inherit' })
 
 // DND chooser: a donor can be assigned in several NGOs. Marking DND must name
 // the NGO it applies to, otherwise the other NGOs lose a perfectly good lead.
@@ -194,7 +194,7 @@ function MarkDndModal({ donor, assignments, onClose, onSaved }) {
                     style={{
                       display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer',
                       border: `1px solid ${active ? 'var(--sage)' : 'var(--line)'}`,
-                      background: active ? 'var(--sage-soft, #E8EDE1)' : '#fff',
+                      background: active ? 'var(--sage-soft, #eff6ff)' : '#fff',
                       borderRadius: 9, padding: '10px 12px',
                     }}
                   >
@@ -904,7 +904,7 @@ function SetStationModal({ donor, ngoOptions, onClose, onSaved }) {
         <div style={{ padding: '18px 22px 14px', borderBottom: '1px solid var(--line)', background: 'linear-gradient(180deg,#fafbf8, #fff)' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div style={{ width: 38, height: 38, borderRadius: 10, background: 'var(--sage-soft, #E8EDE1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#44543a', flexShrink: 0 }}>
+              <div style={{ width: 38, height: 38, borderRadius: 10, background: 'var(--sage-soft, #eff6ff)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1e40af', flexShrink: 0 }}>
                 <UserCog size={19} />
               </div>
               <div>
@@ -1009,7 +1009,7 @@ function SetStationModal({ donor, ngoOptions, onClose, onSaved }) {
                     </label>
                   </div>
                   {modified && (
-                    <div style={{ marginTop: 8, fontSize: 11, color: '#44543a', background: 'var(--sage-soft, #E8EDE1)', borderRadius: 6, padding: '5px 9px' }}>
+                    <div style={{ marginTop: 8, fontSize: 11, color: '#1e40af', background: 'var(--sage-soft, #eff6ff)', borderRadius: 6, padding: '5px 9px' }}>
                       On save → <strong>{agentNameOf(p.worker_id) || e.name}</strong> picks up this donor at <strong>{p.station}</strong>. Old assignment kept in history.
                     </div>
                   )}
@@ -1089,7 +1089,7 @@ function RemoveAssignmentModal({ donor, ngoOptions, onClose, onChanged }) {
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               {entries.map((a, i) => (
                 <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderBottom: i < entries.length - 1 ? '1px solid var(--line)' : 'none' }}>
-                  <div style={{ width: 26, height: 26, borderRadius: 13, background: 'var(--sage-soft, #E8EDE1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#44543a', flexShrink: 0, fontSize: 10, fontWeight: 700 }}>{String(a.name || '?').slice(0, 2).toUpperCase()}</div>
+                  <div style={{ width: 26, height: 26, borderRadius: 13, background: 'var(--sage-soft, #eff6ff)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1e40af', flexShrink: 0, fontSize: 10, fontWeight: 700 }}>{String(a.name || '?').slice(0, 2).toUpperCase()}</div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.name || '—'}</div>
                     <div style={{ fontSize: 11, color: 'var(--ink-soft)' }}>{a.station && String(a.station).trim() ? a.station : 'no station'}{a.ngo ? ` \u00B7 ${ngoName(a.ngo) || a.ngo}` : ''}</div>
@@ -1550,12 +1550,12 @@ export default function Donors() {
         .donor-sub { font-size: 11px; color: var(--ink-soft); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
         .donor-card-head .donor-info { flex: 1; min-width: 0; }
         .kebab { background: transparent; border: none; color: var(--ink-soft); padding: 5px; border-radius: 8px; cursor: pointer; flex-shrink: 0; margin: 0; }
-        .kebab:hover { background: var(--sage-soft, #E8EDE1); color: var(--sage); }
+        .kebab:hover { background: var(--sage-soft, #eff6ff); color: var(--sage); }
         .action-cell { text-align: center; vertical-align: middle; }
         .action-wrap { position: relative; display: inline-flex; }
         .row-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 80; min-width: 178px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 26px rgba(0,0,0,.12); padding: 5px; }
         .row-menu button { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: none; text-align: left; padding: 8px 10px; font-size: 12.5px; color: var(--ink); border-radius: 7px; cursor: pointer; }
-        .row-menu button:hover { background: var(--sage-soft, #E8EDE1); }
+        .row-menu button:hover { background: var(--sage-soft, #eff6ff); }
         .row-menu button.danger { color: #b91c1c; }
         .row-menu button.danger:hover { background: #fef2f2; }
         .menu-sep { height: 1px; background: var(--line); margin: 4px 6px; }
@@ -1569,7 +1569,7 @@ export default function Donors() {
         .assign-pill.dnd { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
         .assign-pill-dnd { color: #b91c1c; font-weight: 800; letter-spacing: .02em; }
         .assign-expand { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; background: none; border: none; color: var(--ink-soft); padding: 2px 4px; border-radius: 6px; cursor: pointer; }
-        .assign-expand:hover { background: var(--sage-soft, #E8EDE1); color: var(--sage); }
+        .assign-expand:hover { background: var(--sage-soft, #eff6ff); color: var(--sage); }
         .assign-label { font-size: 9.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 4px; }
         .donor-cards-list { display: flex; flex-direction: column; gap: 10px; }
         .donor-card { position: relative; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 12px 14px; box-shadow: 0 1px 3px rgba(30,41,59,.06); }

@@ -93,13 +93,13 @@ export default function EmailImport() {
   return (
     <div>
       <div className="stats-grid" style={{ marginBottom: 16 }}>
-        <div className="stat-card" style={{ gridColumn: '1 / -1', border: '2px solid #5B6B4E', background: 'linear-gradient(135deg, #5B6B4E08 0%, #5B6B4E18 100%)', padding: '18px 22px' }}>
-          <div className="stat-icon" style={{ background: '#5B6B4E20', color: '#5B6B4E', width: 48, height: 48, borderRadius: 14 }}>
+        <div className="stat-card" style={{ gridColumn: '1 / -1', border: '2px solid #1d4ed8', background: 'linear-gradient(135deg, #1d4ed808 0%, #1d4ed818 100%)', padding: '18px 22px' }}>
+          <div className="stat-icon" style={{ background: '#1d4ed820', color: '#1d4ed8', width: 48, height: 48, borderRadius: 14 }}>
             <SvgMail />
           </div>
           <div className="stat-info">
-            <div className="stat-num" style={{ fontSize: 22, fontWeight: 800, color: '#5B6B4E' }}>Email Import</div>
-            <div className="stat-lbl" style={{ fontSize: 13, fontWeight: 600, color: '#5B6B4E', opacity: 0.7 }}>
+            <div className="stat-num" style={{ fontSize: 22, fontWeight: 800, color: '#1d4ed8' }}>Email Import</div>
+            <div className="stat-lbl" style={{ fontSize: 13, fontWeight: 600, color: '#1d4ed8', opacity: 0.7 }}>
               Auto-import payment receipts from email into Bank Audit
             </div>
           </div>
@@ -175,7 +175,7 @@ export default function EmailImport() {
               style={{ fontSize: 12, padding: '4px 6px', borderRadius: 4, border: '1px solid var(--line)', width: 150 }} />
           </label>
           <button className="btn btn-sm" onClick={handleTriggerFromDate} disabled={importingFromDate || !fromDate}
-            style={{ background: '#5B6B4E', color: '#fff', border: 'none', display: 'flex', alignItems: 'center', gap: 4 }}>
+            style={{ background: '#1d4ed8', color: '#fff', border: 'none', display: 'flex', alignItems: 'center', gap: 4 }}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
             {importingFromDate ? 'Importing...' : 'Import from Date'}
           </button>

@@ -108,7 +108,7 @@ const T_PALETTE = [
   { color: '#a16207', bg: '#fef3c7', border: '#fcd34d' }, // 3
   { color: '#1d4ed8', bg: '#e0edff', border: '#a9c8f7' }, // 4
   { color: '#7c3aed', bg: '#f0e9fe', border: '#cbb6f5' }, // 5
-  { color: '#0f766e', bg: '#dcf7f1', border: '#a6e3d8' }, // 6
+  { color: '#0284c7', bg: '#dcf7f1', border: '#a6e3d8' }, // 6
   { color: '#be185d', bg: '#fde7f1', border: '#f6bcd9' }, // 7
   { color: '#3f6212', bg: '#eef7dc', border: '#c9e6a1' }, // 8
   { color: '#b45309', bg: '#fef0df', border: '#f3cfa0' }, // 9

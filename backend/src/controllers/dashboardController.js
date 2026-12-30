@@ -61,6 +61,195 @@ export const getSuperAdminDashboard = async (req, res) => {
   }
 };
 
+/* ── Super Admin top KPI strip (period + NGO aware) ────────────────────────
+   The four top cards used to mix all-time roll-ups from three separate
+   endpoints (/dashboard/super-admin, /accounts/collections, /fro/status), so
+   switching the timeframe or the NGO filter left them unchanged. They now come
+   from this single request scoped to the selected period and NGO. */
+const KPI_NGO_KEYS = ['bsct', 'aflf', 'mann'];
+const KPI_NGO_LABELS = { bsct: 'BSCT', aflf: 'AFLF', mann: 'MANN' };
+const KPI_NGO_MATCHERS = {
+  bsct: (name) => name.includes('bsct') || name.includes('sevak'),
+  aflf: (name) => name.includes('aflf') || name.includes('ashray'),
+  mann: (name) => name.includes('mann') || name.startsWith('man'),
+};
+
+function kpiRange(period) {
+  const valid = ['today', '7d', '30d', '90d', '1y', 'all'];
+  const p = valid.includes(period) ? period : 'all';
+  // IST calendar day — receipts and attendance dates are IST dates.
+  const istNow = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  const today = istNow.toISOString().slice(0, 10);
+  const shift = (n) => {
+    const d = new Date(`${today}T00:00:00.000Z`);
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  };
+  const days = p === 'today' ? 1 : p === '7d' ? 7 : p === '30d' ? 30 : p === '90d' ? 90 : p === '1y' ? 365 : null;
+  const from = days ? shift(-(days - 1)) : null;
+  return {
+    period: p,
+    today,
+    from,
+    fromStart: new Date(`${from || '1970-01-01'}T00:00:00+05:30`).toISOString(),
+    todayStart: new Date(`${today}T00:00:00+05:30`).toISOString(),
+    tomorrowStart: new Date(`${shift(1)}T00:00:00+05:30`).toISOString(),
+    monthStart: `${today.slice(0, 8)}01`,
+  };
+}
+
+async function buildSuperAdminKpi(period, ngo) {
+  const range = kpiRange(period);
+  const ngoKey = KPI_NGO_KEYS.includes(ngo) ? ngo : 'all';
+
+  const { data: ngoRows } = await db.from('ngos').select('id, name');
+  const ngos = ngoRows || [];
+  const matcher = KPI_NGO_MATCHERS[ngoKey];
+  const scopedNgos = matcher
+    ? ngos.filter(n => matcher(String(n.name || '').toLowerCase()))
+    : ngos;
+  const ngoIds = matcher ? scopedNgos.map(n => n.id) : null;
+  const projectId = ngoKey === 'all' ? null : ngoKey;
+
+  const [collRes, workRes, attRes, dataRes, callsRes, byNgoRes, payRes] = await Promise.all([
+    db._pool.query(
+      `SELECT
+         COALESCE(SUM(r.amount) FILTER (
+           WHERE ($1::date IS NULL OR r.receipt_date >= $1::date) AND r.receipt_date <= $2::date
+         ), 0)::float8 AS period_total,
+         COALESCE(SUM(r.amount) FILTER (WHERE r.receipt_date = $2::date), 0)::float8 AS today_total,
+         COALESCE(SUM(r.amount) FILTER (WHERE r.receipt_date >= $3::date AND r.receipt_date <= $2::date), 0)::float8 AS month_total
+       FROM receipts r
+       WHERE r.receipt_no IS NOT NULL
+         AND ($4::text IS NULL OR r.project_id = $4)`,
+      [range.from, range.today, range.monthStart, projectId]
+    ),
+    db._pool.query(
+      `SELECT count(*)::int AS total,
+              count(*) FILTER (WHERE w.is_active)::int AS active
+       FROM workers w
+       WHERE ($1::uuid[] IS NULL OR w.ngo_id = ANY($1::uuid[]))`,
+      [ngoIds]
+    ),
+    db._pool.query(
+      `SELECT
+         count(*) FILTER (WHERE a.status IN ('present','late'))::int AS punched,
+         count(*) FILTER (WHERE a.status IN ('present','late','absent'))::int AS marked,
+         count(DISTINCT a.worker_id) FILTER (WHERE a.status IN ('present','late'))::int AS punched_workers
+       FROM attendance a
+       JOIN workers w ON w.id = a.worker_id
+       WHERE a.date >= COALESCE($1::date, '1970-01-01'::date) AND a.date <= $2::date
+         AND ($3::uuid[] IS NULL OR w.ngo_id = ANY($3::uuid[]))`,
+      [range.from, range.today, ngoIds]
+    ),
+    db._pool.query(
+      `SELECT count(*) FILTER (WHERE fa.last_contacted_at >= $1::timestamptz)::int AS period_data,
+              count(*) FILTER (WHERE fa.last_contacted_at >= $2::timestamptz)::int AS today_data
+       FROM fro_assignments fa
+       WHERE fa.last_contacted_at IS NOT NULL
+         AND fa.last_contacted_at < $3::timestamptz
+         AND ($4::uuid[] IS NULL OR fa.ngo_id = ANY($4::uuid[]))`,
+      [range.fromStart, range.todayStart, range.tomorrowStart, ngoIds]
+    ),
+    db._pool.query(
+      `SELECT count(*) FILTER (WHERE l.created_at >= $1::timestamptz)::int AS period_calls,
+              count(*) FILTER (WHERE l.created_at >= $2::timestamptz)::int AS today_calls
+       FROM fro_donor_logs l
+       JOIN fro_assignments fa ON fa.id = l.assignment_id
+       WHERE l.created_at < $3::timestamptz
+         AND ($4::uuid[] IS NULL OR fa.ngo_id = ANY($4::uuid[]))`,
+      [range.fromStart, range.todayStart, range.tomorrowStart, ngoIds]
+    ),
+    db._pool.query(
+      `SELECT n.name, count(*)::int AS calls
+       FROM fro_donor_logs l
+       JOIN fro_assignments fa ON fa.id = l.assignment_id
+       JOIN ngos n ON n.id = fa.ngo_id
+       WHERE l.created_at >= $1::timestamptz AND l.created_at < $2::timestamptz
+       GROUP BY n.name`,
+      [range.fromStart, range.tomorrowStart]
+    ),
+    db._pool.query(
+      `SELECT COALESCE(SUM(t.salary), 0)::float8 AS salary, count(*)::int AS workers
+       FROM (
+         SELECT DISTINCT ON (sh.worker_id) sh.salary
+         FROM salary_history sh
+         JOIN workers w ON w.id = sh.worker_id
+         WHERE sh.to_month IS NULL
+           AND ($1::uuid[] IS NULL OR w.ngo_id = ANY($1::uuid[]))
+         ORDER BY sh.worker_id, sh.id DESC
+       ) t`,
+      [ngoIds]
+    ),
+  ]);
+
+  const coll = collRes.rows[0] || {};
+  const work = workRes.rows[0] || {};
+  const att = attRes.rows[0] || {};
+  const outreach = dataRes.rows[0] || {};
+  const calls = callsRes.rows[0] || {};
+  const pay = payRes.rows[0] || {};
+  const activeWorkers = Number(work.active) || 0;
+  // Share of the active workforce that punched in during the period (same
+  // definition the old "Punched in · 80% attendance" line used for today).
+  const attendancePct = activeWorkers > 0
+    ? Math.min(100, Math.round(((Number(att.punched_workers) || 0) / activeWorkers) * 100))
+    : 0;
+
+  const callsByKey = { bsct: 0, aflf: 0, mann: 0 };
+  for (const row of byNgoRes.rows || []) {
+    const lname = String(row.name || '').toLowerCase();
+    const key = KPI_NGO_KEYS.find(k => KPI_NGO_MATCHERS[k](lname));
+    if (key) callsByKey[key] += Number(row.calls) || 0;
+  }
+
+  const workersTotal = Number(work.total) || 0;
+  const payrollSalary = Number(pay.salary) || 0;
+
+  return {
+    period: range.period,
+    ngo: ngoKey,
+    ngo_count: matcher ? scopedNgos.length : ngos.length,
+    collections: {
+      period_total: Number(coll.period_total) || 0,
+      today_total: Number(coll.today_total) || 0,
+      month_total: Number(coll.month_total) || 0,
+    },
+    workforce: {
+      total: workersTotal,
+      active: Number(work.active) || 0,
+      punched_workers: Number(att.punched_workers) || 0,
+      attendance_pct: attendancePct,
+    },
+    outreach: {
+      data: Number(outreach.period_data) || 0,
+      data_today: Number(outreach.today_data) || 0,
+      calls: Number(calls.period_calls) || 0,
+      calls_today: Number(calls.today_calls) || 0,
+      by_ngo: KPI_NGO_KEYS.map(k => ({ key: k, label: KPI_NGO_LABELS[k], calls: callsByKey[k] })),
+    },
+    payroll: {
+      salary: payrollSalary,
+      workers: Number(pay.workers) || 0,
+      avg: workersTotal > 0 ? Math.round(payrollSalary / workersTotal) : 0,
+    },
+  };
+}
+
+export const getSuperAdminKpi = async (req, res) => {
+  try {
+    const period = String(req.query.period || 'all');
+    const ngo = String(req.query.ngo || 'all').toLowerCase();
+    // Not TTL-cached: these cards must reflect a save the moment the page
+    // re-fetches them (the queries are small indexed aggregates).
+    const payload = await buildSuperAdminKpi(period, ngo);
+    return res.json(payload);
+  } catch (err) {
+    console.error('getSuperAdminKpi failed:', err.message);
+    return res.status(500).json({ message: err.message });
+  }
+};
+
 async function buildSuperAdminDashboard(period) {
   try {
     const range = calcDateRange(period);

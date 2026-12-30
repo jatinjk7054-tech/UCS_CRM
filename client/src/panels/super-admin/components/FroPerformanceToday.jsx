@@ -1,7 +1,7 @@
 import { fmt, STATUS_META } from './froShared'
 
 const MINT = '#8CCDA4'
-const MINT_DEEP = '#2A6B45'
+const MINT_DEEP = '#1d4ed8'
 const MINT_DARK = '#1E4D3B'
 const MINT_LIGHT = '#EAF7EE'
 const GOLD = '#E0A73C'

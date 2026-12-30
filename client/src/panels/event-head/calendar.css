@@ -4,15 +4,15 @@
 
 .fc {
   --fc-border-color: var(--eh-line, #e6e0f4);
-  --fc-button-bg-color: var(--eh-primary, #2036bd);
-  --fc-button-border-color: var(--eh-primary, #2036bd);
+  --fc-button-bg-color: var(--eh-primary, #1d4ed8);
+  --fc-button-border-color: var(--eh-primary, #1d4ed8);
   --fc-button-hover-bg-color: var(--eh-primary-dark, #16279b);
   --fc-button-hover-border-color: var(--eh-primary-dark, #16279b);
   --fc-button-active-bg-color: var(--eh-secondary, #6b38d4);
   --fc-button-active-border-color: var(--eh-secondary, #6b38d4);
-  --fc-today-bg-color: rgba(32, 54, 189, 0.06);
-  --fc-event-bg-color: var(--eh-primary, #2036bd);
-  --fc-event-border-color: var(--eh-primary, #2036bd);
+  --fc-today-bg-color: rgba(29, 78, 216, 0.06);
+  --fc-event-bg-color: var(--eh-primary, #1d4ed8);
+  --fc-event-border-color: var(--eh-primary, #1d4ed8);
   --fc-event-text-color: #fff;
   --fc-neutral-bg-color: #f7f5fc;
   --fc-page-bg-color: #fff;
@@ -37,7 +37,7 @@
   border-radius: 8px;
   box-shadow: none;
 }
-.fc .fc-button:focus { box-shadow: 0 0 0 2px rgba(32,54,189,0.25); }
+.fc .fc-button:focus { box-shadow: 0 0 0 2px rgba(29, 78, 216,0.25); }
 .fc .fc-button-primary:not(:disabled):not(.fc-button-active):hover {
   background-color: var(--fc-button-hover-bg-color);
   border-color: var(--fc-button-hover-border-color);
@@ -65,7 +65,7 @@
   color: var(--eh-ink, #1a1a2e);
 }
 .fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
-  color: var(--eh-primary, #2036bd);
+  color: var(--eh-primary, #1d4ed8);
   font-weight: 800;
 }
 .fc .fc-day-other .fc-daygrid-day-number { color: var(--eh-ink-faint, #c4bcd8); }

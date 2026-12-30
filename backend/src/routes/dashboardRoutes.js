@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import { Router } from 'express';
 import {
   getSuperAdminDashboard,
+  getSuperAdminKpi,
   getSuperAdminAlerts,
   getHrDashboard,
   getAdminDashboard,
@@ -34,6 +35,7 @@ const froTelecaller = (req, res, next) => {
 };
 
 router.get('/super-admin', authenticateRole('super_admin'), getSuperAdminDashboard);
+router.get('/super-admin-kpi', authenticateRole('super_admin'), getSuperAdminKpi);
 router.get('/super-admin-alerts', authenticateRole('super_admin'), getSuperAdminAlerts);
 router.get('/admin', authenticateRole('admin'), getAdminDashboard);
 router.get('/hr', authenticateRole('hr'), getHrDashboard);

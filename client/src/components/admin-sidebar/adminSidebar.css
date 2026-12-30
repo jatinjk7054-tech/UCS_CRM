@@ -70,7 +70,7 @@
 
 /* Event Manager carries its own blue identity, so the rail follows it. */
 .panel-event-head {
-  --rail-accent: var(--eh-primary, #2036bd);
+  --rail-accent: var(--eh-primary, #1d4ed8);
 }
 
 
@@ -859,7 +859,7 @@
    skin so the active row and hover match the rest of the CRM. */
 
 .panel-dev .panel-side-aside {
-  --side-accent: #5B6B4E;
+  --side-accent: #1d4ed8;
   --side-bg: var(--card-bg);
   --side-ink: var(--ink);
   --side-muted: var(--ink-soft);
@@ -2661,8 +2661,8 @@
 }
 
 .dropdown-menu-fixed .dropdown-item.active {
-  background: color-mix(in srgb, #5b6b4e 11%, #fff);
-  color: #5b6b4e;
+  background: color-mix(in srgb, #1d4ed8 11%, #fff);
+  color: #1d4ed8;
   font-weight: 800;
 }
 
@@ -2710,8 +2710,8 @@
 }
 
 .dropdown-menu-fixed .dropdown-item.active .fro-dd-badge {
-  background: color-mix(in srgb, #5b6b4e 14%, #fff);
-  color: #5b6b4e;
+  background: color-mix(in srgb, #1d4ed8 14%, #fff);
+  color: #1d4ed8;
 }
 
 .panel-fro .fro-filter-action {

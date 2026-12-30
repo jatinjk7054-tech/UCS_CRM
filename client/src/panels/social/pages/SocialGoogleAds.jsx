@@ -378,18 +378,18 @@ export default function SocialGoogleAds() {
 
   const renderTrendChart = () => (
     <svg viewBox={`0 0 ${chart.W} ${chart.H}`} className="ga-svg-chart" role="img" aria-label="Performance trend chart" preserveAspectRatio="none">
-      <g stroke="#dce2d8" strokeWidth="1">
+      <g stroke="#e2e8f0" strokeWidth="1">
         {chart.ticks.map((t, i) => <line key={i} x1="42" y1={t.y} x2="880" y2={t.y} />)}
       </g>
-      <g fill="#6c7668" fontSize="11" fontFamily="DM Mono, monospace">
+      <g fill="#64748b" fontSize="11" fontFamily="DM Mono, monospace">
         {chart.ticks.map((t, i) => (
           <text key={i} x="4" y={t.y + 4}>{compact(t.v)}</text>
         ))}
       </g>
-      {chart.previous && <path d={chart.previous} fill="none" stroke="#8d9b86" strokeWidth="2" strokeDasharray="5 5" strokeLinecap="round" />}
-      {chart.area && <path d={chart.area} fill="#3e4f32" opacity="0.1" />}
-      {chart.line && <path d={chart.line} fill="none" stroke="#3e4f32" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />}
-      <g fill="#6c7668" fontSize="11" fontFamily="DM Mono, monospace">
+      {chart.previous && <path d={chart.previous} fill="none" stroke="#64748b" strokeWidth="2" strokeDasharray="5 5" strokeLinecap="round" />}
+      {chart.area && <path d={chart.area} fill="#1d4ed8" opacity="0.1" />}
+      {chart.line && <path d={chart.line} fill="none" stroke="#1d4ed8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />}
+      <g fill="#64748b" fontSize="11" fontFamily="DM Mono, monospace">
         {chart.xLabels.map((l, i) => <text key={i} x={l.x} y="214" textAnchor={i === 0 ? 'start' : i === chart.xLabels.length - 1 ? 'end' : 'middle'}>{l.label}</text>)}
       </g>
     </svg>

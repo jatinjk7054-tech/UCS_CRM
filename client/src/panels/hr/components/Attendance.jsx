@@ -870,8 +870,8 @@ export default function Attendance() {
                   <span>Attendance History</span>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                     <div className="view-toggle" style={{ display: 'inline-flex', border: '1px solid var(--line, #e5e7eb)', borderRadius: 6, overflow: 'hidden' }}>
-                      <button className={'seg' + (historyView === 'list' ? ' active' : '')} style={{ border: 'none', background: historyView === 'list' ? 'var(--sage, #0f766e)' : 'transparent', color: historyView === 'list' ? '#fff' : 'inherit', padding: '5px 12px', fontSize: 12, cursor: 'pointer' }} onClick={() => setHistoryView('list')}>List</button>
-                      <button className={'seg' + (historyView === 'detail' ? ' active' : '')} style={{ border: 'none', background: historyView === 'detail' ? 'var(--sage, #0f766e)' : 'transparent', color: historyView === 'detail' ? '#fff' : 'inherit', padding: '5px 12px', fontSize: 12, cursor: 'pointer' }} onClick={() => setHistoryView('detail')}>Detail</button>
+                      <button className={'seg' + (historyView === 'list' ? ' active' : '')} style={{ border: 'none', background: historyView === 'list' ? 'var(--sage, #0284c7)' : 'transparent', color: historyView === 'list' ? '#fff' : 'inherit', padding: '5px 12px', fontSize: 12, cursor: 'pointer' }} onClick={() => setHistoryView('list')}>List</button>
+                      <button className={'seg' + (historyView === 'detail' ? ' active' : '')} style={{ border: 'none', background: historyView === 'detail' ? 'var(--sage, #0284c7)' : 'transparent', color: historyView === 'detail' ? '#fff' : 'inherit', padding: '5px 12px', fontSize: 12, cursor: 'pointer' }} onClick={() => setHistoryView('detail')}>Detail</button>
                     </div>
                     {historyView === 'detail' && (
                       <button className="btn btn-sm btn-primary" onClick={handleExportDetailExcel}>Export Excel</button>

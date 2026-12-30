@@ -14,7 +14,7 @@ const STATUS_BG = {
   Cancelled: '#fef2f2', Postponed: '#fef3c7',
 }
 const CAT_COLORS = [
-  '#7B5EA7','#B5603A','#C08A2E','#4F6472','#5B6B4E','#88693D','#3485D4','#6B7280','#BE185D'
+  '#7B5EA7','#B5603A','#C08A2E','#4F6472','#1d4ed8','#88693D','#3485D4','#6B7280','#BE185D'
 ]
 
 function EventBadge({ type, value, size = 'sm' }) {

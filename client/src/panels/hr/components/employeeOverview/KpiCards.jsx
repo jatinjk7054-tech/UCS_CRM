@@ -26,7 +26,7 @@ function Card({ title, value, sub, tip, loading, error, link, linkLabel }) {
         <button
           type="button"
           onClick={link}
-          style={{ marginTop: 'auto', alignSelf: 'flex-start', background: 'none', border: 'none', padding: 0, fontSize: 11, fontWeight: 600, color: 'var(--sage, #5B6B4E)', cursor: 'pointer', fontFamily: 'inherit' }}
+          style={{ marginTop: 'auto', alignSelf: 'flex-start', background: 'none', border: 'none', padding: 0, fontSize: 11, fontWeight: 600, color: 'var(--sage, #1d4ed8)', cursor: 'pointer', fontFamily: 'inherit' }}
         >
           {linkLabel || 'View details →'}
         </button>

@@ -200,7 +200,7 @@ function BlockPreview({ block, onUpdate, onEditingChange, onEditorFocus }) {
               display: 'inline-block',
               padding: '8px 18px',
               borderRadius: Number(block.radius ?? 8),
-              background: block.backgroundColor || '#0f766e',
+              background: block.backgroundColor || '#0284c7',
               color: block.textColor || '#fff',
               fontSize: 12,
               fontWeight: 700,

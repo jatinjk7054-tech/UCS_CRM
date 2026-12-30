@@ -304,7 +304,9 @@ app.use(express.json({
 // background. Cuts perceived "loading" across every panel without touching
 // individual controllers. Mutations (POST/PUT/DELETE) are never cached.
 // Real-time-ish paths are excluded so live data stays fresh.
-const NO_CACHE_PATHS = ['/api/chat', '/api/notifications', '/api/whatsapp', '/api/openwa', '/api/tickets', '/api/fro'];
+// Attendance and the super-admin dashboard are edited inline and re-fetched
+// immediately after saving, so they must never be served from the HTTP cache.
+const NO_CACHE_PATHS = ['/api/chat', '/api/notifications', '/api/whatsapp', '/api/openwa', '/api/tickets', '/api/fro', '/api/attendance', '/api/dashboard/super-admin'];
 app.use((req, res, next) => {
   if (req.method !== 'GET' || !req.path.startsWith('/api/')) return next();
   if (NO_CACHE_PATHS.some(p => req.path.startsWith(p))) return next();

@@ -190,7 +190,7 @@ export default function NgoAttendance() {
                     <td style={{ padding: '8px 10px', borderBottom: '1px solid var(--line, #e5e7eb)', fontWeight: 500 }}>
                       <span
                         onClick={() => setSelectedWorker({ id: r.worker_id, name: r.workers?.name })}
-                        style={{ cursor: 'pointer', textDecoration: 'underline dotted', textUnderlineOffset: 2, color: 'var(--sage, #5B6B4E)' }}>
+                        style={{ cursor: 'pointer', textDecoration: 'underline dotted', textUnderlineOffset: 2, color: 'var(--sage, #1d4ed8)' }}>
                         {r.workers?.name || 'Unknown'}
                       </span>
                     </td>

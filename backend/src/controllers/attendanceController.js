@@ -539,6 +539,57 @@ export const updateAttendanceRecord = async (req, res) => {
   }
 };
 
+// Lightweight dashboard feed: only date + status for the previous month,
+// current month and last 7 days. The full /attendance/all payload is ~7 MB of
+// rows + worker embeddings, which made the HR Overview wait seconds to paint.
+export const getAttendanceOverview = async (req, res) => {
+  try {
+    const IST_OFFSET = 5.5 * 60 * 60 * 1000;
+    const ist = new Date(Date.now() + IST_OFFSET);
+    const today = ist.toISOString().slice(0, 10);
+    const y = ist.getUTCFullYear();
+    const m = ist.getUTCMonth();
+    const prevFirst = new Date(Date.UTC(y, m - 1, 1)).toISOString().slice(0, 10);
+    const weekStart = new Date(Date.UTC(y, m, ist.getUTCDate() - 6)).toISOString().slice(0, 10);
+    const from = prevFirst < weekStart ? prevFirst : weekStart;
+    const { rows } = await db._pool.query(
+      `SELECT date::text AS date, status FROM attendance WHERE date >= $1::date AND date <= $2::date`,
+      [from, today]
+    );
+    return res.json(rows);
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+// Lightweight attendance range feed for the HR Attendance command page.
+// Returns only the columns the punch log / history tables show (with the
+// worker's name, department and NGO), avoiding the multi-MB /attendance/all
+// payload of full rows + signed selfie URLs.
+export const getAttendanceHrRange = async (req, res) => {
+  try {
+    const IST_OFFSET = 5.5 * 60 * 60 * 1000;
+    const today = new Date(Date.now() + IST_OFFSET).toISOString().slice(0, 10);
+    const from = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.from || '')) ? req.query.from : today;
+    const to = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.to || '')) ? req.query.to : today;
+    const { rows } = await db._pool.query(
+      `SELECT a.id, a.worker_id, a.date::text AS date, a.status, a.punch_in_time, a.punch_out_time,
+              a.late_minutes, a.punch_method,
+              (a.punch_in_selfie_url IS NOT NULL OR a.punch_out_selfie_url IS NOT NULL) AS has_selfie,
+              w.name AS worker_name, w.login_id, w.department, w.ngo_id,
+              w.shift_start_time, w.shift_end_time
+       FROM attendance a
+       LEFT JOIN workers w ON w.id = a.worker_id
+       WHERE a.date >= $1::date AND a.date <= $2::date
+       ORDER BY a.date DESC, a.punch_in_time ASC NULLS LAST`,
+      [from, to]
+    );
+    return res.json(rows);
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
 export const listAll = async (req, res) => {
   try {
     let records = await getAllAttendance();

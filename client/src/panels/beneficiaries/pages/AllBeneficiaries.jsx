@@ -198,7 +198,7 @@ export default function AllBeneficiaries() {
           <button
             onClick={handleExport}
             disabled={exporting}
-            style={{ ...styles.btn, background: '#0f766e', color: '#fff', opacity: exporting ? 0.6 : 1 }}
+            style={{ ...styles.btn, background: '#0284c7', color: '#fff', opacity: exporting ? 0.6 : 1 }}
           >
             {exporting ? 'Exporting...' : 'Export Excel'}
           </button>

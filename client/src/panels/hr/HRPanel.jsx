@@ -1,27 +1,28 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { Routes, Route, NavLink, useNavigate, useLocation, useParams, Navigate } from 'react-router-dom'
+import { Routes, Route, NavLink, useNavigate, useLocation, useParams, useSearchParams, Navigate } from 'react-router-dom'
 import { useUcs } from '../../store'
 import { useHR } from './store'
 import { Bell } from './icons'
-import { LayoutDashboard, Users, Clock, Palmtree, FileText, Library, Briefcase, BookOpenCheck, Ticket, MessageCircle } from 'lucide-react'
+import { LayoutDashboard, Users, Clock, Palmtree, FileText, Library, Briefcase, BookOpenCheck, Ticket, MessageCircle, LogOut, ClipboardList } from 'lucide-react'
+import '../social/socialSidebar.css'
+import './hrSidebar.css'
 import { themes, applyTheme } from './theme'
-import SettingsDrawer from '../../components/SettingsDrawer'
 import NotificationDrawer from '../../components/NotificationDrawer'
 import { api } from '../../api/auth'
 import { requestNotifPermission, showDesktopNotification } from '../../utils/desktopNotif'
 import { useRealtime } from '../../hooks/useRealtime'
 import Overview from './components/Overview'
-import Workers from './components/Workers'
+import HrVolunteersPage from './components/HrVolunteersPage'
 import EmployeeDetail from './components/EmployeeDetail'
+import HrEmployeeProfile from './components/HrEmployeeProfile'
 import Offboarding from './components/Offboarding'
-import Attendance from './components/Attendance'
-import Leaves from './components/Leaves'
-import LettersForms from './components/LettersForms'
-import Recruiters from './components/Recruiters'
-import Tickets from './components/Tickets'
-import Quizzes from './components/Quizzes'
-import SettingsPage from './components/Settings'
-import ChangeSalaryAccessCode from './components/ChangeSalaryAccessCode'
+import HrAttendancePage from './components/HrAttendancePage'
+import HrLeavesPage from './components/HrLeavesPage'
+import HrLettersFormsPage from './components/HrLettersFormsPage'
+import HrFormsPage from './components/HrFormsPage'
+import HrRecruitersPage from './components/HrRecruitersPage'
+import HrTicketsPage from './components/HrTicketsPage'
+import HrQuizzesPage from './components/HrQuizzesPage'
 import { fetchTicketCount } from './store'
 import ToastContainer from '../../components/Toast'
 import SpecialIncentive from '../../components/SpecialIncentive'
@@ -29,17 +30,17 @@ import LeadChampionCelebration from '../../components/LeadChampionCelebration'
 import NoticePopup from '../../components/NoticePopup'
 import ChatWorkspace from '../../components/chat/ChatWorkspace'
 import ChatNavBadge from '../../components/chat/ChatNavBadge'
-import SidebarFooter from '../../components/admin-sidebar/SidebarFooter'
-import SevakPanel from '../sevak-library/SevakPanel'
+import HrLibraryPage from '../sevak-library/HrLibraryPage'
 import SuperAdminTicketSection from '../../components/SuperAdminTicketSection'
-import StationWhatsApp from '../fro/pages/StationWhatsApp'
+import HrWhatsAppPage from './components/HrWhatsAppPage'
 
 const NAV = [
   { id:'overview',   path:'/hr/overview',   label:'Overview',    icon:LayoutDashboard, eyebrow:'Dashboard',   sub:'Your team at a glance' },
   { id:'employees',  path:'/hr/employees',   label:'Volunteers',  icon:Users,   eyebrow:'People',      sub:'Add and manage volunteers' },
   { id:'attendance', path:'/hr/attendance',  label:'Attendance',  icon:Clock,   eyebrow:'Daily',       sub:'Mark who is in today' },
   { id:'leaves',     path:'/hr/leaves',      label:'Leaves',      icon:Palmtree, eyebrow:'Time off',    sub:'Requests and approvals' },
-  { id:'letters',    path:'/hr/letters',     label:'Letters & Forms', icon:FileText, eyebrow:'Documents',   sub:'Letters and volunteer onboarding forms' },
+  { id:'letters',    path:'/hr/letters',     label:'Letters',     icon:FileText, eyebrow:'Documents',   sub:'NGO letters and volunteer WhatsApp messages' },
+  { id:'hr-forms',   path:'/hr/hr-forms',    label:'HR Forms',    icon:ClipboardList, eyebrow:'Documents', sub:'Volunteer joining forms directory' },
   { id:'library',    path:'/hr/library',     label:'Library',     icon:Library,     eyebrow:'Sevak', sub:'Sevak Library memberships' },
   { id:'recruiters', path:'/hr/recruiters',  label:'Recruiters',  icon:Briefcase,   eyebrow:'Pipeline',    sub:'Track leads and hires' },
   { id:'quizzes',    path:'/hr/quizzes',     label:'Quizzes',     icon:BookOpenCheck, eyebrow:'Recruitment',  sub:'AI-marked candidate quiz results' },
@@ -48,40 +49,116 @@ const NAV = [
   { id:'whatsapp',   path:'/hr/whatsapp',    label:'WhatsApp',  icon:MessageCircle, eyebrow:'Inbox', sub:'Assigned WhatsApp numbers' },
 ]
 
-const hrSettingsViews = [
-  { key: 'salary-access-code', label: 'Change Salary Access Code', width: 380,
-    icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>,
-    content: <ChangeSalaryAccessCode /> },
-]
-
-function Sidebar({ open, onClose, onOpenSettings }) {
+function Sidebar({ open, onClose }) {
   const location = useLocation()
+  const { user, logout } = useUcs()
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false)
+  const accountRef = useRef(null)
+
+  useEffect(() => {
+    if (!accountMenuOpen) return undefined
+    const onDown = (event) => {
+      if (accountRef.current && !accountRef.current.contains(event.target)) setAccountMenuOpen(false)
+    }
+    const onKey = (event) => { if (event.key === 'Escape') setAccountMenuOpen(false) }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [accountMenuOpen])
+
+  const isItemActive = (n) => (
+    location.pathname === n.path
+    || location.pathname.startsWith(n.path + '/')
+    || (n.id === 'employees' && location.pathname.startsWith('/hr/employees/'))
+  )
+
+  const displayName = String(user?.name || 'HR User').trim()
+  const firstName = displayName.split(/\s+/)[0]
+  const initials = displayName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase()
+  const rawRole = String(user?.role || 'hr')
+  const roleLabel = rawRole.toLowerCase() === 'hr' ? 'HR' : rawRole.replace(/_/g, ' ').replace(/\b\w/g, m => m.toUpperCase())
 
   return (
     <>
       {open && <div className="sidebar-overlay" onClick={onClose} />}
-      <aside className={`sidebar rail-pinned${open ? ' open' : ''}`}>
-        <div className="sb-header">
-          <div className="sb-mark">HR</div>
-          <div className="sb-brand"><h1>UCS</h1><span>HR Panel</span></div>
+      <aside className={`social-sidebar-shell hr-social-sidebar${open ? ' open' : ''}`} aria-label="HR Navigation">
+        <div className="social-sidebar">
+          <div className="ss-brand-row">
+            <div className="ss-brand-left">
+              <div className="ss-brand-mark">HR</div>
+              <div>
+                <div className="ss-brand-title">UCS</div>
+                <div className="ss-brand-sub">HR Panel</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="ss-nav-scroll">
+            <nav className="ss-nav-section" aria-label="HR">
+              <div className="ss-section-label">HR &amp; Operations</div>
+              {NAV.map((n) => {
+                const Icon = n.icon
+                const active = isItemActive(n)
+                return (
+                  <NavLink
+                    key={n.id}
+                    to={n.path}
+                    onClick={() => { setAccountMenuOpen(false); onClose?.() }}
+                    className={`ss-nav-item${active ? ' is-active' : ''}`}
+                    title={n.label}
+                  >
+                    <span className="ss-nav-item-left">
+                      <span className="ss-nav-icon"><Icon size={17} strokeWidth={1.8} /></span>
+                      <span className="ss-nav-item-label">{n.label}</span>
+                    </span>
+                    {n.id === 'chat' && <ChatNavBadge quiet />}
+                  </NavLink>
+                )
+              })}
+            </nav>
+          </div>
+
+          <div className="ss-divider" />
+
+          <div className="ss-account-wrap" ref={accountRef}>
+            {accountMenuOpen && (
+              <div className="ss-account-menu" role="menu" aria-label="Account menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="ss-account-menu-item is-danger"
+                  onClick={() => { setAccountMenuOpen(false); onClose?.(); logout() }}
+                >
+                  <LogOut size={14} />
+                  <span>Log out</span>
+                </button>
+              </div>
+            )}
+            <button
+              type="button"
+              className="ss-account-card"
+              title="Account menu"
+              aria-label="Open account menu"
+              aria-haspopup="menu"
+              aria-expanded={accountMenuOpen}
+              onClick={() => setAccountMenuOpen(o => !o)}
+            >
+              <div className="ss-account-left">
+                <div className="ss-account-avatar">{initials || '?'}</div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="ss-account-name">{firstName}</div>
+                  <div className="ss-account-role">{roleLabel} · Online</div>
+                </div>
+              </div>
+              <svg className="ss-account-gear" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: accountMenuOpen ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}>
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+          </div>
         </div>
-        <nav className="sidebar-nav" aria-label="HR navigation">
-          {NAV.map((n) => {
-            const Icon = n.icon
-            const active = location.pathname === n.path || (n.id === 'employees' && location.pathname.startsWith('/hr/employees/'))
-            return (
-              <NavLink key={n.id} to={n.path} className={`snav-item${active ? ' active' : ''}`}
-                onClick={() => onClose?.()}>
-                <span className="ico"><Icon size={18} /></span>
-                <span className="sb-item-body">
-                  <span className="sb-item-label">{n.label}</span>
-                  {n.id === 'chat' && <ChatNavBadge quiet />}
-                </span>
-              </NavLink>
-            )
-          })}
-        </nav>
-        <SidebarFooter onSettings={onOpenSettings} onNavigate={onClose} />
       </aside>
     </>
   )
@@ -92,8 +169,6 @@ function HRPageShell({ children }) {
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [showMenu, setShowMenu] = useState(false)
-  const [showSettings, setShowSettings] = useState(false)
-  const [themeName, setThemeName] = useState(() => localStorage.getItem('hr_theme') || 'sky')
   const [ticketCount, setTicketCount] = useState(0)
   const isSuperAdmin = user?.role === 'super_admin'
   const [allNotifs, setAllNotifs] = useState([])
@@ -126,7 +201,7 @@ function HRPageShell({ children }) {
     requestNotifPermission();
   }, [user?.id]);
 
-  useEffect(() => { if (themes[themeName]) applyTheme(themes[themeName], '.panel-hr'); localStorage.setItem('hr_theme', themeName) }, [themeName])
+  useEffect(() => { if (themes.sky) applyTheme(themes.sky, '.panel-hr') }, [])
 
   const reloadTicketCount = useCallback(() => {
     fetchTicketCount().then(r => setTicketCount(r?.count ?? 0)).catch((e) => { console.error('Error:', e.message); })
@@ -158,7 +233,7 @@ function HRPageShell({ children }) {
       <SpecialIncentive />
       <LeadChampionCelebration />
       <NoticePopup />
-      {!isSuperAdmin && <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} onOpenSettings={() => { setMenuOpen(false); setShowSettings(true) }} />}
+      {!isSuperAdmin && <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />}
       <div className="main">
         <div className="mobile-top">
           <button className="hamburger" onClick={() => setMenuOpen(true)}><span /><span /><span /></button>
@@ -186,11 +261,6 @@ function HRPageShell({ children }) {
                   <div style={{fontSize:11, color:'var(--ink-soft)'}}>{userRole}</div>
                 </div>
                 <div className="user-menu-divider" />
-                <div className="user-menu-item" onClick={() => { setShowMenu(false); setShowSettings(true); }} style={{cursor:'pointer'}}>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.32 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                  Settings
-                </div>
-                <div className="user-menu-divider" />
                 <button className="user-menu-item" onClick={() => { setShowMenu(false); logout() }}>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                   Sign out
@@ -206,14 +276,6 @@ function HRPageShell({ children }) {
           sections={drawerSections}
           onItemClick={() => setDrawerOpen(false)}
         />
-        <SettingsDrawer
-          open={showSettings}
-          onClose={() => setShowSettings(false)}
-          themes={themes}
-          themeName={themeName}
-          onThemeChange={(key) => setThemeName(key)}
-          views={hrSettingsViews}
-        />
         <div className="content-body" style={{ marginRight: drawerOpen ? 320 : 0, transition: 'margin-right .25s ease' }}>
           {children}
         </div>
@@ -225,12 +287,23 @@ function HRPageShell({ children }) {
 function EmployeeDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  return <EmployeeDetail worker={{ id }} onBack={() => navigate('/hr/employees')} onOffboard={() => navigate(`/hr/employees/${id}/offboard`)} />
+  const [params] = useSearchParams()
+  if (params.get('view') === 'full') {
+    return <EmployeeDetail worker={{ id }} onBack={() => navigate('/hr/employees')} onOffboard={() => navigate(`/hr/employees/${id}/offboard`)} />
+  }
+  return (
+    <HrEmployeeProfile
+      workerId={id}
+      onBack={() => navigate('/hr/employees')}
+      onOpenFull={() => navigate(`/hr/employees/${id}?view=full`)}
+      onOffboard={() => navigate(`/hr/employees/${id}/offboard`)}
+    />
+  )
 }
 
 function EmployeeListPage() {
   const navigate = useNavigate()
-  return <Workers onSelect={(w) => navigate(`/hr/employees/${w.id}`)} onOffboard={(w) => navigate(`/hr/employees/${w.id}/offboard`)} />
+  return <HrVolunteersPage onSelect={(w) => navigate(`/hr/employees/${w.id}`)} onOffboard={(w) => navigate(`/hr/employees/${w.id}/offboard`)} />
 }
 
 function OffboardPage() {
@@ -249,11 +322,6 @@ function OffboardPage() {
   return <Offboarding worker={worker} onBack={() => navigate('/hr/employees')} />
 }
 
-function SettingsRoute() {
-  const navigate = useNavigate()
-  return <SettingsPage onClose={() => navigate('/hr/overview')} />
-}
-
 export default function HRPanel() {
   return (
     <HRPageShell>
@@ -263,18 +331,17 @@ export default function HRPanel() {
         <Route path="employees" element={<EmployeeListPage />} />
         <Route path="employees/:id" element={<EmployeeDetailPage />} />
         <Route path="employees/:id/offboard" element={<OffboardPage />} />
-        <Route path="attendance" element={<Attendance />} />
-        <Route path="leaves" element={<Leaves />} />
-        <Route path="letters" element={<LettersForms />} />
-        <Route path="hr-forms" element={<Navigate to="/hr/letters" replace />} />
-        <Route path="recruiters" element={<Recruiters />} />
-        <Route path="quizzes" element={<Quizzes />} />
-        <Route path="tickets" element={<Tickets />} />
+        <Route path="attendance" element={<HrAttendancePage />} />
+        <Route path="leaves" element={<HrLeavesPage />} />
+        <Route path="letters" element={<HrLettersFormsPage />} />
+        <Route path="hr-forms" element={<HrFormsPage />} />
+        <Route path="recruiters" element={<HrRecruitersPage />} />
+        <Route path="quizzes" element={<HrQuizzesPage />} />
+        <Route path="tickets" element={<HrTicketsPage />} />
         <Route path="to-super-admin" element={<SuperAdminTicketSection panel="hr" />} />
         <Route path="chat" element={<ChatWorkspace />} />
-        <Route path="whatsapp" element={<StationWhatsApp />} />
-        <Route path="library" element={<SevakPanel />} />
-        <Route path="settings" element={<SettingsRoute />} />
+        <Route path="whatsapp" element={<HrWhatsAppPage />} />
+        <Route path="library" element={<HrLibraryPage />} />
         <Route path="*" element={<Navigate to="overview" replace />} />
       </Routes>
     </HRPageShell>

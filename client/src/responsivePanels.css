@@ -1,0 +1,142 @@
+/* ==========================================================================
+   Shared responsive polish for the Super Admin, HR and Digital/Social panels.
+   Fluid font sizes live next to each rule in the panel stylesheets; this file
+   handles the shared shell chrome, spacing and safety nets so pages hold up on
+   compact laptops (1280–1440), desktops (1600+) and mobile.
+   ========================================================================== */
+
+.panel-sa,
+.panel-hr,
+.panel-dev {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Never let media or long unbroken strings blow out a narrow layout. */
+.panel-sa img,
+.panel-hr img,
+.panel-dev img,
+.panel-sa video,
+.panel-hr video,
+.panel-dev video {
+  max-width: 100%;
+  height: auto;
+}
+.panel-sa pre,
+.panel-hr pre,
+.panel-dev pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Shell titles scale with the viewport instead of sitting at one fixed px. */
+.panel-sa .topbar h2 {
+  font-size: clamp(15px, 12px + 0.35vw, 18px);
+}
+.panel-hr .topbar h2 {
+  font-size: clamp(17px, 13px + 0.45vw, 22px);
+}
+
+/* Table wrappers that follow the common *table-wrap / *table-scroll naming
+   convention become horizontally scrollable on narrow screens. */
+.panel-sa [class*="table-wrap"],
+.panel-hr [class*="table-wrap"],
+.panel-dev [class*="table-wrap"],
+.panel-sa [class*="table-scroll"],
+.panel-hr [class*="table-scroll"],
+.panel-dev [class*="table-scroll"],
+.panel-sa [class*="tableWrap"],
+.panel-hr [class*="tableWrap"],
+.panel-dev [class*="tableWrap"] {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Compact laptops: tighten shell chrome so content keeps its breathing room. */
+@media (max-width: 1366px) {
+  .panel-sa .topbar {
+    padding: 10px 18px;
+  }
+  .panel-sa .topbar-workers {
+    min-height: 58px;
+    padding: 0 16px;
+  }
+  .panel-sa .content-body {
+    padding: 18px;
+  }
+  .panel-hr .topbar {
+    height: 60px;
+    padding: 0 18px;
+  }
+  .panel-hr .content-body {
+    padding: 16px 18px 44px;
+  }
+  .panel-dev .social-main-scroll:not(.is-chat) {
+    padding: 14px;
+  }
+}
+
+/* Tablets / small laptops: prefer a slightly denser shell chrome. */
+@media (max-width: 1024px) {
+  .panel-sa .content-body {
+    padding: 14px 16px 36px;
+  }
+  .panel-hr .content-body {
+    padding: 14px 16px 36px;
+  }
+  .panel-dev .social-main-scroll:not(.is-chat) {
+    padding: 12px;
+  }
+}
+
+/* Mobile: compact but tap-friendly spacing. */
+@media (max-width: 820px) {
+  .panel-sa .content-body {
+    padding: 12px 12px 32px;
+  }
+  .panel-hr .content-body {
+    padding: 12px 12px 32px;
+  }
+  .panel-sa .topbar {
+    padding: 8px 12px;
+  }
+  .panel-hr .topbar {
+    height: 54px;
+    padding: 0 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .panel-sa img,
+  .panel-hr img,
+  .panel-dev img {
+    border-radius: 8px;
+  }
+  .panel-dev .social-main-scroll:not(.is-chat) {
+    padding: 10px;
+  }
+}
+
+/* Inputs on small touch screens stay readable (16px avoids iOS focus zoom). */
+@media (max-width: 640px) {
+  .panel-sa input:not([type="checkbox"]):not([type="radio"]),
+  .panel-hr input:not([type="checkbox"]):not([type="radio"]),
+  .panel-dev input:not([type="checkbox"]):not([type="radio"]),
+  .panel-sa select,
+  .panel-hr select,
+  .panel-dev select,
+  .panel-sa textarea,
+  .panel-hr textarea,
+  .panel-dev textarea {
+    font-size: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-sa *,
+  .panel-hr *,
+  .panel-dev * {
+    scroll-behavior: auto;
+  }
+}

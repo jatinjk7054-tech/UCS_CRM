@@ -460,6 +460,11 @@ async function loadGroupedRows(range) {
   return { templateRows: templateResult.rows || [], directRows: directResult.rows || [] };
 }
 
+export async function loadSocialRoster() {
+  const rows = await loadRosterRows();
+  return buildRoster(rows.workerRows, rows.userRows);
+}
+
 export async function loadWhatsAppEmployeeReport(range, { now = new Date() } = {}) {
   const [rosterRows, groupedRows] = await Promise.all([loadRosterRows(), loadGroupedRows(range)]);
   const roster = buildRoster(rosterRows.workerRows, rosterRows.userRows);

@@ -136,7 +136,7 @@ export default function LocationSelect({
           padding: '8px 10px', fontSize: 14, fontFamily: 'inherit',
           color: value ? 'var(--eh-ink,#0f1128)' : 'var(--eh-ink-soft,#6a6f8f)',
           background: disabled ? 'rgba(0,0,0,.03)' : '#fff',
-          border: `1px solid ${open ? 'var(--eh-primary,#2036bd)' : 'var(--eh-line,#e8e6f2)'}`,
+          border: `1px solid ${open ? 'var(--eh-primary,#1d4ed8)' : 'var(--eh-line,#e8e6f2)'}`,
           borderRadius: 8, cursor: disabled ? 'not-allowed' : 'pointer',
           boxShadow: open ? '0 0 0 3px var(--eh-primary-soft,#e8ecfb)' : 'none',
         }}
@@ -204,7 +204,7 @@ export default function LocationSelect({
                       style={{
                         padding: '6px 10px', fontSize: 13, cursor: 'pointer',
                         background: isActive ? 'var(--eh-primary-soft,#e8ecfb)' : 'transparent',
-                        color: entry.create ? 'var(--eh-primary,#2036bd)' : 'var(--eh-ink,#0f1128)',
+                        color: entry.create ? 'var(--eh-primary,#1d4ed8)' : 'var(--eh-ink,#0f1128)',
                         fontWeight: !entry.create && value === entry.option ? 700 : entry.create ? 600 : 400,
                       }}
                     >{entry.create ? createLabel(entry.option) : entry.option}</div>

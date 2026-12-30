@@ -10,9 +10,9 @@ const CATEGORY_STYLE = {
   OTP: { label: 'OTP', bg: '#fffbeb', color: '#b45309', border: '#fde68a' },
   ACCOUNT_UPDATE: { label: 'Account update', bg: '#ecfdf5', color: '#047857', border: '#a7f3d0' },
   ALERT_UPDATE: { label: 'Alert / update', bg: '#fef2f2', color: '#b91c1c', border: '#fecaca' },
-  APPOINTMENT_UPDATE: { label: 'Appointment update', bg: '#f0f9ff', color: '#0369a1', border: '#bae6fd' },
+  APPOINTMENT_UPDATE: { label: 'Appointment update', bg: '#f0f9ff', color: '#0284c7', border: '#bae6fd' },
   PERSONAL_FINANCE_UPDATE: { label: 'Personal finance update', bg: '#fafaf9', color: '#44403c', border: '#e7e5e4' },
-  TRANSPORTATION_UPDATE: { label: 'Transportation update', bg: '#f0fdfa', color: '#0f766e', border: '#99f6e4' },
+  TRANSPORTATION_UPDATE: { label: 'Transportation update', bg: '#f0fdfa', color: '#0284c7', border: '#99f6e4' },
   ISSUE_RESOLUTION: { label: 'Issue resolution', bg: '#fefce8', color: '#a16207', border: '#fef08a' },
 }
 

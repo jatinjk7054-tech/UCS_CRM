@@ -102,7 +102,7 @@ export default function BankStatementImport() {
             </div>
             <div>
               <span style={{ fontSize: 13, fontWeight: 600, color: '#374151' }}>Source:</span>
-              <span className="pill" style={{ marginLeft: 6, background: '#5B6B4E20', color: '#5B6B4E' }}>{preview.source_name}</span>
+              <span className="pill" style={{ marginLeft: 6, background: '#1d4ed820', color: '#1d4ed8' }}>{preview.source_name}</span>
             </div>
             <div style={{ fontSize: 13, color: '#6b7280' }}>{preview.parsed_rows} of {preview.total_rows} rows parsed</div>
             {preview.error_rows > 0 && (

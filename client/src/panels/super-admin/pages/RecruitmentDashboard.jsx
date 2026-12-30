@@ -81,7 +81,7 @@ export default function RecruitmentDashboard({ date, recReports = [] }) {
     if (!summary) return []
     const todayLeads = (perf?.recruiterStats || []).reduce((s, r) => s + (Number(r.todayLeads) || 0), 0)
     return [
-      { label: 'Active Recruiters', value: summary.activeRecruiters ?? summary.totalRecruiters ?? '—', accent: '#5B6B4E' },
+      { label: 'Active Recruiters', value: summary.activeRecruiters ?? summary.totalRecruiters ?? '—', accent: '#1d4ed8' },
       { label: 'Total Leads', value: summary.totalLeads ?? '—', accent: '#22c55e' },
       { label: "Today's Leads", value: todayLeads, accent: '#22c55e' },
       { label: 'Scheduled', value: summary.totalScheduled ?? '—' },
@@ -90,7 +90,7 @@ export default function RecruitmentDashboard({ date, recReports = [] }) {
       { label: 'Rejected', value: summary.totalRejected ?? '—', accent: '#ef4444' },
       { label: 'Pending', value: summary.totalPending ?? '—', accent: '#f59e0b' },
       { label: 'Follow-Up Due', value: summary.totalFollowUp ?? '—', accent: '#f97316' },
-      { label: 'Conversion Rate', value: summary.overallConversionRate != null ? `${summary.overallConversionRate}%` : '—', accent: '#5B6B4E' },
+      { label: 'Conversion Rate', value: summary.overallConversionRate != null ? `${summary.overallConversionRate}%` : '—', accent: '#1d4ed8' },
     ]
   }, [summary, perf])
 

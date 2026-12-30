@@ -3,17 +3,12 @@ import { api } from '../api/auth'
 import AttendanceCalendar from './AttendanceCalendar'
 import ResetPasswordModal from '../components/ResetPasswordModal'
 import { deptLabel } from '../../../lib/labels'
-import {
-  ArrowLeft, BadgeCheck, Building2, Briefcase, CalendarDays, ChevronLeft,
-  ChevronRight, Clock, Database, HandCoins, Key, Phone, ShieldCheck, TrendingUp, User, Wallet,
-} from 'lucide-react'
 import './workerDetailNew.css'
 
 export default function WorkerDetail({ workerId, onBack }) {
   const [worker, setWorker] = useState(null)
   const [allocations, setAllocations] = useState([])
   const [salary, setSalary] = useState(null)
-  const [froStats, setFroStats] = useState(null)
   const [ngos, setNgos] = useState([])
   const [err, setErr] = useState('')
   const [showReset, setShowReset] = useState(false)
@@ -50,12 +45,6 @@ export default function WorkerDetail({ workerId, onBack }) {
       setWorker(w); setAllocations(a || []); setNgos(n || []); setSalary(s)
     }).catch(e => setErr(e.message))
   }, [workerId])
-
-  useEffect(() => {
-    if (worker?.department?.toLowerCase() === 'fro') {
-      api(`/dashboard/fro-worker/${workerId}`).then(setFroStats).catch((error) => { console.error('Error:', error.message); })
-    }
-  }, [workerId, worker?.department])
 
   if (err) return <div className="sa-vol-error">{err}</div>
 
@@ -107,7 +96,7 @@ export default function WorkerDetail({ workerId, onBack }) {
   }
 
   const isActive = worker.is_active !== false
-  const formatMoney = (v) => v ? `₹${Number(v).toLocaleString()}` : '₹0'
+  const formatMoney = (v) => (v != null && v !== '' ? `₹${Number(v).toLocaleString('en-IN')}` : '₹0')
   const initials = (worker.name || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase()
 
   const allocatedNgoIds = new Set(allocations.map(a => a.ngo_id))
@@ -126,10 +115,8 @@ export default function WorkerDetail({ workerId, onBack }) {
   const totalSalary = formatMoney(salary?.totalSalary)
   const perDay = formatMoney(salary?.perDay)
   const daysInMonth = salary?.daysInMonth || '—'
-  const totalDonation = `₹${Number(froStats?.total_donations || 0).toLocaleString()}`
-  const dailyDonation = `₹${Number(froStats?.daily_donations || 0).toLocaleString()}`
-  const assignedData = froStats?.assigned_data || 0
-  const isFro = worker.department?.toLowerCase() === 'fro' || froStats
+  const salaryMonthLabel = new Date().toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })
+  const isFro = worker.department?.toLowerCase() === 'fro'
 
   return (
     <div className="sa-vol-detail-page">
@@ -141,9 +128,7 @@ export default function WorkerDetail({ workerId, onBack }) {
           </div>
           <div className="vd-head-copy">
             <div className="vd-breadcrumb">
-              <span>Volunteers</span>
-              <span>/</span>
-              <span className="is-current">Profile</span>
+              <span>Volunteers / Profile</span>
             </div>
             <div className="vd-name-row">
               <h1>{worker.name}</h1>
@@ -153,47 +138,51 @@ export default function WorkerDetail({ workerId, onBack }) {
               </span>
             </div>
             <div className="vd-meta">
-              <span className="vd-meta-item"><Briefcase size={14} /> {deptText}</span>
-              <span className="vd-meta-dot">·</span>
-              <span className="vd-meta-item"><Building2 size={14} /> {ngoLabel}</span>
+              <span className="vd-meta-item">
+                <span className="material-symbols-outlined" aria-hidden="true">badge</span>
+                {deptText}
+              </span>
+              <span className="vd-meta-item">
+                <span className="material-symbols-outlined" aria-hidden="true">apartment</span>
+                {ngoLabel}
+              </span>
               {worker.gender && (
-                <>
-                  <span className="vd-meta-dot">·</span>
-                  <span className="vd-meta-item"><User size={14} /> {worker.gender}</span>
-                </>
+                <span className="vd-meta-item">
+                  <span className="material-symbols-outlined" aria-hidden="true">person</span>
+                  {worker.gender}
+                </span>
               )}
             </div>
           </div>
         </div>
         <div className="vd-head-actions">
           <button type="button" className="vd-btn" onClick={onBack}>
-            <ArrowLeft size={15} />
+            <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
             <span>Back</span>
+          </button>
+          <button type="button" className="vd-btn" onClick={() => setShowReset(true)}>
+            <span className="material-symbols-outlined is-primary-ico" aria-hidden="true">key</span>
+            <span>Reset Password</span>
           </button>
           <button
             type="button"
-            className={`vd-btn${worker.is_digital_head ? '' : ' is-primary'}`}
+            className={`vd-btn${worker.is_digital_head ? ' is-head-on' : ' is-primary'}`}
             onClick={toggleDigitalHead}
             disabled={headBusy}
             title={worker.is_digital_head ? 'Remove Digital Head access' : 'Grant Digital Head access over the Social panel'}
-            style={worker.is_digital_head ? { borderColor: '#c4b5fd', color: '#5b21b6', background: '#f5f3ff' } : undefined}
           >
-            <ShieldCheck size={15} />
+            <span className="material-symbols-outlined" aria-hidden="true">verified_user</span>
             <span>{headBusy ? 'Saving…' : worker.is_digital_head ? 'Digital Head ✓' : 'Make Digital Head'}</span>
-          </button>
-          <button type="button" className="vd-btn is-primary" onClick={() => setShowReset(true)}>
-            <Key size={15} />
-            <span>Reset Password</span>
           </button>
         </div>
       </header>
       {headError && (
-        <div role="alert" style={{ margin: '0 0 12px', padding: '10px 14px', borderRadius: 10, background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', fontSize: 13 }}>
+        <div role="alert" style={{ padding: '10px 14px', borderRadius: 10, background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', fontSize: 13 }}>
           {headError}
         </div>
       )}
       {worker.is_digital_head && (
-        <div style={{ margin: '0 0 12px', padding: '10px 14px', borderRadius: 10, background: '#f5f3ff', border: '1px solid #ddd6fe', color: '#5b21b6', fontSize: 12.5 }}>
+        <div style={{ padding: '10px 14px', borderRadius: 10, background: '#f5f3ff', border: '1px solid #ddd6fe', color: '#5b21b6', fontSize: 12.5 }}>
           Digital Head access is ON: this worker can assign WhatsApp accounts and email senders to the Social/Digital team from Social panel &gt; Account Access, manage accounts/templates, and see all extracted leads and folders.
         </div>
       )}
@@ -201,10 +190,12 @@ export default function WorkerDetail({ workerId, onBack }) {
       <section className="vd-grid">
         <div className="vd-col">
           <article className="vd-card">
-            <div className="vd-card-head">
-              <BadgeCheck size={18} />
+            <header className="vd-card-head">
+              <span className="vd-icon-tile">
+                <span className="material-symbols-outlined" aria-hidden="true">verified_user</span>
+              </span>
               <h2>Personal Information</h2>
-            </div>
+            </header>
             <div className="vd-info-list">
               {infoRows.map(row => (
                 <div className="vd-info-row" key={row.label}>
@@ -220,20 +211,22 @@ export default function WorkerDetail({ workerId, onBack }) {
           </article>
 
           {salary && (
-            <article className="vd-card">
-              <div className="vd-card-head">
-                <Wallet size={18} />
+            <article className="vd-card vd-salary-card">
+              <header className="vd-card-head">
+                <span className="vd-icon-tile">
+                  <span className="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+                </span>
                 <h2>Salary Breakdown</h2>
-              </div>
+              </header>
               <div className="vd-salary-total">
                 <div className="vd-salary-total-left">
-                  <span className="vd-salary-ico"><Wallet size={18} /></span>
-                  <span className="vd-info-label">Total Salary</span>
+                  <span className="vd-salary-total-lbl">Total Monthly Salary</span>
+                  <span className="vd-salary-total-val">{totalSalary}</span>
                 </div>
-                <span className="vd-salary-total-val">{totalSalary}</span>
+                <span className="vd-salary-month-pill">{salaryMonthLabel}</span>
               </div>
               <div className="vd-salary-grid">
-                <div className="vd-salary-tile is-green">
+                <div className="vd-salary-tile is-blue">
                   <span className="vd-salary-tile-lbl">Per Day</span>
                   <span className="vd-salary-tile-val">{perDay}</span>
                 </div>

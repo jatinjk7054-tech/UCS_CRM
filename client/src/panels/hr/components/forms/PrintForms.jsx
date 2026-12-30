@@ -1,4 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import WelcomeLetter from './WelcomeLetter'
 import Template1 from './Template1'
 import Template2 from './Template2'
@@ -8,7 +9,7 @@ import Template5 from './Template5'
 import Template6 from './Template6'
 
 
-export default function PrintForms({ data, onClose }) {
+export default function PrintForms({ data, onClose, autoPrint = false, printOnly = false }) {
   const ref = useRef(null)
   const frameRef = useRef(null)
   const contentRef = useRef(null)
@@ -20,7 +21,11 @@ export default function PrintForms({ data, onClose }) {
 
   useEffect(() => {
     document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = '' }
+    document.body.classList.add('printing-forms')
+    return () => {
+      document.body.style.overflow = ''
+      document.body.classList.remove('printing-forms')
+    }
   }, [])
 
   const openPrint = (content, title) => {
@@ -58,13 +63,63 @@ export default function PrintForms({ data, onClose }) {
   const handlePrintFrame = () => openPrint(frameRef.current.innerHTML, 'Welcome Form (Sign Sheet)')
   const handlePrintContent = () => openPrint(contentRef.current.innerHTML, 'Welcome Text (Overlay)')
 
-  return (
-    <div style={{
+  // Triggered by the HR Forms detail Print button: behaves exactly like Ctrl+P —
+  // the form pages are rendered off-screen and the browser's own print dialog
+  // opens on this page (only the form pages are printed, via the print CSS below).
+  // No intermediate print-preview screen is shown; the hidden print host is
+  // unmounted once the print dialog closes.
+  useEffect(() => {
+    if (!autoPrint) return
+    let finished = false
+    const finish = () => {
+      if (finished) return
+      finished = true
+      onClose?.()
+    }
+    window.addEventListener('afterprint', finish)
+    const t = setTimeout(() => { window.print() }, 450)
+    const fallback = setTimeout(finish, 120000)
+    return () => {
+      window.removeEventListener('afterprint', finish)
+      clearTimeout(t)
+      clearTimeout(fallback)
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  return createPortal(
+    <div className={`print-forms-overlay${printOnly ? ' is-print-only' : ''}`} style={{
       position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
       background: '#fff', zIndex: 9999, overflow: 'auto',
       padding: '20px 0',
     }}>
-      <div style={{
+      <style>{`
+        @page { size: A4; margin: 0; }
+        .print-forms-overlay.is-print-only { display: none; }
+        @media print {
+          body.printing-forms { margin: 0 !important; background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          body.printing-forms > *:not(.print-forms-overlay) { display: none !important; }
+          body.printing-forms .print-forms-overlay { display: block !important; position: static !important; inset: auto !important; overflow: visible !important; padding: 0 !important; background: #fff !important; }
+          body.printing-forms .print-forms-overlay .print-forms-toolbar { display: none !important; }
+          body.printing-forms .print-forms-overlay .print-page { margin: 0 !important; padding: 0 !important; page-break-after: always; break-after: page; }
+          body.printing-forms .print-forms-overlay .print-page:last-child { page-break-after: auto; break-after: auto; }
+          body.printing-forms .print-forms-overlay .wl,
+          body.printing-forms .print-forms-overlay .t1,
+          body.printing-forms .print-forms-overlay .t2,
+          body.printing-forms .print-forms-overlay .t4,
+          body.printing-forms .print-forms-overlay .t5,
+          body.printing-forms .print-forms-overlay .t6 {
+            height: 296mm !important;
+            max-height: 296mm !important;
+            margin: 0 auto !important;
+            overflow: hidden !important;
+            page-break-inside: avoid;
+            break-inside: avoid;
+          }
+          body.printing-forms .print-forms-overlay .wl.mod-frame,
+          body.printing-forms .print-forms-overlay .wl.mod-content { height: 296mm !important; margin: 0 auto !important; }
+        }
+      `}</style>
+      <div className="print-forms-toolbar" style={{
         position: 'sticky', top: 0, zIndex: 100, background: '#fff',
         borderBottom: '2px solid #333', padding: '12px 24px',
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
@@ -121,6 +176,7 @@ export default function PrintForms({ data, onClose }) {
           </div>
         </>
       )}
-    </div>
+    </div>,
+    document.body
   )
 }

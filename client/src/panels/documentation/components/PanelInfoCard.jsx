@@ -25,7 +25,7 @@ const COLORS = {
   'ngo-admin': '#7C3AED',
   'recruiter': '#DC2626',
   'event-head': '#0891B2',
-  'flutter-app': '#0F766E',
+  'flutter-app': '#0284c7',
   'web-pwa': '#4F46E5',
   'database': '#64748B',
   'whatsapp-crm': '#25D366',

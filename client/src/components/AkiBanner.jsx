@@ -63,10 +63,10 @@ export default function AkiBanner({ slabs, compact = false }) {
   const coinSize = compact ? 64 : 88;
 
   return (
-    <div style={{ border: '2px solid #5B6B4E', borderRadius: 14, background: 'linear-gradient(135deg, #EAF1FB 0%, #E7F3EC 55%, #FDF2E3 100%)', padding: compact ? '16px 18px' : '20px 24px', position: 'relative', overflow: 'hidden' }}>
+    <div style={{ border: '2px solid #1d4ed8', borderRadius: 14, background: 'linear-gradient(135deg, #EAF1FB 0%, #E7F3EC 55%, #FDF2E3 100%)', padding: compact ? '16px 18px' : '20px 24px', position: 'relative', overflow: 'hidden' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ background: '#5B6B4E', color: '#fff', width: compact ? 40 : 46, height: compact ? 40 : 46, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ background: '#1d4ed8', color: '#fff', width: compact ? 40 : 46, height: compact ? 40 : 46, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <IcChip />
           </div>
           <div>
@@ -74,7 +74,7 @@ export default function AkiBanner({ slabs, compact = false }) {
             <div style={{ fontSize: 13, color: 'var(--ink-soft)', marginTop: 2, fontWeight: 600 }}>📅 Date : {todayLabel}</div>
             <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
               {['BSCT', 'AFLF', 'MANN'].map(n => (
-                <span key={n} style={{ background: '#fff', color: '#5B6B4E', fontWeight: 700, padding: '3px 10px', fontSize: 12, borderRadius: 20, border: '1px solid #5B6B4E33' }}>{n}</span>
+                <span key={n} style={{ background: '#fff', color: '#1d4ed8', fontWeight: 700, padding: '3px 10px', fontSize: 12, borderRadius: 20, border: '1px solid #1d4ed833' }}>{n}</span>
               ))}
             </div>
           </div>
@@ -83,7 +83,7 @@ export default function AkiBanner({ slabs, compact = false }) {
           <CoinsBag size={coinSize} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <span style={{ background: '#5B6B4E', color: '#fff', fontWeight: 700, padding: '6px 14px', fontSize: 13, borderRadius: 20 }}>{sundayNoAki ? 'Sunday — no AKI' : `${todayDayName} slabs`}</span>
+              <span style={{ background: '#1d4ed8', color: '#fff', fontWeight: 700, padding: '6px 14px', fontSize: 13, borderRadius: 20 }}>{sundayNoAki ? 'Sunday — no AKI' : `${todayDayName} slabs`}</span>
               <span style={{ background: '#fff', color: 'var(--ink)', fontWeight: 700, padding: '6px 14px', fontSize: 13, borderRadius: 20 }}>{sundayNoAki ? 'Sunday is voluntary' : `${totalSlabs} total slabs`}</span>
             </div>
             <div style={{ fontSize: 12, color: 'var(--ink-soft)' }}>{sundayNoAki ? 'Sundays earn ₹0 AKI' : `Top incentive ₹${topIncentive.toLocaleString('en-IN')} at ₹${topRangeMin.toLocaleString('en-IN')}+`}</div>
@@ -91,17 +91,17 @@ export default function AkiBanner({ slabs, compact = false }) {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginTop: 18, borderTop: '1px dashed #5B6B4E44', paddingTop: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginTop: 18, borderTop: '1px dashed #1d4ed844', paddingTop: 16 }}>
         {['BSCT', 'AFLF', 'MANN'].map(n => (
           <div key={n}>
-            <div style={{ fontSize: 12, fontWeight: 800, color: '#5B6B4E', marginBottom: 6 }}>{n} · {todayDayName} Ranges</div>
-            <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid #5B6B4E22' }}>
+            <div style={{ fontSize: 12, fontWeight: 800, color: '#1d4ed8', marginBottom: 6 }}>{n} · {todayDayName} Ranges</div>
+            <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid #1d4ed822' }}>
               {sundayNoAki ? (
                 <div style={{ padding: '10px 10px', fontSize: 12, color: '#92400e', background: '#FDF2E3', fontWeight: 600, textAlign: 'center' }}>No AKI on Sundays — come and go as you like.</div>
               ) : todayRanges.length === 0 ? (
                 <div style={{ padding: '8px 10px', fontSize: 12, color: 'var(--ink-soft)', textAlign: 'center' }}>No slabs set</div>
               ) : todayRanges.map((r, i) => (
-                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '5px 10px', background: i % 2 ? '#ffffff88' : '#5B6B4E0c', fontSize: 12 }}>
+                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '5px 10px', background: i % 2 ? '#ffffff88' : '#1d4ed80c', fontSize: 12 }}>
                   <span style={{ color: 'var(--ink)' }}>₹{fmt(r.min)}{r.max === Infinity ? '+' : `–${fmt(r.max)}`}</span>
                   <span style={{ fontWeight: 800, color: '#B45309', whiteSpace: 'nowrap' }}>₹{Number(r.incentive).toLocaleString('en-IN')}</span>
                 </div>
@@ -111,7 +111,7 @@ export default function AkiBanner({ slabs, compact = false }) {
         ))}
       </div>
 
-      <div style={{ marginTop: 16, textAlign: 'center', fontStyle: 'italic', fontSize: 13, color: '#5B6B4E', fontWeight: 600, borderTop: '1px dashed #5B6B4E44', paddingTop: 12 }}>
+      <div style={{ marginTop: 16, textAlign: 'center', fontStyle: 'italic', fontSize: 13, color: '#1d4ed8', fontWeight: 600, borderTop: '1px dashed #1d4ed844', paddingTop: 12 }}>
         ✨ “Har roz jeeto, har roz badho — aaj ka collection aaj hi kamaao!” ✨
       </div>
     </div>

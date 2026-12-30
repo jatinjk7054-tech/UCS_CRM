@@ -11,7 +11,7 @@ export const apiPost = (path, body, opts = {}) => api(path, { method: 'POST', bo
 export const apiDelete = (path, opts = {}) => api(path, { method: 'DELETE', _prefix: 'ucs', ...opts })
 export const apiPut = (path, body, opts = {}) => api(path, { method: 'PUT', body: JSON.stringify(body), _prefix: 'ucs', ...opts })
 
-const PALETTE = ['#7B5EA7','#B5603A','#C08A2E','#4F6472','#5B6B4E','#88693D','#3485D4'];
+const PALETTE = ['#7B5EA7','#B5603A','#C08A2E','#4F6472','#1d4ed8','#88693D','#3485D4'];
 export const avatarColor = (name) => {
   let h = 0; for (const c of name) h = c.charCodeAt(0) + ((h << 5) - h);
   return PALETTE[Math.abs(h) % PALETTE.length];

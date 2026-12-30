@@ -26,7 +26,7 @@ const AVATAR_COLORS = {
   NS: { bg: '#fbcfe8', color: '#be185d' },
   AV: { bg: '#ddd6fe', color: '#6d28d9' },
   HW: { bg: '#fecdd3', color: '#be123c' },
-  SS: { bg: '#bae6fd', color: '#0369a1' },
+  SS: { bg: '#bae6fd', color: '#0284c7' },
   KJ: { bg: '#fed7aa', color: '#c2410c' },
   MM: { bg: '#fef08a', color: '#a16207' },
   DS: { bg: '#c7d2fe', color: '#4338ca' },

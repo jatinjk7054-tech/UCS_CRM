@@ -16,7 +16,7 @@ export function FroMiniCard({ fro, onCardClick }) {
     ? fmt(fro.computed.idle_duration_seconds)
     : null
   const PRIMARY = '#1F332B'
-  const MINT_DEEP = '#2A6B45'
+  const MINT_DEEP = '#1d4ed8'
   const RED_DEEP = '#C0473C'
 
   return (

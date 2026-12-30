@@ -981,11 +981,11 @@ export default function CreateEvent() {
                     <label key={cat} style={{
                       display: 'inline-flex', alignItems: 'center', gap: 7, cursor: 'pointer',
                       padding: '7px 12px', borderRadius: 999, fontSize: 12.5, fontWeight: 600,
-                      border: `1px solid ${on ? 'var(--eh-primary,#2036bd)' : 'var(--eh-line,#e8e6f2)'}`,
+                      border: `1px solid ${on ? 'var(--eh-primary,#1d4ed8)' : 'var(--eh-line,#e8e6f2)'}`,
                       background: on ? 'var(--eh-primary-soft,#e8ecfb)' : 'var(--eh-surface-2,#fff)',
-                      color: on ? 'var(--eh-primary,#2036bd)' : 'var(--eh-ink-soft,#6a6f8f)',
+                      color: on ? 'var(--eh-primary,#1d4ed8)' : 'var(--eh-ink-soft,#6a6f8f)',
                     }}>
-                      <input type="checkbox" checked={on} onChange={() => toggleBeneficiaryCategory(cat)} style={{ accentColor: 'var(--eh-primary,#2036bd)' }} />
+                      <input type="checkbox" checked={on} onChange={() => toggleBeneficiaryCategory(cat)} style={{ accentColor: 'var(--eh-primary,#1d4ed8)' }} />
                       {cat}
                     </label>
                   )
@@ -1113,9 +1113,9 @@ export default function CreateEvent() {
                   onClick={() => setBannerType(t)}
                   style={{
                     padding: '6px 14px', borderRadius: 999,
-                    border: `1px solid ${bannerType === t ? 'var(--eh-primary,#2036bd)' : 'var(--eh-line,#e8e6f2)'}`,
+                    border: `1px solid ${bannerType === t ? 'var(--eh-primary,#1d4ed8)' : 'var(--eh-line,#e8e6f2)'}`,
                     background: bannerType === t ? 'var(--eh-primary-soft,#e8ecfb)' : 'var(--eh-surface-2,#fff)',
-                    color: bannerType === t ? 'var(--eh-primary,#2036bd)' : 'var(--eh-ink-soft,#6a6f8f)',
+                    color: bannerType === t ? 'var(--eh-primary,#1d4ed8)' : 'var(--eh-ink-soft,#6a6f8f)',
                     fontSize: 12.5, fontWeight: 600, cursor: 'pointer', textTransform: 'capitalize'
                   }}
                 >
@@ -1136,7 +1136,7 @@ export default function CreateEvent() {
               }}
               style={{
                 marginTop: 10, padding: 14, borderRadius: 12, textAlign: 'center',
-                border: `2px dashed ${bannerDropActive ? 'var(--eh-primary,#2036bd)' : 'var(--eh-line,#e8e6f2)'}`,
+                border: `2px dashed ${bannerDropActive ? 'var(--eh-primary,#1d4ed8)' : 'var(--eh-line,#e8e6f2)'}`,
                 background: bannerDropActive ? 'var(--eh-primary-soft,#e8ecfb)' : 'var(--eh-surface-1,#f6f7f9)',
                 transition: 'background .15s, border-color .15s',
               }}

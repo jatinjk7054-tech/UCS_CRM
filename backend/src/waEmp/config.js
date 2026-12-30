@@ -39,7 +39,7 @@ export const config = {
   usingDefaultAdminPassword: !process.env.WA_EMP_ADMIN_PASSWORD,
   // Password assigned to employees picked from the employee database.
   defaultEmployeePassword: process.env.WA_EMP_DEFAULT_EMPLOYEE_PASSWORD || '123456',
-  maxUploadBytes: Number(process.env.WA_EMP_MAX_UPLOAD_MB || 24) * 1024 * 1024,
+  maxUploadBytes: Number(process.env.WA_EMP_MAX_UPLOAD_MB || 100) * 1024 * 1024,
   socketPath: '/wa-emp-socket',
   publicBase: '/wa-emp',
 };

@@ -1098,8 +1098,8 @@ function formatPhone(digits) {
   return d ? `+${d}` : '';
 }
 
-// Every count is for ONE user's own scraped companies that are not yet filed in a
-// folder. Top-level fields = all time; summary.today = scraped today (IST day).
+// Every count is for ONE user's own scraped companies (saved in a folder or
+// not). Top-level fields = all time; summary.today = scraped today (IST day).
 const TODAY_IST_SQL = `(date_trunc('day', now() AT TIME ZONE 'Asia/Kolkata') AT TIME ZONE 'Asia/Kolkata')`;
 
 const SCREENER_SUMMARY_SQL = `SELECT COUNT(*)::int AS total,
@@ -1136,7 +1136,7 @@ const SCREENER_SUMMARY_SQL = `SELECT COUNT(*)::int AS total,
        ))::int AS today_whatsapp_valid,
        MAX(fetched_at) AS last_fetched
   FROM csr_eligible_companies
- WHERE owner_user_id = $1 AND folder_id IS NULL`;
+ WHERE owner_user_id = $1`;
 
 const ZERO_SUMMARY = {
   total: 0,
@@ -1189,14 +1189,14 @@ export async function getScreenerOverview({ ownerUserId } = {}) {
   const { rows: companies } = await db._pool.query(
     `SELECT ${selectColumns}
        FROM csr_eligible_companies
-      WHERE owner_user_id = $1 AND folder_id IS NULL AND eligible = TRUE
+      WHERE owner_user_id = $1 AND eligible = TRUE
       ORDER BY turnover_cr DESC NULLS LAST, net_profit_cr DESC NULLS LAST, company_name ASC`,
     [owner],
   );
   const { rows: nearCompanies } = await db._pool.query(
     `SELECT ${selectColumns}
        FROM csr_eligible_companies
-      WHERE owner_user_id = $1 AND folder_id IS NULL AND eligible = FALSE AND near_eligible = TRUE
+      WHERE owner_user_id = $1 AND eligible = FALSE AND near_eligible = TRUE
       ORDER BY years_to_eligibility ASC NULLS LAST,
                turnover_cr DESC NULLS LAST, net_profit_cr DESC NULLS LAST, company_name ASC`,
     [owner],
@@ -1245,7 +1245,6 @@ async function queueAutoEmailLookup(afterJob, ownerUserId) {
       `SELECT COUNT(*)::int AS pending
          FROM csr_eligible_companies
         WHERE owner_user_id = $1
-          AND folder_id IS NULL
           AND (eligible = TRUE OR near_eligible = TRUE)
           AND email_checked_at IS NULL`,
       [owner],
@@ -1307,13 +1306,8 @@ function ddgDecodeHref(href) {
   }
 }
 
-/** Fallback website lookup through DuckDuckGo (via ego) when Screener has no website link. */
-async function findWebsiteBySearch(companyName) {
-  const egoPath = findEgoBrowser();
-  if (!egoPath) return null;
-  const searchUrl = 'https://html.duckduckgo.com/html/?q=' + encodeURIComponent(`${companyName} official website`);
-  const page = await fetchPage(searchUrl, { mode: 'ego', egoPath });
-  for (const link of page.links || []) {
+function pickSearchWebsite(page) {
+  for (const link of page?.links || []) {
     const href = ddgDecodeHref(link.href || '');
     if (!href || !/^https?:\/\//i.test(href)) continue;
     try {
@@ -1325,6 +1319,27 @@ async function findWebsiteBySearch(companyName) {
     }
   }
   return null;
+}
+
+/** Fallback website lookup through DuckDuckGo when Screener has no website link. */
+async function findWebsiteBySearch(companyName) {
+  const searchUrl = 'https://html.duckduckgo.com/html/?q=' + encodeURIComponent(`${companyName} official website`);
+  // Plain HTTP first: fast and reliable. Ego browser is only a fallback.
+  try {
+    const page = await fetchPage(searchUrl, { mode: 'http' });
+    const site = pickSearchWebsite(page);
+    if (site) return site;
+  } catch {
+    // fall through to ego fallback
+  }
+  const egoPath = findEgoBrowser();
+  if (!egoPath) return null;
+  try {
+    const page = await fetchPage(searchUrl, { mode: 'ego', egoPath });
+    return pickSearchWebsite(page);
+  } catch {
+    return null;
+  }
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -1390,10 +1405,8 @@ async function upsertFolderLead(row) {
     return { id: res.rows[0]?.id, withPhone: Boolean(row.phoneE164) };
   } catch (err) {
     // Phone already belongs to another lead under the unique phone index:
-    // keep the email row but drop the phone from it. A phone-only company is
-    // skipped instead of inserting an empty lead (no email, no phone).
+    // keep the company lead (email + name) but drop the conflicting phone.
     if (err?.code === '23505' && row.phoneE164) {
-      if (!row.email) return { id: null, withPhone: false, skipped: true };
       params[4] = null;
       params[5] = null;
       params[6] = null;
@@ -1407,6 +1420,67 @@ async function upsertFolderLead(row) {
 /** Stable company identity used to dedupe CSR leads across scans and user pools. */
 function csrCompanyKey(name) {
   return normalizeCompanyName(name) || String(name || '').trim().toLowerCase();
+}
+
+/** Fill missing website/email/phone on an already-saved CSR folder lead. */
+async function enrichSavedCsrLead(existing, { email, phoneDigits, website } = {}) {
+  if (!existing?.id) return;
+  const nextWebsite = website && !String(existing.website || '').trim() ? website : null;
+  if (nextWebsite) {
+    await db._pool.query(
+      `UPDATE extractor_leads
+          SET website = COALESCE(NULLIF(website, ''), $2), updated_at = NOW()
+        WHERE id = $1`,
+      [existing.id, nextWebsite],
+    );
+    existing.website = nextWebsite;
+  }
+  if (email && !String(existing.email || '').trim()) {
+    const res = await db._pool.query(
+      `UPDATE extractor_leads
+          SET email = $2, email_status = 'found', email_checked_at = NOW(),
+              email_valid = TRUE, email_validated_at = NOW(),
+              email_validation_reason = 'Public company email (Screener CSR)', updated_at = NOW()
+        WHERE id = $1 AND (email IS NULL OR btrim(email) = '')`,
+      [existing.id, email],
+    );
+    if (res.rowCount) existing.email = email;
+  }
+  if (phoneDigits && !existing.phone_digits) {
+    try {
+      const res = await db._pool.query(
+        `UPDATE extractor_leads
+            SET phone_e164 = $2, phone_raw = $3, phone_line_type = 'mobile', updated_at = NOW()
+          WHERE id = $1 AND COALESCE(phone_e164, '') = ''`,
+        [existing.id, `+91${phoneDigits.slice(2)}`, `+91 ${phoneDigits.slice(2, 7)} ${phoneDigits.slice(7)}`],
+      );
+      if (res.rowCount) existing.phone_digits = phoneDigits;
+    } catch (err) {
+      if (err?.code !== '23505') throw err;
+    }
+  }
+}
+
+/** After email lookup finds contacts, push them onto the company's saved folder lead. */
+async function updateSavedCsrLeadContacts(companyName, emails, phones, website = null) {
+  const key = csrCompanyKey(companyName);
+  if (!key) return;
+  const email = (emails || []).map((e) => String(e).trim().toLowerCase()).find(Boolean) || null;
+  const phoneDigits = (phones || [])
+    .map((p) => String(p).replace(/\D/g, ''))
+    .find((p) => /^91[6-9]\d{9}$/.test(p)) || '';
+  if (!email && !phoneDigits && !website) return;
+  const rowHash = crypto.createHash('sha1').update(`screener-csr:${key}`).digest('hex').slice(0, 16);
+  const { rows } = await db._pool.query(
+    `SELECT id, email, phone_e164, website,
+            regexp_replace(COALESCE(phone_e164, ''), '[^0-9]', '', 'g') AS phone_digits
+       FROM extractor_leads
+      WHERE row_hash = $1
+        AND 'Screener CSR' = ANY(COALESCE(source_names, '{}'))
+      LIMIT 1`,
+    [rowHash],
+  );
+  if (rows[0]) await enrichSavedCsrLead(rows[0], { email, phoneDigits, website });
 }
 
 /**
@@ -1502,9 +1576,11 @@ export async function saveScreenerCompaniesToFolder({ folderId, folderName, ids,
 
   // Dedupe like AI Scrapper: a company already saved to any folder (from any
   // user pool) is skipped, and a mobile number already on another saved lead is
-  // never attached twice.
+  // never attached twice. Every eligible/soon-eligible company still gets one
+  // lead (even before email/mobile lookup finds contacts) so the folder count
+  // matches the scraped list; contacts are filled in on later enrichment.
   const existingLeads = await db._pool.query(
-    `SELECT display_name, folder_id,
+    `SELECT id, display_name, folder_id, email, phone_e164,
             regexp_replace(COALESCE(phone_e164, ''), '[^0-9]', '', 'g') AS phone_digits
        FROM extractor_leads
       WHERE workspace_id = 'default'
@@ -1521,12 +1597,6 @@ export async function saveScreenerCompaniesToFolder({ folderId, folderName, ids,
 
   for (const company of companies) {
     const key = csrCompanyKey(company.company_name);
-    if (!key || existingByName.has(key) || seenKeys.has(key)) {
-      duplicates += 1;
-      duplicateCompanyIds.push(company.id);
-      continue;
-    }
-
     const email = (company.company_emails || [])
       .map((e) => String(e).trim().toLowerCase())
       .find(Boolean) || null;
@@ -1536,8 +1606,14 @@ export async function saveScreenerCompaniesToFolder({ folderId, folderName, ids,
         .filter((p) => /^91[6-9]\d{9}$/.test(p)),
     )];
     const phoneDigits = phones.find((p) => !existingPhones.has(p)) || '';
-    if (!email && !phoneDigits) {
-      skipped += 1;
+    const existing = existingByName.get(key);
+    if (!key || existing || seenKeys.has(key)) {
+      duplicates += 1;
+      duplicateCompanyIds.push(company.id);
+      if (existing?.id) {
+        await enrichSavedCsrLead(existing, { email, phoneDigits });
+        existingPhones.add(phoneDigits);
+      }
       continue;
     }
 
@@ -1567,7 +1643,13 @@ export async function saveScreenerCompaniesToFolder({ folderId, folderName, ids,
     companiesSaved += 1;
     savedCompanyIds.push(company.id);
     seenKeys.add(key);
-    existingByName.set(key, { folder_id: folder.id });
+    existingByName.set(key, {
+      id: res.id,
+      display_name: company.company_name,
+      folder_id: folder.id,
+      email,
+      phone_digits: phoneDigits,
+    });
     if (phoneDigits) existingPhones.add(phoneDigits);
   }
 
@@ -1605,7 +1687,7 @@ export async function saveScreenerCompaniesToFolder({ folderId, folderName, ids,
 
 async function runScreenerEmailJob(job, maxCompanies, recheckAll, ownerUserId) {
   try {
-    const where = ['owner_user_id = $1', 'folder_id IS NULL', '(eligible = TRUE OR near_eligible = TRUE)'];
+    const where = ['owner_user_id = $1', '(eligible = TRUE OR near_eligible = TRUE)'];
     if (!recheckAll) where.push('email_checked_at IS NULL');
     const limitSql = maxCompanies > 0 ? `LIMIT ${maxCompanies}` : '';
     const { rows } = await db._pool.query(
@@ -1625,13 +1707,13 @@ async function runScreenerEmailJob(job, maxCompanies, recheckAll, ownerUserId) {
       return;
     }
 
-    for (let i = 0; i < rows.length; i += 1) {
-      if (job.cancelRequested) {
-        job.status = 'stopped';
-        job.finishedAt = new Date().toISOString();
-        pushLog(job, `Stopped by user after ${job.processed} companies. Progress saved.`);
-        return;
-      }
+    const concurrency = Math.min(
+      Math.max(1, envInt('SCREENER_EMAIL_CONCURRENCY', 4, 1, 8)),
+      rows.length,
+    );
+    let nextIndex = 0;
+
+    const processRow = async (i) => {
       const row = rows[i];
       try {
         let website = row.website;
@@ -1657,7 +1739,7 @@ async function runScreenerEmailJob(job, maxCompanies, recheckAll, ownerUserId) {
           } catch {
             // fall through to ego
           }
-          if (!emails.length || !phones.length) {
+          if (!emails.length) {
             try {
               const contacts = await findWebsiteContactsViaEgo(website, { companyName: row.company_name });
               if (contacts.emails?.length) {
@@ -1681,6 +1763,13 @@ async function runScreenerEmailJob(job, maxCompanies, recheckAll, ownerUserId) {
             WHERE id = $1`,
           [row.id, emails, phones, source],
         );
+        if (emails.length || phones.length || website) {
+          try {
+            await updateSavedCsrLeadContacts(row.company_name, emails, phones, website);
+          } catch {
+            // best effort — contacts stay on csr_eligible_companies
+          }
+        }
         job.processed += 1;
         if (emails.length) job.found += 1;
         pushLog(
@@ -1696,6 +1785,24 @@ async function runScreenerEmailJob(job, maxCompanies, recheckAll, ownerUserId) {
           .catch(() => {});
         pushLog(job, `[${i + 1}/${rows.length}] FAILED ${row.company_name}: ${err.message}`);
       }
+    };
+
+    const worker = async () => {
+      for (;;) {
+        if (job.cancelRequested) return;
+        const i = nextIndex;
+        nextIndex += 1;
+        if (i >= rows.length) return;
+        await processRow(i);
+      }
+    };
+    await Promise.all(Array.from({ length: concurrency }, () => worker()));
+
+    if (job.cancelRequested) {
+      job.status = 'stopped';
+      job.finishedAt = new Date().toISOString();
+      pushLog(job, `Stopped by user after ${job.processed} companies. Progress saved.`);
+      return;
     }
 
     job.status = 'done';

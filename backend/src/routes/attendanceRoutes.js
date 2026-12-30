@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { punchIn, punchOut, todayStatus, myHistory, listAll, updateAttendanceRecord, createAttendanceByHR, repairHalfDayRecords, deleteAttendanceRecord, getWorkerMonthlyAttendance, verifySelfie, todayAll, hrSelfiePunch } from '../controllers/attendanceController.js';
+import { punchIn, punchOut, todayStatus, myHistory, listAll, getAttendanceOverview, getAttendanceHrRange, updateAttendanceRecord, createAttendanceByHR, repairHalfDayRecords, deleteAttendanceRecord, getWorkerMonthlyAttendance, verifySelfie, todayAll, hrSelfiePunch } from '../controllers/attendanceController.js';
 import { selfiePunch } from '../controllers/selfiePunchController.js';
 import { authenticateRole, authenticate } from '../middleware/authMiddleware.js';
 
@@ -12,6 +12,8 @@ router.post('/hr-selfie-punch', authenticate, hrSelfiePunch);
 router.get('/today', authenticate, todayStatus);
 router.get('/today-all', authenticate, todayAll);
 router.get('/history', authenticate, myHistory);
+router.get('/overview', authenticateRole('super_admin', 'admin', 'hr', 'accounts'), getAttendanceOverview);
+router.get('/hr-range', authenticateRole('super_admin', 'admin', 'hr', 'accounts'), getAttendanceHrRange);
 router.get('/all', authenticateRole('super_admin', 'admin', 'hr', 'accounts'), listAll);
 router.post('/', authenticateRole('super_admin', 'admin', 'hr'), createAttendanceByHR);
 router.post('/repair-half-days', authenticateRole('super_admin', 'admin', 'hr'), repairHalfDayRecords);

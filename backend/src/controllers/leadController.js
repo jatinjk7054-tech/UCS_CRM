@@ -6,8 +6,11 @@ import {
   deleteLead,
   transferLead,
   getLeadsDashboard,
+  getHrRecruiterDirectory,
   ownsLead,
 } from '../models/leadModel.js';
+import { getRecruiterWorkers } from '../models/workerModel.js';
+import { leadBelongsTo } from '../utils/leads.js';
 import { notifyWorker } from '../services/fcmService.js';
 import { materializeReplyLead, ALL_LEAD_STATIONS } from '../services/ssLeadService.js';
 import { emitRealtime } from '../socket.js';
@@ -230,6 +233,86 @@ export const dashboard = async (req, res) => {
     // recruiter's totals can never include a colleague's leads.
     const stats = await getLeadsDashboard(recruiterOwner(req));
     return res.json(stats);
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+// Same active-recruiter rule the client uses (recruiterFilters.js), applied here
+// so the leaderboard only ships the top 4 active recruiters.
+const isActiveRecruiterRow = (r) => {
+  if (!r) return false;
+  if (r.is_active === false) return false;
+  if (r.employment_status != null && r.employment_status !== '') {
+    if (String(r.employment_status).toLowerCase() !== 'active') return false;
+  }
+  const dept = r.department || '';
+  if (dept && !/recruit/i.test(dept)) return false;
+  return true;
+};
+
+export const hrRecruiterDirectory = async (req, res) => {
+  try {
+    const filters = {
+      search: req.query.search || '',
+      status: req.query.status || 'all',
+      source: req.query.source || 'all',
+      recruiter: req.query.recruiter || 'all',
+      date: req.query.date || '',
+      tab: req.query.tab || 'all',
+      limit: req.query.limit,
+      offset: req.query.offset,
+    };
+    const [{ slimRows, stats, leads, total }, recruiters] = await Promise.all([
+      getHrRecruiterDirectory(filters),
+      getRecruiterWorkers(),
+    ]);
+
+    const active = (recruiters || []).filter(isActiveRecruiterRow);
+    const leaderboard = active.map((r) => {
+      let count = 0;
+      let scheduled = 0;
+      let joined = 0;
+      for (const l of slimRows) {
+        if (!leadBelongsTo(l, r)) continue;
+        count += 1;
+        const st = String(l.status || '').toLowerCase();
+        if (st === 'scheduled') scheduled += 1;
+        else if (st === 'joined') joined += 1;
+      }
+      return {
+        id: r.id,
+        name: r.name || 'Recruiter',
+        leads: count,
+        scheduled,
+        joined,
+        success: count ? Math.round((joined / count) * 100) : 0,
+      };
+    }).sort((a, b) => b.leads - a.leads).slice(0, 4);
+
+    const uniq = (key) => [...new Set(
+      slimRows.map((l) => String(l[key] || '').trim()).filter(Boolean)
+    )].sort();
+
+    const totalAll = stats.total || 0;
+    const joinedAll = stats.joined || 0;
+    return res.json({
+      stats: {
+        total: totalAll,
+        scheduled: stats.scheduled || 0,
+        joined: joinedAll,
+        success: totalAll ? Math.round((joinedAll / totalAll) * 1000) / 10 : 0,
+      },
+      activeRecruitersCount: active.length,
+      leaderboard,
+      facets: {
+        statuses: uniq('status'),
+        sources: uniq('source'),
+        creators: uniq('created_by_name'),
+      },
+      leads,
+      total,
+    });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }

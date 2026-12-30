@@ -738,7 +738,7 @@ export default function Attendance() {
 .acc-nav-btn:hover:not(:disabled) { background: #f9fafb; }
 .acc-nav-btn:disabled { opacity: .4; cursor: default; }
 .acc-month-label { font-size: 14px; font-weight: 600; min-width: 140px; text-align: center; color: #111827; }
-.acc-today-btn { padding: 6px 14px; border-radius: 8px; border: 1px solid #0f766e; background: #fff; color: #0f766e; cursor: pointer; font-size: 13px; font-weight: 500; }
+.acc-today-btn { padding: 6px 14px; border-radius: 8px; border: 1px solid #0284c7; background: #fff; color: #0284c7; cursor: pointer; font-size: 13px; font-weight: 500; }
 .acc-today-btn:hover { background: #f0fdfa; }
 .acc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
 .acc-grid-blank { visibility: hidden; }
@@ -746,7 +746,7 @@ export default function Attendance() {
 .acc-cal-day { border: 1px solid #e5e7eb; border-radius: 10px; min-height: 96px; padding: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 5px; transition: box-shadow .15s, border-color .15s; background: #fff; }
 .acc-cal-day:hover { border-color: #10b981; box-shadow: 0 2px 8px rgba(4,120,87,.08); }
 .acc-cal-day.acc-today { border-color: #10b981; box-shadow: 0 0 0 1px #10b981; }
-.acc-cal-day.acc-selected { border-color: #0f766e; box-shadow: 0 0 0 2px rgba(15,118,110,.35); }
+.acc-cal-day.acc-selected { border-color: #0284c7; box-shadow: 0 0 0 2px rgba(15,118,110,.35); }
 .acc-cal-day.acc-future { background: #f9fafb; cursor: default; opacity: .5; }
 .acc-cal-day.acc-future:hover { border-color: #e5e7eb; box-shadow: none; }
 .acc-cal-day-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
